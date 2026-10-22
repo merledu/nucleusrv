@@ -4,9 +4,9 @@ case class Configs(
     XLEN    : Int     = 64,
 
     M       : Boolean = true,
-    A       : Boolean = true,
-    F       : Boolean = true,
-    D       : Boolean = true,
+    A       : Boolean = false,
+    F       : Boolean = false,
+    D       : Boolean = false,
     C       : Boolean = true,
     Zicsr   : Boolean = true,
 

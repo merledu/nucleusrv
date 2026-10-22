@@ -1025,13 +1025,7 @@ module CSR(
   input  [2:0]  io_i_opr,
   input  [11:0] io_i_addr,
   input         io_i_w_en,
-  input         io_i_instr_retired,
-  input         io_f_except_0,
-  input         io_f_except_1,
-  input         io_f_except_2,
-  input         io_f_except_3,
-  input         io_f_except_4,
-  output [31:0] io_fcsr_o_data
+  input         io_i_instr_retired
 );
   wire  csrRegFile_clock; // @[CSR.scala 25:28]
   wire  csrRegFile_reset; // @[CSR.scala 25:28]
@@ -1055,8 +1049,6 @@ module CSR(
   wire  csrRegFile_io_FCSR_nv; // @[CSR.scala 25:28]
   wire [2:0] csrRegFile_io_FCSR_frm; // @[CSR.scala 25:28]
   wire  csrRegFile_io_MINSTRET_i_instr_retired; // @[CSR.scala 25:28]
-  wire [2:0] io_fcsr_o_data_lo = {csrRegFile_io_FCSR_of,csrRegFile_io_FCSR_uf,csrRegFile_io_FCSR_nx}; // @[Cat.scala 33:92]
-  wire [28:0] io_fcsr_o_data_hi = {24'h0,csrRegFile_io_FCSR_frm,csrRegFile_io_FCSR_nv,csrRegFile_io_FCSR_dz}; // @[Cat.scala 33:92]
   CSRRegFile csrRegFile ( // @[CSR.scala 25:28]
     .clock(csrRegFile_clock),
     .reset(csrRegFile_reset),
@@ -1082,7 +1074,6 @@ module CSR(
     .io_MINSTRET_i_instr_retired(csrRegFile_io_MINSTRET_i_instr_retired)
   );
   assign io_o_data = csrRegFile_io_CSR_o_data; // @[CSR.scala 38:37]
-  assign io_fcsr_o_data = {io_fcsr_o_data_hi,io_fcsr_o_data_lo}; // @[Cat.scala 33:92]
   assign csrRegFile_clock = clock;
   assign csrRegFile_reset = reset;
   assign csrRegFile_io_MISA_i_value = 32'h40001104; // @[CSR.scala 30:44]
@@ -1092,11 +1083,11 @@ module CSR(
   assign csrRegFile_io_CSR_i_data = io_i_opr[2] ? {{27'd0}, io_i_imm} : io_i_data; // @[CSR.scala 28:50]
   assign csrRegFile_io_CSR_i_addr = io_i_addr; // @[CSR.scala 33:44]
   assign csrRegFile_io_CSR_i_w_en = io_i_w_en; // @[CSR.scala 34:44]
-  assign csrRegFile_io_FCSR_except_0 = io_f_except_0; // @[CSR.scala 36:44]
-  assign csrRegFile_io_FCSR_except_1 = io_f_except_1; // @[CSR.scala 36:44]
-  assign csrRegFile_io_FCSR_except_2 = io_f_except_2; // @[CSR.scala 36:44]
-  assign csrRegFile_io_FCSR_except_3 = io_f_except_3; // @[CSR.scala 36:44]
-  assign csrRegFile_io_FCSR_except_4 = io_f_except_4; // @[CSR.scala 36:44]
+  assign csrRegFile_io_FCSR_except_0 = 1'h0; // @[CSR.scala 36:44]
+  assign csrRegFile_io_FCSR_except_1 = 1'h0; // @[CSR.scala 36:44]
+  assign csrRegFile_io_FCSR_except_2 = 1'h0; // @[CSR.scala 36:44]
+  assign csrRegFile_io_FCSR_except_3 = 1'h0; // @[CSR.scala 36:44]
+  assign csrRegFile_io_FCSR_except_4 = 1'h0; // @[CSR.scala 36:44]
   assign csrRegFile_io_MINSTRET_i_instr_retired = io_i_instr_retired; // @[CSR.scala 35:44]
 endmodule
 module CSRController(
@@ -1208,11 +1199,7 @@ module Control(
   output        io_branch,
   output [1:0]  io_aluOp,
   output [1:0]  io_jump,
-  output [1:0]  io_aluSrc1,
-  output        io_f_read_0,
-  output        io_f_read_1,
-  output        io_f_read_2,
-  output        io_f_wr
+  output [1:0]  io_aluSrc1
 );
   wire [31:0] _signals_T = io_in & 32'h7f; // @[Lookup.scala 31:38]
   wire  _signals_T_1 = 32'h33 == _signals_T; // @[Lookup.scala 31:38]
@@ -1230,207 +1217,98 @@ module Control(
   wire  _signals_T_23 = 32'h1800002f == _signals_T_20; // @[Lookup.scala 31:38]
   wire [31:0] _signals_T_24 = io_in & 32'h200007f; // @[Lookup.scala 31:38]
   wire  _signals_T_25 = 32'h2f == _signals_T_24; // @[Lookup.scala 31:38]
-  wire  _signals_T_27 = 32'h7 == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_29 = 32'h27 == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_31 = 32'h43 == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_33 = 32'h47 == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_35 = 32'h4b == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_37 = 32'h4f == _signals_T; // @[Lookup.scala 31:38]
-  wire [31:0] _signals_T_38 = io_in & 32'hfe00007f; // @[Lookup.scala 31:38]
-  wire  _signals_T_39 = 32'h53 == _signals_T_38; // @[Lookup.scala 31:38]
-  wire  _signals_T_41 = 32'h8000053 == _signals_T_38; // @[Lookup.scala 31:38]
-  wire  _signals_T_43 = 32'h10000053 == _signals_T_38; // @[Lookup.scala 31:38]
-  wire  _signals_T_45 = 32'h18000053 == _signals_T_38; // @[Lookup.scala 31:38]
-  wire  _signals_T_47 = 32'h58000053 == _signals_T_38; // @[Lookup.scala 31:38]
-  wire [31:0] _signals_T_48 = io_in & 32'hfe00707f; // @[Lookup.scala 31:38]
-  wire  _signals_T_49 = 32'h20000053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_51 = 32'h20001053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_53 = 32'h20002053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_55 = 32'h28000053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_57 = 32'h28001053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire [31:0] _signals_T_58 = io_in & 32'hfff0007f; // @[Lookup.scala 31:38]
-  wire  _signals_T_59 = 32'hd0000053 == _signals_T_58; // @[Lookup.scala 31:38]
-  wire  _signals_T_61 = 32'hd0100053 == _signals_T_58; // @[Lookup.scala 31:38]
-  wire  _signals_T_63 = 32'hf0000053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_65 = 32'hc0000053 == _signals_T_58; // @[Lookup.scala 31:38]
-  wire  _signals_T_67 = 32'hc0100053 == _signals_T_58; // @[Lookup.scala 31:38]
-  wire  _signals_T_69 = 32'he0000053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_71 = 32'ha0002053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_73 = 32'ha0001053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_75 = 32'ha0000053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_77 = 32'he0001053 == _signals_T_48; // @[Lookup.scala 31:38]
-  wire  _signals_T_79 = 32'h1b == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_81 = 32'h3b == _signals_T; // @[Lookup.scala 31:38]
-  wire  _signals_T_83 = _signals_T_79 ? 1'h0 : _signals_T_81; // @[Lookup.scala 34:39]
-  wire  _signals_T_108 = _signals_T_29 ? 1'h0 : _signals_T_31 | (_signals_T_33 | (_signals_T_35 | (_signals_T_37 | (
-    _signals_T_39 | (_signals_T_41 | (_signals_T_43 | (_signals_T_45 | (_signals_T_47 | (_signals_T_49 | (_signals_T_51
-     | (_signals_T_53 | (_signals_T_55 | (_signals_T_57 | (_signals_T_59 | (_signals_T_61 | (_signals_T_63 | (
-    _signals_T_65 | (_signals_T_67 | (_signals_T_69 | (_signals_T_71 | (_signals_T_73 | (_signals_T_75 | (_signals_T_77
-     | _signals_T_83))))))))))))))))))))))); // @[Lookup.scala 34:39]
-  wire  _signals_T_109 = _signals_T_27 ? 1'h0 : _signals_T_108; // @[Lookup.scala 34:39]
-  wire  _signals_T_110 = _signals_T_25 ? 1'h0 : _signals_T_109; // @[Lookup.scala 34:39]
-  wire  _signals_T_111 = _signals_T_23 ? 1'h0 : _signals_T_110; // @[Lookup.scala 34:39]
-  wire  _signals_T_112 = _signals_T_21 ? 1'h0 : _signals_T_111; // @[Lookup.scala 34:39]
-  wire  _signals_T_113 = _signals_T_19 ? 1'h0 : _signals_T_112; // @[Lookup.scala 34:39]
-  wire  _signals_T_114 = _signals_T_17 ? 1'h0 : _signals_T_113; // @[Lookup.scala 34:39]
-  wire  _signals_T_115 = _signals_T_15 ? 1'h0 : _signals_T_114; // @[Lookup.scala 34:39]
-  wire  _signals_T_116 = _signals_T_13 ? 1'h0 : _signals_T_115; // @[Lookup.scala 34:39]
-  wire  _signals_T_118 = _signals_T_9 ? 1'h0 : _signals_T_11 | _signals_T_116; // @[Lookup.scala 34:39]
-  wire  _signals_T_119 = _signals_T_7 ? 1'h0 : _signals_T_118; // @[Lookup.scala 34:39]
-  wire  _signals_T_120 = _signals_T_5 ? 1'h0 : _signals_T_119; // @[Lookup.scala 34:39]
-  wire  _signals_T_121 = _signals_T_3 ? 1'h0 : _signals_T_120; // @[Lookup.scala 34:39]
-  wire  _signals_T_151 = _signals_T_23 ? 1'h0 : _signals_T_25 | _signals_T_27; // @[Lookup.scala 34:39]
-  wire  _signals_T_152 = _signals_T_21 | _signals_T_151; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_153 = _signals_T_19 ? 2'h2 : {{1'd0}, _signals_T_152}; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_154 = _signals_T_17 ? 2'h2 : _signals_T_153; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_155 = _signals_T_15 ? 2'h0 : _signals_T_154; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_156 = _signals_T_13 ? 2'h0 : _signals_T_155; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_157 = _signals_T_11 ? 2'h0 : _signals_T_156; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_158 = _signals_T_9 ? 2'h0 : _signals_T_157; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_159 = _signals_T_7 ? 2'h1 : _signals_T_158; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_160 = _signals_T_5 ? 2'h0 : _signals_T_159; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_161 = _signals_T_3 ? 2'h0 : _signals_T_160; // @[Lookup.scala 34:39]
-  wire  _signals_T_171 = _signals_T_63 ? 1'h0 : _signals_T_65 | (_signals_T_67 | (_signals_T_69 | (_signals_T_71 | (
-    _signals_T_73 | (_signals_T_75 | (_signals_T_77 | (_signals_T_79 | _signals_T_81))))))); // @[Lookup.scala 34:39]
-  wire  _signals_T_172 = _signals_T_61 ? 1'h0 : _signals_T_171; // @[Lookup.scala 34:39]
-  wire  _signals_T_173 = _signals_T_59 ? 1'h0 : _signals_T_172; // @[Lookup.scala 34:39]
-  wire  _signals_T_174 = _signals_T_57 ? 1'h0 : _signals_T_173; // @[Lookup.scala 34:39]
-  wire  _signals_T_175 = _signals_T_55 ? 1'h0 : _signals_T_174; // @[Lookup.scala 34:39]
-  wire  _signals_T_176 = _signals_T_53 ? 1'h0 : _signals_T_175; // @[Lookup.scala 34:39]
-  wire  _signals_T_177 = _signals_T_51 ? 1'h0 : _signals_T_176; // @[Lookup.scala 34:39]
-  wire  _signals_T_178 = _signals_T_49 ? 1'h0 : _signals_T_177; // @[Lookup.scala 34:39]
-  wire  _signals_T_179 = _signals_T_47 ? 1'h0 : _signals_T_178; // @[Lookup.scala 34:39]
-  wire  _signals_T_180 = _signals_T_45 ? 1'h0 : _signals_T_179; // @[Lookup.scala 34:39]
-  wire  _signals_T_181 = _signals_T_43 ? 1'h0 : _signals_T_180; // @[Lookup.scala 34:39]
-  wire  _signals_T_182 = _signals_T_41 ? 1'h0 : _signals_T_181; // @[Lookup.scala 34:39]
-  wire  _signals_T_183 = _signals_T_39 ? 1'h0 : _signals_T_182; // @[Lookup.scala 34:39]
-  wire  _signals_T_184 = _signals_T_37 ? 1'h0 : _signals_T_183; // @[Lookup.scala 34:39]
-  wire  _signals_T_185 = _signals_T_35 ? 1'h0 : _signals_T_184; // @[Lookup.scala 34:39]
-  wire  _signals_T_186 = _signals_T_33 ? 1'h0 : _signals_T_185; // @[Lookup.scala 34:39]
-  wire  _signals_T_187 = _signals_T_31 ? 1'h0 : _signals_T_186; // @[Lookup.scala 34:39]
-  wire  _signals_T_188 = _signals_T_29 ? 1'h0 : _signals_T_187; // @[Lookup.scala 34:39]
-  wire  _signals_T_189 = _signals_T_27 ? 1'h0 : _signals_T_188; // @[Lookup.scala 34:39]
-  wire  _signals_T_197 = _signals_T_11 ? 1'h0 : _signals_T_13 | (_signals_T_15 | (_signals_T_17 | (_signals_T_19 | (
-    _signals_T_21 | (_signals_T_23 | (_signals_T_25 | _signals_T_189)))))); // @[Lookup.scala 34:39]
-  wire  _signals_T_198 = _signals_T_9 ? 1'h0 : _signals_T_197; // @[Lookup.scala 34:39]
-  wire  _signals_T_230 = _signals_T_25 ? 1'h0 : _signals_T_27; // @[Lookup.scala 34:39]
-  wire  _signals_T_231 = _signals_T_23 ? 1'h0 : _signals_T_230; // @[Lookup.scala 34:39]
-  wire  _signals_T_233 = _signals_T_19 ? 1'h0 : _signals_T_21 | _signals_T_231; // @[Lookup.scala 34:39]
-  wire  _signals_T_234 = _signals_T_17 ? 1'h0 : _signals_T_233; // @[Lookup.scala 34:39]
-  wire  _signals_T_235 = _signals_T_15 ? 1'h0 : _signals_T_234; // @[Lookup.scala 34:39]
-  wire  _signals_T_236 = _signals_T_13 ? 1'h0 : _signals_T_235; // @[Lookup.scala 34:39]
-  wire  _signals_T_237 = _signals_T_11 ? 1'h0 : _signals_T_236; // @[Lookup.scala 34:39]
-  wire  _signals_T_238 = _signals_T_9 ? 1'h0 : _signals_T_237; // @[Lookup.scala 34:39]
-  wire  _signals_T_240 = _signals_T_5 ? 1'h0 : _signals_T_7 | _signals_T_238; // @[Lookup.scala 34:39]
-  wire  _signals_T_241 = _signals_T_3 ? 1'h0 : _signals_T_240; // @[Lookup.scala 34:39]
-  wire  _signals_T_269 = _signals_T_27 ? 1'h0 : _signals_T_29; // @[Lookup.scala 34:39]
-  wire  _signals_T_270 = _signals_T_25 ? 1'h0 : _signals_T_269; // @[Lookup.scala 34:39]
-  wire  _signals_T_271 = _signals_T_23 ? 1'h0 : _signals_T_270; // @[Lookup.scala 34:39]
-  wire  _signals_T_272 = _signals_T_21 ? 1'h0 : _signals_T_271; // @[Lookup.scala 34:39]
-  wire  _signals_T_273 = _signals_T_19 ? 1'h0 : _signals_T_272; // @[Lookup.scala 34:39]
-  wire  _signals_T_274 = _signals_T_17 ? 1'h0 : _signals_T_273; // @[Lookup.scala 34:39]
-  wire  _signals_T_275 = _signals_T_15 ? 1'h0 : _signals_T_274; // @[Lookup.scala 34:39]
-  wire  _signals_T_276 = _signals_T_13 ? 1'h0 : _signals_T_275; // @[Lookup.scala 34:39]
-  wire  _signals_T_277 = _signals_T_11 ? 1'h0 : _signals_T_276; // @[Lookup.scala 34:39]
-  wire  _signals_T_279 = _signals_T_7 ? 1'h0 : _signals_T_9 | _signals_T_277; // @[Lookup.scala 34:39]
-  wire  _signals_T_280 = _signals_T_5 ? 1'h0 : _signals_T_279; // @[Lookup.scala 34:39]
-  wire  _signals_T_281 = _signals_T_3 ? 1'h0 : _signals_T_280; // @[Lookup.scala 34:39]
-  wire  _signals_T_318 = _signals_T_9 ? 1'h0 : _signals_T_11; // @[Lookup.scala 34:39]
-  wire  _signals_T_319 = _signals_T_7 ? 1'h0 : _signals_T_318; // @[Lookup.scala 34:39]
-  wire  _signals_T_320 = _signals_T_5 ? 1'h0 : _signals_T_319; // @[Lookup.scala 34:39]
-  wire  _signals_T_321 = _signals_T_3 ? 1'h0 : _signals_T_320; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_353 = _signals_T_19 ? 2'h2 : 2'h0; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_354 = _signals_T_17 ? 2'h1 : _signals_T_353; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_355 = _signals_T_15 ? 2'h0 : _signals_T_354; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_356 = _signals_T_13 ? 2'h0 : _signals_T_355; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_357 = _signals_T_11 ? 2'h0 : _signals_T_356; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_358 = _signals_T_9 ? 2'h0 : _signals_T_357; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_359 = _signals_T_7 ? 2'h0 : _signals_T_358; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_360 = _signals_T_5 ? 2'h0 : _signals_T_359; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_361 = _signals_T_3 ? 2'h0 : _signals_T_360; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_362 = _signals_T_81 ? 2'h3 : 2'h0; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_363 = _signals_T_79 ? 2'h3 : _signals_T_362; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_364 = _signals_T_77 ? 2'h1 : _signals_T_363; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_365 = _signals_T_75 ? 2'h1 : _signals_T_364; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_366 = _signals_T_73 ? 2'h1 : _signals_T_365; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_367 = _signals_T_71 ? 2'h1 : _signals_T_366; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_368 = _signals_T_69 ? 2'h1 : _signals_T_367; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_369 = _signals_T_67 ? 2'h1 : _signals_T_368; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_370 = _signals_T_65 ? 2'h1 : _signals_T_369; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_371 = _signals_T_63 ? 2'h1 : _signals_T_370; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_372 = _signals_T_61 ? 2'h1 : _signals_T_371; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_373 = _signals_T_59 ? 2'h1 : _signals_T_372; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_374 = _signals_T_57 ? 2'h1 : _signals_T_373; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_375 = _signals_T_55 ? 2'h1 : _signals_T_374; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_376 = _signals_T_53 ? 2'h1 : _signals_T_375; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_377 = _signals_T_51 ? 2'h1 : _signals_T_376; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_378 = _signals_T_49 ? 2'h1 : _signals_T_377; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_379 = _signals_T_47 ? 2'h1 : _signals_T_378; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_380 = _signals_T_45 ? 2'h1 : _signals_T_379; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_381 = _signals_T_43 ? 2'h1 : _signals_T_380; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_382 = _signals_T_41 ? 2'h1 : _signals_T_381; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_383 = _signals_T_39 ? 2'h1 : _signals_T_382; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_384 = _signals_T_37 ? 2'h1 : _signals_T_383; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_385 = _signals_T_35 ? 2'h1 : _signals_T_384; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_386 = _signals_T_33 ? 2'h1 : _signals_T_385; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_387 = _signals_T_31 ? 2'h1 : _signals_T_386; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_388 = _signals_T_29 ? 2'h0 : _signals_T_387; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_389 = _signals_T_27 ? 2'h0 : _signals_T_388; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_390 = _signals_T_25 ? 2'h0 : _signals_T_389; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_391 = _signals_T_23 ? 2'h0 : _signals_T_390; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_392 = _signals_T_21 ? 2'h0 : _signals_T_391; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_393 = _signals_T_19 ? 2'h0 : _signals_T_392; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_394 = _signals_T_17 ? 2'h0 : _signals_T_393; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_395 = _signals_T_15 ? 2'h0 : _signals_T_394; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_396 = _signals_T_13 ? 2'h0 : _signals_T_395; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_397 = _signals_T_11 ? 2'h0 : _signals_T_396; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_398 = _signals_T_9 ? 2'h0 : _signals_T_397; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_399 = _signals_T_7 ? 2'h0 : _signals_T_398; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_400 = _signals_T_5 ? 2'h1 : _signals_T_399; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_401 = _signals_T_3 ? 2'h2 : _signals_T_400; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_436 = _signals_T_13 ? 2'h2 : {{1'd0}, _signals_T_15}; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_437 = _signals_T_11 ? 2'h0 : _signals_T_436; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_438 = _signals_T_9 ? 2'h0 : _signals_T_437; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_439 = _signals_T_7 ? 2'h0 : _signals_T_438; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_440 = _signals_T_5 ? 2'h0 : _signals_T_439; // @[Lookup.scala 34:39]
-  wire [1:0] _signals_T_441 = _signals_T_3 ? 2'h0 : _signals_T_440; // @[Lookup.scala 34:39]
-  assign io_aluSrc = _signals_T_1 | _signals_T_121; // @[Lookup.scala 34:39]
-  assign io_memToReg = _signals_T_1 ? 2'h0 : _signals_T_161; // @[Lookup.scala 34:39]
-  assign io_regWrite = _signals_T_1 | (_signals_T_3 | (_signals_T_5 | (_signals_T_7 | _signals_T_198))); // @[Lookup.scala 34:39]
-  assign io_memRead = _signals_T_1 ? 1'h0 : _signals_T_241; // @[Lookup.scala 34:39]
-  assign io_memWrite = _signals_T_1 ? 1'h0 : _signals_T_281; // @[Lookup.scala 34:39]
-  assign io_branch = _signals_T_1 ? 1'h0 : _signals_T_321; // @[Lookup.scala 34:39]
-  assign io_aluOp = _signals_T_1 ? 2'h2 : _signals_T_401; // @[Lookup.scala 34:39]
-  assign io_jump = _signals_T_1 ? 2'h0 : _signals_T_361; // @[Lookup.scala 34:39]
-  assign io_aluSrc1 = _signals_T_1 ? 2'h0 : _signals_T_441; // @[Lookup.scala 34:39]
-  assign io_f_read_0 = _signals_T_31 | _signals_T_33 | _signals_T_35 | _signals_T_37 | _signals_T_39 | _signals_T_41 |
-    _signals_T_43 | _signals_T_45 | _signals_T_47 | _signals_T_49 | _signals_T_51 | _signals_T_53 | _signals_T_55 |
-    _signals_T_57 | _signals_T_65 | _signals_T_67 | _signals_T_69 | _signals_T_71 | _signals_T_73 | _signals_T_75 |
-    _signals_T_77; // @[Control.scala 367:18]
-  assign io_f_read_1 = _signals_T_29 | _signals_T_31 | _signals_T_33 | _signals_T_35 | _signals_T_37 | _signals_T_39 |
-    _signals_T_41 | _signals_T_43 | _signals_T_45 | _signals_T_49 | _signals_T_51 | _signals_T_53 | _signals_T_55 |
-    _signals_T_57 | _signals_T_71 | _signals_T_73 | _signals_T_75; // @[Control.scala 367:18]
-  assign io_f_read_2 = _signals_T_31 | _signals_T_33 | _signals_T_35 | _signals_T_37; // @[Control.scala 367:18]
-  assign io_f_wr = _signals_T_27 | _signals_T_31 | _signals_T_33 | _signals_T_35 | _signals_T_37 | _signals_T_39 |
-    _signals_T_41 | _signals_T_43 | _signals_T_45 | _signals_T_47 | _signals_T_49 | _signals_T_51 | _signals_T_53 |
-    _signals_T_55 | _signals_T_57 | _signals_T_59 | _signals_T_61 | _signals_T_63; // @[Control.scala 374:16]
+  wire  _signals_T_27 = 32'h1b == _signals_T; // @[Lookup.scala 31:38]
+  wire  _signals_T_29 = 32'h3b == _signals_T; // @[Lookup.scala 31:38]
+  wire  _signals_T_31 = _signals_T_27 ? 1'h0 : _signals_T_29; // @[Lookup.scala 34:39]
+  wire  _signals_T_32 = _signals_T_25 ? 1'h0 : _signals_T_31; // @[Lookup.scala 34:39]
+  wire  _signals_T_33 = _signals_T_23 ? 1'h0 : _signals_T_32; // @[Lookup.scala 34:39]
+  wire  _signals_T_34 = _signals_T_21 ? 1'h0 : _signals_T_33; // @[Lookup.scala 34:39]
+  wire  _signals_T_35 = _signals_T_19 ? 1'h0 : _signals_T_34; // @[Lookup.scala 34:39]
+  wire  _signals_T_36 = _signals_T_17 ? 1'h0 : _signals_T_35; // @[Lookup.scala 34:39]
+  wire  _signals_T_37 = _signals_T_15 ? 1'h0 : _signals_T_36; // @[Lookup.scala 34:39]
+  wire  _signals_T_38 = _signals_T_13 ? 1'h0 : _signals_T_37; // @[Lookup.scala 34:39]
+  wire  _signals_T_40 = _signals_T_9 ? 1'h0 : _signals_T_11 | _signals_T_38; // @[Lookup.scala 34:39]
+  wire  _signals_T_41 = _signals_T_7 ? 1'h0 : _signals_T_40; // @[Lookup.scala 34:39]
+  wire  _signals_T_42 = _signals_T_5 ? 1'h0 : _signals_T_41; // @[Lookup.scala 34:39]
+  wire  _signals_T_43 = _signals_T_3 ? 1'h0 : _signals_T_42; // @[Lookup.scala 34:39]
+  wire  _signals_T_47 = _signals_T_23 ? 1'h0 : _signals_T_25; // @[Lookup.scala 34:39]
+  wire  _signals_T_48 = _signals_T_21 | _signals_T_47; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_49 = _signals_T_19 ? 2'h2 : {{1'd0}, _signals_T_48}; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_50 = _signals_T_17 ? 2'h2 : _signals_T_49; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_51 = _signals_T_15 ? 2'h0 : _signals_T_50; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_52 = _signals_T_13 ? 2'h0 : _signals_T_51; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_53 = _signals_T_11 ? 2'h0 : _signals_T_52; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_54 = _signals_T_9 ? 2'h0 : _signals_T_53; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_55 = _signals_T_7 ? 2'h1 : _signals_T_54; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_56 = _signals_T_5 ? 2'h0 : _signals_T_55; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_57 = _signals_T_3 ? 2'h0 : _signals_T_56; // @[Lookup.scala 34:39]
+  wire  _signals_T_67 = _signals_T_11 ? 1'h0 : _signals_T_13 | (_signals_T_15 | (_signals_T_17 | (_signals_T_19 | (
+    _signals_T_21 | (_signals_T_23 | (_signals_T_25 | (_signals_T_27 | _signals_T_29))))))); // @[Lookup.scala 34:39]
+  wire  _signals_T_68 = _signals_T_9 ? 1'h0 : _signals_T_67; // @[Lookup.scala 34:39]
+  wire  _signals_T_77 = _signals_T_19 ? 1'h0 : _signals_T_21; // @[Lookup.scala 34:39]
+  wire  _signals_T_78 = _signals_T_17 ? 1'h0 : _signals_T_77; // @[Lookup.scala 34:39]
+  wire  _signals_T_79 = _signals_T_15 ? 1'h0 : _signals_T_78; // @[Lookup.scala 34:39]
+  wire  _signals_T_80 = _signals_T_13 ? 1'h0 : _signals_T_79; // @[Lookup.scala 34:39]
+  wire  _signals_T_81 = _signals_T_11 ? 1'h0 : _signals_T_80; // @[Lookup.scala 34:39]
+  wire  _signals_T_82 = _signals_T_9 ? 1'h0 : _signals_T_81; // @[Lookup.scala 34:39]
+  wire  _signals_T_84 = _signals_T_5 ? 1'h0 : _signals_T_7 | _signals_T_82; // @[Lookup.scala 34:39]
+  wire  _signals_T_85 = _signals_T_3 ? 1'h0 : _signals_T_84; // @[Lookup.scala 34:39]
+  wire  _signals_T_97 = _signals_T_7 ? 1'h0 : _signals_T_9; // @[Lookup.scala 34:39]
+  wire  _signals_T_98 = _signals_T_5 ? 1'h0 : _signals_T_97; // @[Lookup.scala 34:39]
+  wire  _signals_T_99 = _signals_T_3 ? 1'h0 : _signals_T_98; // @[Lookup.scala 34:39]
+  wire  _signals_T_110 = _signals_T_9 ? 1'h0 : _signals_T_11; // @[Lookup.scala 34:39]
+  wire  _signals_T_111 = _signals_T_7 ? 1'h0 : _signals_T_110; // @[Lookup.scala 34:39]
+  wire  _signals_T_112 = _signals_T_5 ? 1'h0 : _signals_T_111; // @[Lookup.scala 34:39]
+  wire  _signals_T_113 = _signals_T_3 ? 1'h0 : _signals_T_112; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_119 = _signals_T_19 ? 2'h2 : 2'h0; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_120 = _signals_T_17 ? 2'h1 : _signals_T_119; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_121 = _signals_T_15 ? 2'h0 : _signals_T_120; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_122 = _signals_T_13 ? 2'h0 : _signals_T_121; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_123 = _signals_T_11 ? 2'h0 : _signals_T_122; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_124 = _signals_T_9 ? 2'h0 : _signals_T_123; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_125 = _signals_T_7 ? 2'h0 : _signals_T_124; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_126 = _signals_T_5 ? 2'h0 : _signals_T_125; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_127 = _signals_T_3 ? 2'h0 : _signals_T_126; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_128 = _signals_T_29 ? 2'h3 : 2'h0; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_129 = _signals_T_27 ? 2'h3 : _signals_T_128; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_130 = _signals_T_25 ? 2'h0 : _signals_T_129; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_131 = _signals_T_23 ? 2'h0 : _signals_T_130; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_132 = _signals_T_21 ? 2'h0 : _signals_T_131; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_133 = _signals_T_19 ? 2'h0 : _signals_T_132; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_134 = _signals_T_17 ? 2'h0 : _signals_T_133; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_135 = _signals_T_15 ? 2'h0 : _signals_T_134; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_136 = _signals_T_13 ? 2'h0 : _signals_T_135; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_137 = _signals_T_11 ? 2'h0 : _signals_T_136; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_138 = _signals_T_9 ? 2'h0 : _signals_T_137; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_139 = _signals_T_7 ? 2'h0 : _signals_T_138; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_140 = _signals_T_5 ? 2'h1 : _signals_T_139; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_141 = _signals_T_3 ? 2'h2 : _signals_T_140; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_150 = _signals_T_13 ? 2'h2 : {{1'd0}, _signals_T_15}; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_151 = _signals_T_11 ? 2'h0 : _signals_T_150; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_152 = _signals_T_9 ? 2'h0 : _signals_T_151; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_153 = _signals_T_7 ? 2'h0 : _signals_T_152; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_154 = _signals_T_5 ? 2'h0 : _signals_T_153; // @[Lookup.scala 34:39]
+  wire [1:0] _signals_T_155 = _signals_T_3 ? 2'h0 : _signals_T_154; // @[Lookup.scala 34:39]
+  assign io_aluSrc = _signals_T_1 | _signals_T_43; // @[Lookup.scala 34:39]
+  assign io_memToReg = _signals_T_1 ? 2'h0 : _signals_T_57; // @[Lookup.scala 34:39]
+  assign io_regWrite = _signals_T_1 | (_signals_T_3 | (_signals_T_5 | (_signals_T_7 | _signals_T_68))); // @[Lookup.scala 34:39]
+  assign io_memRead = _signals_T_1 ? 1'h0 : _signals_T_85; // @[Lookup.scala 34:39]
+  assign io_memWrite = _signals_T_1 ? 1'h0 : _signals_T_99; // @[Lookup.scala 34:39]
+  assign io_branch = _signals_T_1 ? 1'h0 : _signals_T_113; // @[Lookup.scala 34:39]
+  assign io_aluOp = _signals_T_1 ? 2'h2 : _signals_T_141; // @[Lookup.scala 34:39]
+  assign io_jump = _signals_T_1 ? 2'h0 : _signals_T_127; // @[Lookup.scala 34:39]
+  assign io_aluSrc1 = _signals_T_1 ? 2'h0 : _signals_T_155; // @[Lookup.scala 34:39]
 endmodule
 module Registers(
   input         clock,
   input         reset,
   input  [4:0]  io_readAddress_0,
   input  [4:0]  io_readAddress_1,
-  input  [4:0]  io_readAddress_2,
   input         io_writeEnable_0,
-  input         io_writeEnable_1,
   input  [4:0]  io_writeAddress,
   input  [63:0] io_writeData,
-  input         io_f_read_0,
-  input         io_f_read_1,
-  input         io_f_read_2,
   output [63:0] io_readData_0,
-  output [63:0] io_readData_1,
-  output [63:0] io_readData_2
+  output [63:0] io_readData_1
 );
 `ifdef RANDOMIZE_REG_INIT
   reg [63:0] _RAND_0;
@@ -1465,38 +1343,6 @@ module Registers(
   reg [63:0] _RAND_29;
   reg [63:0] _RAND_30;
   reg [63:0] _RAND_31;
-  reg [31:0] _RAND_32;
-  reg [31:0] _RAND_33;
-  reg [31:0] _RAND_34;
-  reg [31:0] _RAND_35;
-  reg [31:0] _RAND_36;
-  reg [31:0] _RAND_37;
-  reg [31:0] _RAND_38;
-  reg [31:0] _RAND_39;
-  reg [31:0] _RAND_40;
-  reg [31:0] _RAND_41;
-  reg [31:0] _RAND_42;
-  reg [31:0] _RAND_43;
-  reg [31:0] _RAND_44;
-  reg [31:0] _RAND_45;
-  reg [31:0] _RAND_46;
-  reg [31:0] _RAND_47;
-  reg [31:0] _RAND_48;
-  reg [31:0] _RAND_49;
-  reg [31:0] _RAND_50;
-  reg [31:0] _RAND_51;
-  reg [31:0] _RAND_52;
-  reg [31:0] _RAND_53;
-  reg [31:0] _RAND_54;
-  reg [31:0] _RAND_55;
-  reg [31:0] _RAND_56;
-  reg [31:0] _RAND_57;
-  reg [31:0] _RAND_58;
-  reg [31:0] _RAND_59;
-  reg [31:0] _RAND_60;
-  reg [31:0] _RAND_61;
-  reg [31:0] _RAND_62;
-  reg [31:0] _RAND_63;
 `endif // RANDOMIZE_REG_INIT
   reg [63:0] i_reg_0; // @[Registers.scala 17:22]
   reg [63:0] i_reg_1; // @[Registers.scala 17:22]
@@ -1530,203 +1376,72 @@ module Registers(
   reg [63:0] i_reg_29; // @[Registers.scala 17:22]
   reg [63:0] i_reg_30; // @[Registers.scala 17:22]
   reg [63:0] i_reg_31; // @[Registers.scala 17:22]
-  reg [31:0] f_reg_0; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_1; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_2; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_3; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_4; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_5; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_6; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_7; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_8; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_9; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_10; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_11; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_12; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_13; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_14; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_15; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_16; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_17; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_18; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_19; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_20; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_21; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_22; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_23; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_24; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_25; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_26; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_27; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_28; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_29; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_30; // @[Registers.scala 18:30]
-  reg [31:0] f_reg_31; // @[Registers.scala 18:30]
-  wire [31:0] _GEN_129 = 5'h1 == io_readAddress_0 ? f_reg_1 : f_reg_0; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_130 = 5'h2 == io_readAddress_0 ? f_reg_2 : _GEN_129; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_131 = 5'h3 == io_readAddress_0 ? f_reg_3 : _GEN_130; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_132 = 5'h4 == io_readAddress_0 ? f_reg_4 : _GEN_131; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_133 = 5'h5 == io_readAddress_0 ? f_reg_5 : _GEN_132; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_134 = 5'h6 == io_readAddress_0 ? f_reg_6 : _GEN_133; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_135 = 5'h7 == io_readAddress_0 ? f_reg_7 : _GEN_134; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_136 = 5'h8 == io_readAddress_0 ? f_reg_8 : _GEN_135; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_137 = 5'h9 == io_readAddress_0 ? f_reg_9 : _GEN_136; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_138 = 5'ha == io_readAddress_0 ? f_reg_10 : _GEN_137; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_139 = 5'hb == io_readAddress_0 ? f_reg_11 : _GEN_138; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_140 = 5'hc == io_readAddress_0 ? f_reg_12 : _GEN_139; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_141 = 5'hd == io_readAddress_0 ? f_reg_13 : _GEN_140; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_142 = 5'he == io_readAddress_0 ? f_reg_14 : _GEN_141; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_143 = 5'hf == io_readAddress_0 ? f_reg_15 : _GEN_142; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_144 = 5'h10 == io_readAddress_0 ? f_reg_16 : _GEN_143; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_145 = 5'h11 == io_readAddress_0 ? f_reg_17 : _GEN_144; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_146 = 5'h12 == io_readAddress_0 ? f_reg_18 : _GEN_145; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_147 = 5'h13 == io_readAddress_0 ? f_reg_19 : _GEN_146; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_148 = 5'h14 == io_readAddress_0 ? f_reg_20 : _GEN_147; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_149 = 5'h15 == io_readAddress_0 ? f_reg_21 : _GEN_148; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_150 = 5'h16 == io_readAddress_0 ? f_reg_22 : _GEN_149; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_151 = 5'h17 == io_readAddress_0 ? f_reg_23 : _GEN_150; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_152 = 5'h18 == io_readAddress_0 ? f_reg_24 : _GEN_151; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_153 = 5'h19 == io_readAddress_0 ? f_reg_25 : _GEN_152; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_154 = 5'h1a == io_readAddress_0 ? f_reg_26 : _GEN_153; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_155 = 5'h1b == io_readAddress_0 ? f_reg_27 : _GEN_154; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_156 = 5'h1c == io_readAddress_0 ? f_reg_28 : _GEN_155; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_157 = 5'h1d == io_readAddress_0 ? f_reg_29 : _GEN_156; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_158 = 5'h1e == io_readAddress_0 ? f_reg_30 : _GEN_157; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_159 = 5'h1f == io_readAddress_0 ? f_reg_31 : _GEN_158; // @[Cat.scala 33:{92,92}]
-  wire [63:0] _io_readData_0_T = {32'h0,_GEN_159}; // @[Cat.scala 33:92]
-  wire  _io_readData_0_T_1 = io_readAddress_0 != 5'h0; // @[Registers.scala 35:26]
-  wire [63:0] _GEN_161 = 5'h1 == io_readAddress_0 ? i_reg_1 : i_reg_0; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_162 = 5'h2 == io_readAddress_0 ? i_reg_2 : _GEN_161; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_163 = 5'h3 == io_readAddress_0 ? i_reg_3 : _GEN_162; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_164 = 5'h4 == io_readAddress_0 ? i_reg_4 : _GEN_163; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_165 = 5'h5 == io_readAddress_0 ? i_reg_5 : _GEN_164; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_166 = 5'h6 == io_readAddress_0 ? i_reg_6 : _GEN_165; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_167 = 5'h7 == io_readAddress_0 ? i_reg_7 : _GEN_166; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_168 = 5'h8 == io_readAddress_0 ? i_reg_8 : _GEN_167; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_169 = 5'h9 == io_readAddress_0 ? i_reg_9 : _GEN_168; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_170 = 5'ha == io_readAddress_0 ? i_reg_10 : _GEN_169; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_171 = 5'hb == io_readAddress_0 ? i_reg_11 : _GEN_170; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_172 = 5'hc == io_readAddress_0 ? i_reg_12 : _GEN_171; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_173 = 5'hd == io_readAddress_0 ? i_reg_13 : _GEN_172; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_174 = 5'he == io_readAddress_0 ? i_reg_14 : _GEN_173; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_175 = 5'hf == io_readAddress_0 ? i_reg_15 : _GEN_174; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_176 = 5'h10 == io_readAddress_0 ? i_reg_16 : _GEN_175; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_177 = 5'h11 == io_readAddress_0 ? i_reg_17 : _GEN_176; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_178 = 5'h12 == io_readAddress_0 ? i_reg_18 : _GEN_177; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_179 = 5'h13 == io_readAddress_0 ? i_reg_19 : _GEN_178; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_180 = 5'h14 == io_readAddress_0 ? i_reg_20 : _GEN_179; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_181 = 5'h15 == io_readAddress_0 ? i_reg_21 : _GEN_180; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_182 = 5'h16 == io_readAddress_0 ? i_reg_22 : _GEN_181; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_183 = 5'h17 == io_readAddress_0 ? i_reg_23 : _GEN_182; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_184 = 5'h18 == io_readAddress_0 ? i_reg_24 : _GEN_183; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_185 = 5'h19 == io_readAddress_0 ? i_reg_25 : _GEN_184; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_186 = 5'h1a == io_readAddress_0 ? i_reg_26 : _GEN_185; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_187 = 5'h1b == io_readAddress_0 ? i_reg_27 : _GEN_186; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_188 = 5'h1c == io_readAddress_0 ? i_reg_28 : _GEN_187; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_189 = 5'h1d == io_readAddress_0 ? i_reg_29 : _GEN_188; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_190 = 5'h1e == io_readAddress_0 ? i_reg_30 : _GEN_189; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_191 = 5'h1f == io_readAddress_0 ? i_reg_31 : _GEN_190; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _io_readData_0_T_2 = _io_readData_0_T_1 ? _GEN_191 : 64'h0; // @[Mux.scala 101:16]
-  wire [31:0] _GEN_193 = 5'h1 == io_readAddress_1 ? f_reg_1 : f_reg_0; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_194 = 5'h2 == io_readAddress_1 ? f_reg_2 : _GEN_193; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_195 = 5'h3 == io_readAddress_1 ? f_reg_3 : _GEN_194; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_196 = 5'h4 == io_readAddress_1 ? f_reg_4 : _GEN_195; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_197 = 5'h5 == io_readAddress_1 ? f_reg_5 : _GEN_196; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_198 = 5'h6 == io_readAddress_1 ? f_reg_6 : _GEN_197; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_199 = 5'h7 == io_readAddress_1 ? f_reg_7 : _GEN_198; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_200 = 5'h8 == io_readAddress_1 ? f_reg_8 : _GEN_199; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_201 = 5'h9 == io_readAddress_1 ? f_reg_9 : _GEN_200; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_202 = 5'ha == io_readAddress_1 ? f_reg_10 : _GEN_201; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_203 = 5'hb == io_readAddress_1 ? f_reg_11 : _GEN_202; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_204 = 5'hc == io_readAddress_1 ? f_reg_12 : _GEN_203; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_205 = 5'hd == io_readAddress_1 ? f_reg_13 : _GEN_204; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_206 = 5'he == io_readAddress_1 ? f_reg_14 : _GEN_205; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_207 = 5'hf == io_readAddress_1 ? f_reg_15 : _GEN_206; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_208 = 5'h10 == io_readAddress_1 ? f_reg_16 : _GEN_207; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_209 = 5'h11 == io_readAddress_1 ? f_reg_17 : _GEN_208; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_210 = 5'h12 == io_readAddress_1 ? f_reg_18 : _GEN_209; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_211 = 5'h13 == io_readAddress_1 ? f_reg_19 : _GEN_210; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_212 = 5'h14 == io_readAddress_1 ? f_reg_20 : _GEN_211; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_213 = 5'h15 == io_readAddress_1 ? f_reg_21 : _GEN_212; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_214 = 5'h16 == io_readAddress_1 ? f_reg_22 : _GEN_213; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_215 = 5'h17 == io_readAddress_1 ? f_reg_23 : _GEN_214; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_216 = 5'h18 == io_readAddress_1 ? f_reg_24 : _GEN_215; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_217 = 5'h19 == io_readAddress_1 ? f_reg_25 : _GEN_216; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_218 = 5'h1a == io_readAddress_1 ? f_reg_26 : _GEN_217; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_219 = 5'h1b == io_readAddress_1 ? f_reg_27 : _GEN_218; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_220 = 5'h1c == io_readAddress_1 ? f_reg_28 : _GEN_219; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_221 = 5'h1d == io_readAddress_1 ? f_reg_29 : _GEN_220; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_222 = 5'h1e == io_readAddress_1 ? f_reg_30 : _GEN_221; // @[Cat.scala 33:{92,92}]
-  wire [31:0] _GEN_223 = 5'h1f == io_readAddress_1 ? f_reg_31 : _GEN_222; // @[Cat.scala 33:{92,92}]
-  wire [63:0] _io_readData_1_T = {32'h0,_GEN_223}; // @[Cat.scala 33:92]
-  wire  _io_readData_1_T_1 = io_readAddress_1 != 5'h0; // @[Registers.scala 35:26]
-  wire [63:0] _GEN_225 = 5'h1 == io_readAddress_1 ? i_reg_1 : i_reg_0; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_226 = 5'h2 == io_readAddress_1 ? i_reg_2 : _GEN_225; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_227 = 5'h3 == io_readAddress_1 ? i_reg_3 : _GEN_226; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_228 = 5'h4 == io_readAddress_1 ? i_reg_4 : _GEN_227; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_229 = 5'h5 == io_readAddress_1 ? i_reg_5 : _GEN_228; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_230 = 5'h6 == io_readAddress_1 ? i_reg_6 : _GEN_229; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_231 = 5'h7 == io_readAddress_1 ? i_reg_7 : _GEN_230; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_232 = 5'h8 == io_readAddress_1 ? i_reg_8 : _GEN_231; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_233 = 5'h9 == io_readAddress_1 ? i_reg_9 : _GEN_232; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_234 = 5'ha == io_readAddress_1 ? i_reg_10 : _GEN_233; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_235 = 5'hb == io_readAddress_1 ? i_reg_11 : _GEN_234; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_236 = 5'hc == io_readAddress_1 ? i_reg_12 : _GEN_235; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_237 = 5'hd == io_readAddress_1 ? i_reg_13 : _GEN_236; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_238 = 5'he == io_readAddress_1 ? i_reg_14 : _GEN_237; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_239 = 5'hf == io_readAddress_1 ? i_reg_15 : _GEN_238; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_240 = 5'h10 == io_readAddress_1 ? i_reg_16 : _GEN_239; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_241 = 5'h11 == io_readAddress_1 ? i_reg_17 : _GEN_240; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_242 = 5'h12 == io_readAddress_1 ? i_reg_18 : _GEN_241; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_243 = 5'h13 == io_readAddress_1 ? i_reg_19 : _GEN_242; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_244 = 5'h14 == io_readAddress_1 ? i_reg_20 : _GEN_243; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_245 = 5'h15 == io_readAddress_1 ? i_reg_21 : _GEN_244; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_246 = 5'h16 == io_readAddress_1 ? i_reg_22 : _GEN_245; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_247 = 5'h17 == io_readAddress_1 ? i_reg_23 : _GEN_246; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_248 = 5'h18 == io_readAddress_1 ? i_reg_24 : _GEN_247; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_249 = 5'h19 == io_readAddress_1 ? i_reg_25 : _GEN_248; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_250 = 5'h1a == io_readAddress_1 ? i_reg_26 : _GEN_249; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_251 = 5'h1b == io_readAddress_1 ? i_reg_27 : _GEN_250; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_252 = 5'h1c == io_readAddress_1 ? i_reg_28 : _GEN_251; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_253 = 5'h1d == io_readAddress_1 ? i_reg_29 : _GEN_252; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_254 = 5'h1e == io_readAddress_1 ? i_reg_30 : _GEN_253; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _GEN_255 = 5'h1f == io_readAddress_1 ? i_reg_31 : _GEN_254; // @[Mux.scala 101:{16,16}]
-  wire [63:0] _io_readData_1_T_2 = _io_readData_1_T_1 ? _GEN_255 : 64'h0; // @[Mux.scala 101:16]
-  wire [31:0] _GEN_257 = 5'h1 == io_readAddress_2 ? f_reg_1 : f_reg_0; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_258 = 5'h2 == io_readAddress_2 ? f_reg_2 : _GEN_257; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_259 = 5'h3 == io_readAddress_2 ? f_reg_3 : _GEN_258; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_260 = 5'h4 == io_readAddress_2 ? f_reg_4 : _GEN_259; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_261 = 5'h5 == io_readAddress_2 ? f_reg_5 : _GEN_260; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_262 = 5'h6 == io_readAddress_2 ? f_reg_6 : _GEN_261; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_263 = 5'h7 == io_readAddress_2 ? f_reg_7 : _GEN_262; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_264 = 5'h8 == io_readAddress_2 ? f_reg_8 : _GEN_263; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_265 = 5'h9 == io_readAddress_2 ? f_reg_9 : _GEN_264; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_266 = 5'ha == io_readAddress_2 ? f_reg_10 : _GEN_265; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_267 = 5'hb == io_readAddress_2 ? f_reg_11 : _GEN_266; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_268 = 5'hc == io_readAddress_2 ? f_reg_12 : _GEN_267; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_269 = 5'hd == io_readAddress_2 ? f_reg_13 : _GEN_268; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_270 = 5'he == io_readAddress_2 ? f_reg_14 : _GEN_269; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_271 = 5'hf == io_readAddress_2 ? f_reg_15 : _GEN_270; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_272 = 5'h10 == io_readAddress_2 ? f_reg_16 : _GEN_271; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_273 = 5'h11 == io_readAddress_2 ? f_reg_17 : _GEN_272; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_274 = 5'h12 == io_readAddress_2 ? f_reg_18 : _GEN_273; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_275 = 5'h13 == io_readAddress_2 ? f_reg_19 : _GEN_274; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_276 = 5'h14 == io_readAddress_2 ? f_reg_20 : _GEN_275; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_277 = 5'h15 == io_readAddress_2 ? f_reg_21 : _GEN_276; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_278 = 5'h16 == io_readAddress_2 ? f_reg_22 : _GEN_277; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_279 = 5'h17 == io_readAddress_2 ? f_reg_23 : _GEN_278; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_280 = 5'h18 == io_readAddress_2 ? f_reg_24 : _GEN_279; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_281 = 5'h19 == io_readAddress_2 ? f_reg_25 : _GEN_280; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_282 = 5'h1a == io_readAddress_2 ? f_reg_26 : _GEN_281; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_283 = 5'h1b == io_readAddress_2 ? f_reg_27 : _GEN_282; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_284 = 5'h1c == io_readAddress_2 ? f_reg_28 : _GEN_283; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_285 = 5'h1d == io_readAddress_2 ? f_reg_29 : _GEN_284; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_286 = 5'h1e == io_readAddress_2 ? f_reg_30 : _GEN_285; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _GEN_287 = 5'h1f == io_readAddress_2 ? f_reg_31 : _GEN_286; // @[Registers.scala 39:{26,26}]
-  wire [31:0] _io_readData_2_T = io_f_read_2 ? _GEN_287 : 32'h0; // @[Registers.scala 39:26]
-  assign io_readData_0 = io_f_read_0 ? _io_readData_0_T : _io_readData_0_T_2; // @[Mux.scala 101:16]
-  assign io_readData_1 = io_f_read_1 ? _io_readData_1_T : _io_readData_1_T_2; // @[Mux.scala 101:16]
-  assign io_readData_2 = {{32'd0}, _io_readData_2_T}; // @[Registers.scala 39:20]
+  wire  _io_readData_0_T = io_readAddress_0 != 5'h0; // @[Registers.scala 35:26]
+  wire [63:0] _GEN_65 = 5'h1 == io_readAddress_0 ? i_reg_1 : i_reg_0; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_66 = 5'h2 == io_readAddress_0 ? i_reg_2 : _GEN_65; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_67 = 5'h3 == io_readAddress_0 ? i_reg_3 : _GEN_66; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_68 = 5'h4 == io_readAddress_0 ? i_reg_4 : _GEN_67; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_69 = 5'h5 == io_readAddress_0 ? i_reg_5 : _GEN_68; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_70 = 5'h6 == io_readAddress_0 ? i_reg_6 : _GEN_69; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_71 = 5'h7 == io_readAddress_0 ? i_reg_7 : _GEN_70; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_72 = 5'h8 == io_readAddress_0 ? i_reg_8 : _GEN_71; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_73 = 5'h9 == io_readAddress_0 ? i_reg_9 : _GEN_72; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_74 = 5'ha == io_readAddress_0 ? i_reg_10 : _GEN_73; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_75 = 5'hb == io_readAddress_0 ? i_reg_11 : _GEN_74; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_76 = 5'hc == io_readAddress_0 ? i_reg_12 : _GEN_75; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_77 = 5'hd == io_readAddress_0 ? i_reg_13 : _GEN_76; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_78 = 5'he == io_readAddress_0 ? i_reg_14 : _GEN_77; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_79 = 5'hf == io_readAddress_0 ? i_reg_15 : _GEN_78; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_80 = 5'h10 == io_readAddress_0 ? i_reg_16 : _GEN_79; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_81 = 5'h11 == io_readAddress_0 ? i_reg_17 : _GEN_80; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_82 = 5'h12 == io_readAddress_0 ? i_reg_18 : _GEN_81; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_83 = 5'h13 == io_readAddress_0 ? i_reg_19 : _GEN_82; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_84 = 5'h14 == io_readAddress_0 ? i_reg_20 : _GEN_83; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_85 = 5'h15 == io_readAddress_0 ? i_reg_21 : _GEN_84; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_86 = 5'h16 == io_readAddress_0 ? i_reg_22 : _GEN_85; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_87 = 5'h17 == io_readAddress_0 ? i_reg_23 : _GEN_86; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_88 = 5'h18 == io_readAddress_0 ? i_reg_24 : _GEN_87; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_89 = 5'h19 == io_readAddress_0 ? i_reg_25 : _GEN_88; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_90 = 5'h1a == io_readAddress_0 ? i_reg_26 : _GEN_89; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_91 = 5'h1b == io_readAddress_0 ? i_reg_27 : _GEN_90; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_92 = 5'h1c == io_readAddress_0 ? i_reg_28 : _GEN_91; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_93 = 5'h1d == io_readAddress_0 ? i_reg_29 : _GEN_92; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_94 = 5'h1e == io_readAddress_0 ? i_reg_30 : _GEN_93; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_95 = 5'h1f == io_readAddress_0 ? i_reg_31 : _GEN_94; // @[Mux.scala 101:{16,16}]
+  wire  _io_readData_1_T = io_readAddress_1 != 5'h0; // @[Registers.scala 35:26]
+  wire [63:0] _GEN_97 = 5'h1 == io_readAddress_1 ? i_reg_1 : i_reg_0; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_98 = 5'h2 == io_readAddress_1 ? i_reg_2 : _GEN_97; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_99 = 5'h3 == io_readAddress_1 ? i_reg_3 : _GEN_98; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_100 = 5'h4 == io_readAddress_1 ? i_reg_4 : _GEN_99; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_101 = 5'h5 == io_readAddress_1 ? i_reg_5 : _GEN_100; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_102 = 5'h6 == io_readAddress_1 ? i_reg_6 : _GEN_101; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_103 = 5'h7 == io_readAddress_1 ? i_reg_7 : _GEN_102; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_104 = 5'h8 == io_readAddress_1 ? i_reg_8 : _GEN_103; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_105 = 5'h9 == io_readAddress_1 ? i_reg_9 : _GEN_104; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_106 = 5'ha == io_readAddress_1 ? i_reg_10 : _GEN_105; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_107 = 5'hb == io_readAddress_1 ? i_reg_11 : _GEN_106; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_108 = 5'hc == io_readAddress_1 ? i_reg_12 : _GEN_107; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_109 = 5'hd == io_readAddress_1 ? i_reg_13 : _GEN_108; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_110 = 5'he == io_readAddress_1 ? i_reg_14 : _GEN_109; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_111 = 5'hf == io_readAddress_1 ? i_reg_15 : _GEN_110; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_112 = 5'h10 == io_readAddress_1 ? i_reg_16 : _GEN_111; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_113 = 5'h11 == io_readAddress_1 ? i_reg_17 : _GEN_112; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_114 = 5'h12 == io_readAddress_1 ? i_reg_18 : _GEN_113; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_115 = 5'h13 == io_readAddress_1 ? i_reg_19 : _GEN_114; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_116 = 5'h14 == io_readAddress_1 ? i_reg_20 : _GEN_115; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_117 = 5'h15 == io_readAddress_1 ? i_reg_21 : _GEN_116; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_118 = 5'h16 == io_readAddress_1 ? i_reg_22 : _GEN_117; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_119 = 5'h17 == io_readAddress_1 ? i_reg_23 : _GEN_118; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_120 = 5'h18 == io_readAddress_1 ? i_reg_24 : _GEN_119; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_121 = 5'h19 == io_readAddress_1 ? i_reg_25 : _GEN_120; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_122 = 5'h1a == io_readAddress_1 ? i_reg_26 : _GEN_121; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_123 = 5'h1b == io_readAddress_1 ? i_reg_27 : _GEN_122; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_124 = 5'h1c == io_readAddress_1 ? i_reg_28 : _GEN_123; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_125 = 5'h1d == io_readAddress_1 ? i_reg_29 : _GEN_124; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_126 = 5'h1e == io_readAddress_1 ? i_reg_30 : _GEN_125; // @[Mux.scala 101:{16,16}]
+  wire [63:0] _GEN_127 = 5'h1f == io_readAddress_1 ? i_reg_31 : _GEN_126; // @[Mux.scala 101:{16,16}]
+  assign io_readData_0 = _io_readData_0_T ? _GEN_95 : 64'h0; // @[Mux.scala 101:16]
+  assign io_readData_1 = _io_readData_1_T ? _GEN_127 : 64'h0; // @[Mux.scala 101:16]
   always @(posedge clock) begin
     if (reset) begin // @[Registers.scala 17:22]
       i_reg_0 <= 64'h0; // @[Registers.scala 17:22]
@@ -1952,166 +1667,6 @@ module Registers(
         i_reg_31 <= io_writeData; // @[Registers.scala 21:28]
       end
     end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h0 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_0 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_1 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h2 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_2 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h3 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_3 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h4 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_4 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h5 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_5 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h6 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_6 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h7 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_7 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h8 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_8 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h9 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_9 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'ha == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_10 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'hb == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_11 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'hc == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_12 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'hd == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_13 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'he == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_14 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'hf == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_15 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h10 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_16 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h11 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_17 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h12 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_18 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h13 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_19 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h14 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_20 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h15 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_21 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h16 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_22 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h17 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_23 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h18 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_24 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h19 == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_25 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1a == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_26 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1b == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_27 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1c == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_28 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1d == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_29 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1e == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_30 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
-    if (io_writeEnable_1) begin // @[Registers.scala 25:30]
-      if (5'h1f == io_writeAddress) begin // @[Registers.scala 26:34]
-        f_reg_31 <= io_writeData[31:0]; // @[Registers.scala 26:34]
-      end
-    end
   end
 // Register and memory initialization
 `ifdef RANDOMIZE_GARBAGE_ASSIGN
@@ -2213,70 +1768,6 @@ initial begin
   i_reg_30 = _RAND_30[63:0];
   _RAND_31 = {2{`RANDOM}};
   i_reg_31 = _RAND_31[63:0];
-  _RAND_32 = {1{`RANDOM}};
-  f_reg_0 = _RAND_32[31:0];
-  _RAND_33 = {1{`RANDOM}};
-  f_reg_1 = _RAND_33[31:0];
-  _RAND_34 = {1{`RANDOM}};
-  f_reg_2 = _RAND_34[31:0];
-  _RAND_35 = {1{`RANDOM}};
-  f_reg_3 = _RAND_35[31:0];
-  _RAND_36 = {1{`RANDOM}};
-  f_reg_4 = _RAND_36[31:0];
-  _RAND_37 = {1{`RANDOM}};
-  f_reg_5 = _RAND_37[31:0];
-  _RAND_38 = {1{`RANDOM}};
-  f_reg_6 = _RAND_38[31:0];
-  _RAND_39 = {1{`RANDOM}};
-  f_reg_7 = _RAND_39[31:0];
-  _RAND_40 = {1{`RANDOM}};
-  f_reg_8 = _RAND_40[31:0];
-  _RAND_41 = {1{`RANDOM}};
-  f_reg_9 = _RAND_41[31:0];
-  _RAND_42 = {1{`RANDOM}};
-  f_reg_10 = _RAND_42[31:0];
-  _RAND_43 = {1{`RANDOM}};
-  f_reg_11 = _RAND_43[31:0];
-  _RAND_44 = {1{`RANDOM}};
-  f_reg_12 = _RAND_44[31:0];
-  _RAND_45 = {1{`RANDOM}};
-  f_reg_13 = _RAND_45[31:0];
-  _RAND_46 = {1{`RANDOM}};
-  f_reg_14 = _RAND_46[31:0];
-  _RAND_47 = {1{`RANDOM}};
-  f_reg_15 = _RAND_47[31:0];
-  _RAND_48 = {1{`RANDOM}};
-  f_reg_16 = _RAND_48[31:0];
-  _RAND_49 = {1{`RANDOM}};
-  f_reg_17 = _RAND_49[31:0];
-  _RAND_50 = {1{`RANDOM}};
-  f_reg_18 = _RAND_50[31:0];
-  _RAND_51 = {1{`RANDOM}};
-  f_reg_19 = _RAND_51[31:0];
-  _RAND_52 = {1{`RANDOM}};
-  f_reg_20 = _RAND_52[31:0];
-  _RAND_53 = {1{`RANDOM}};
-  f_reg_21 = _RAND_53[31:0];
-  _RAND_54 = {1{`RANDOM}};
-  f_reg_22 = _RAND_54[31:0];
-  _RAND_55 = {1{`RANDOM}};
-  f_reg_23 = _RAND_55[31:0];
-  _RAND_56 = {1{`RANDOM}};
-  f_reg_24 = _RAND_56[31:0];
-  _RAND_57 = {1{`RANDOM}};
-  f_reg_25 = _RAND_57[31:0];
-  _RAND_58 = {1{`RANDOM}};
-  f_reg_26 = _RAND_58[31:0];
-  _RAND_59 = {1{`RANDOM}};
-  f_reg_27 = _RAND_59[31:0];
-  _RAND_60 = {1{`RANDOM}};
-  f_reg_28 = _RAND_60[31:0];
-  _RAND_61 = {1{`RANDOM}};
-  f_reg_29 = _RAND_61[31:0];
-  _RAND_62 = {1{`RANDOM}};
-  f_reg_30 = _RAND_62[31:0];
-  _RAND_63 = {1{`RANDOM}};
-  f_reg_31 = _RAND_63[31:0];
 `endif // RANDOMIZE_REG_INIT
   `endif // RANDOMIZE
 end // initial
@@ -2291,15 +1782,13 @@ module ImmediateGen(
 );
   wire [6:0] opcode = io_instruction[6:0]; // @[ImmediateGen.scala 11:30]
   wire  _T_11 = opcode == 7'h3 | opcode == 7'hf | opcode == 7'h13 | opcode == 7'h1b | opcode == 7'h67 | opcode == 7'h73; // @[ImmediateGen.scala 21:97]
-  wire  _T_13 = _T_11 | opcode == 7'h7; // @[ImmediateGen.scala 22:5]
   wire [11:0] imm_i = io_instruction[31:20]; // @[ImmediateGen.scala 24:31]
   wire [51:0] _ext_i_T_2 = imm_i[11] ? 52'hfffffffffffff : 52'h0; // @[Bitwise.scala 77:12]
   wire [63:0] ext_i = {_ext_i_T_2,imm_i}; // @[Cat.scala 33:92]
   wire [19:0] imm_u = io_instruction[31:12]; // @[ImmediateGen.scala 31:31]
   wire [31:0] _ext_u_T_2 = imm_u[19] ? 32'hffffffff : 32'h0; // @[Bitwise.scala 77:12]
   wire [63:0] ext_u = {_ext_u_T_2,imm_u,12'h0}; // @[Cat.scala 33:92]
-  wire  _T_17 = opcode == 7'h23; // @[ImmediateGen.scala 42:13]
-  wire  _T_19 = _T_17 | opcode == 7'h27; // @[ImmediateGen.scala 43:5]
+  wire  _T_16 = opcode == 7'h23; // @[ImmediateGen.scala 42:13]
   wire [11:0] imm_s = {io_instruction[31:25],io_instruction[11:7]}; // @[Cat.scala 33:92]
   wire [51:0] _ext_s_T_2 = imm_s[11] ? 52'hfffffffffffff : 52'h0; // @[Bitwise.scala 77:12]
   wire [63:0] ext_s = {_ext_s_T_2,io_instruction[31:25],io_instruction[11:7]}; // @[Cat.scala 33:92]
@@ -2312,9 +1801,9 @@ module ImmediateGen(
   wire [63:0] ext_uj = {_ext_uj_T_2,io_instruction[31],io_instruction[19:12],io_instruction[20],io_instruction[30:21],1'h0
     }; // @[Cat.scala 33:92]
   wire [63:0] _GEN_0 = opcode == 7'h63 ? ext_sb : ext_uj; // @[ImmediateGen.scala 50:30 58:12 70:12]
-  wire [63:0] _GEN_1 = _T_19 ? ext_s : _GEN_0; // @[ImmediateGen.scala 44:5 47:12]
+  wire [63:0] _GEN_1 = _T_16 ? ext_s : _GEN_0; // @[ImmediateGen.scala 44:5 47:12]
   wire [63:0] _GEN_2 = opcode == 7'h17 | opcode == 7'h37 ? ext_u : _GEN_1; // @[ImmediateGen.scala 30:49 34:14]
-  wire [63:0] _GEN_3 = _T_13 ? ext_i : _GEN_2; // @[ImmediateGen.scala 23:5 26:12]
+  wire [63:0] _GEN_3 = _T_11 ? ext_i : _GEN_2; // @[ImmediateGen.scala 23:5 26:12]
   assign io_out = opcode == 7'h2f ? 64'h0 : _GEN_3; // @[ImmediateGen.scala 16:33 17:12]
 endmodule
 module BranchUnit(
@@ -2341,7 +1830,6 @@ module InstructionDecode(
   input  [4:0]  io_writeReg,
   input  [31:0] io_pcAddress,
   input         io_ctl_writeEnable_0,
-  input         io_ctl_writeEnable_1,
   input         io_ex_mem_mem_read,
   input  [4:0]  io_id_ex_rd,
   input  [4:0]  io_ex_mem_rd,
@@ -2369,7 +1857,6 @@ module InstructionDecode(
   output        io_ctl_aluSrc,
   output [1:0]  io_ctl_memToReg,
   output        io_ctl_regWrite_0,
-  output        io_ctl_regWrite_1,
   output        io_ctl_memRead,
   output        io_ctl_memWrite,
   output        io_ctl_branch,
@@ -2385,35 +1872,6 @@ module InstructionDecode(
   input         io_csr_i_instr_retired,
   output [31:0] io_csr_o_data,
   output        io_is_csr,
-  output [31:0] io_fcsr_o_data,
-  input         io_f_read_reg_0_0,
-  input         io_f_read_reg_1_0,
-  input         io_f_read_reg_1_1,
-  input         io_f_read_reg_2_0,
-  input         io_f_read_reg_2_1,
-  input         io_f_except_0_0,
-  input         io_f_except_0_1,
-  input         io_f_except_0_2,
-  input         io_f_except_0_3,
-  input         io_f_except_0_4,
-  input         io_f_except_1_0,
-  input         io_f_except_1_1,
-  input         io_f_except_1_2,
-  input         io_f_except_1_3,
-  input         io_f_except_1_4,
-  input         io_f_except_2_0,
-  input         io_f_except_2_1,
-  input         io_f_except_2_2,
-  input         io_f_except_2_3,
-  input         io_f_except_2_4,
-  input         io_is_f_in_0,
-  input         io_is_f_in_1,
-  input         io_is_f_in_2,
-  output        io_f_read_0,
-  output        io_f_read_1,
-  output        io_f_read_2,
-  output [63:0] io_readData3,
-  output        io_is_f,
   output [4:0]  io_raddr_0,
   output [4:0]  io_raddr_1,
   output [4:0]  io_raddr_2,
@@ -2442,147 +1900,105 @@ module InstructionDecode(
   wire [11:0] csr_io_i_addr; // @[InstructionDecode.scala 136:35]
   wire  csr_io_i_w_en; // @[InstructionDecode.scala 136:35]
   wire  csr_io_i_instr_retired; // @[InstructionDecode.scala 136:35]
-  wire  csr_io_f_except_0; // @[InstructionDecode.scala 136:35]
-  wire  csr_io_f_except_1; // @[InstructionDecode.scala 136:35]
-  wire  csr_io_f_except_2; // @[InstructionDecode.scala 136:35]
-  wire  csr_io_f_except_3; // @[InstructionDecode.scala 136:35]
-  wire  csr_io_f_except_4; // @[InstructionDecode.scala 136:35]
-  wire [31:0] csr_io_fcsr_o_data; // @[InstructionDecode.scala 136:35]
-  wire  csrController_io_regWrExecute; // @[InstructionDecode.scala 157:45]
-  wire [4:0] csrController_io_rdSelExecute; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_csrWrExecute; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_regWrMemory; // @[InstructionDecode.scala 157:45]
-  wire [4:0] csrController_io_rdSelMemory; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_csrWrMemory; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_regWrWriteback; // @[InstructionDecode.scala 157:45]
-  wire [4:0] csrController_io_rdSelWriteback; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_csrWrWriteback; // @[InstructionDecode.scala 157:45]
-  wire [4:0] csrController_io_rs1SelDecode; // @[InstructionDecode.scala 157:45]
-  wire  csrController_io_csrInstDecode; // @[InstructionDecode.scala 157:45]
-  wire [2:0] csrController_io_forwardRS1; // @[InstructionDecode.scala 157:45]
-  wire  hdu_io_ex_mem_memRead; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_taken; // @[InstructionDecode.scala 174:19]
-  wire [1:0] hdu_io_jump; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_id_is_amo; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_ex_is_amo; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_mem_is_amo; // @[InstructionDecode.scala 174:19]
-  wire [31:0] hdu_io_addr_id; // @[InstructionDecode.scala 174:19]
-  wire [31:0] hdu_io_addr_ex; // @[InstructionDecode.scala 174:19]
-  wire [31:0] hdu_io_addr_mem; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_if_reg_write; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_pc_write; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_ctl_mux; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_ifid_flush; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_take_branch; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_operandForwardEX; // @[InstructionDecode.scala 174:19]
-  wire  hdu_io_operandForwardMEM; // @[InstructionDecode.scala 174:19]
-  wire [31:0] control_io_in; // @[InstructionDecode.scala 189:23]
-  wire  control_io_aluSrc; // @[InstructionDecode.scala 189:23]
-  wire [1:0] control_io_memToReg; // @[InstructionDecode.scala 189:23]
-  wire  control_io_regWrite; // @[InstructionDecode.scala 189:23]
-  wire  control_io_memRead; // @[InstructionDecode.scala 189:23]
-  wire  control_io_memWrite; // @[InstructionDecode.scala 189:23]
-  wire  control_io_branch; // @[InstructionDecode.scala 189:23]
-  wire [1:0] control_io_aluOp; // @[InstructionDecode.scala 189:23]
-  wire [1:0] control_io_jump; // @[InstructionDecode.scala 189:23]
-  wire [1:0] control_io_aluSrc1; // @[InstructionDecode.scala 189:23]
-  wire  control_io_f_read_0; // @[InstructionDecode.scala 189:23]
-  wire  control_io_f_read_1; // @[InstructionDecode.scala 189:23]
-  wire  control_io_f_read_2; // @[InstructionDecode.scala 189:23]
-  wire  control_io_f_wr; // @[InstructionDecode.scala 189:23]
-  wire  registers_clock; // @[InstructionDecode.scala 222:25]
-  wire  registers_reset; // @[InstructionDecode.scala 222:25]
-  wire [4:0] registers_io_readAddress_0; // @[InstructionDecode.scala 222:25]
-  wire [4:0] registers_io_readAddress_1; // @[InstructionDecode.scala 222:25]
-  wire [4:0] registers_io_readAddress_2; // @[InstructionDecode.scala 222:25]
-  wire  registers_io_writeEnable_0; // @[InstructionDecode.scala 222:25]
-  wire  registers_io_writeEnable_1; // @[InstructionDecode.scala 222:25]
-  wire [4:0] registers_io_writeAddress; // @[InstructionDecode.scala 222:25]
-  wire [63:0] registers_io_writeData; // @[InstructionDecode.scala 222:25]
-  wire  registers_io_f_read_0; // @[InstructionDecode.scala 222:25]
-  wire  registers_io_f_read_1; // @[InstructionDecode.scala 222:25]
-  wire  registers_io_f_read_2; // @[InstructionDecode.scala 222:25]
-  wire [63:0] registers_io_readData_0; // @[InstructionDecode.scala 222:25]
-  wire [63:0] registers_io_readData_1; // @[InstructionDecode.scala 222:25]
-  wire [63:0] registers_io_readData_2; // @[InstructionDecode.scala 222:25]
-  wire [31:0] immediate_io_instruction; // @[InstructionDecode.scala 302:25]
-  wire [63:0] immediate_io_out; // @[InstructionDecode.scala 302:25]
-  wire  bu_io_branch; // @[InstructionDecode.scala 338:18]
-  wire [2:0] bu_io_funct3; // @[InstructionDecode.scala 338:18]
-  wire [63:0] bu_io_rd1; // @[InstructionDecode.scala 338:18]
-  wire [63:0] bu_io_rd2; // @[InstructionDecode.scala 338:18]
-  wire  bu_io_take_branch; // @[InstructionDecode.scala 338:18]
-  wire  bu_io_taken; // @[InstructionDecode.scala 338:18]
-  wire  _is_f_T_13 = io_id_instruction[6:0] == 7'h53; // @[InstructionDecode.scala 131:35]
-  wire  _io_csr_o_data_T_4 = io_id_instruction[31:20] == 12'h1 | io_id_instruction[31:20] == 12'h3; // @[InstructionDecode.scala 150:79]
-  wire [4:0] _io_csr_o_data_T_5 = {io_f_except_0_4,io_f_except_0_3,io_f_except_0_2,io_f_except_0_1,io_f_except_0_0}; // @[InstructionDecode.scala 151:91]
-  wire [4:0] _io_csr_o_data_T_6 = io_is_f_in_0 ? _io_csr_o_data_T_5 : 5'h0; // @[InstructionDecode.scala 151:52]
-  wire [4:0] _io_csr_o_data_T_7 = {io_f_except_1_4,io_f_except_1_3,io_f_except_1_2,io_f_except_1_1,io_f_except_1_0}; // @[InstructionDecode.scala 151:91]
-  wire [4:0] _io_csr_o_data_T_8 = io_is_f_in_1 ? _io_csr_o_data_T_7 : 5'h0; // @[InstructionDecode.scala 151:52]
-  wire [4:0] _io_csr_o_data_T_9 = {io_f_except_2_4,io_f_except_2_3,io_f_except_2_2,io_f_except_2_1,io_f_except_2_0}; // @[InstructionDecode.scala 151:91]
-  wire [4:0] _io_csr_o_data_T_10 = io_is_f_in_2 ? _io_csr_o_data_T_9 : 5'h0; // @[InstructionDecode.scala 151:52]
-  wire [4:0] _io_csr_o_data_T_11 = _io_csr_o_data_T_6 | _io_csr_o_data_T_8; // @[InstructionDecode.scala 152:53]
-  wire [4:0] _io_csr_o_data_T_12 = _io_csr_o_data_T_11 | _io_csr_o_data_T_10; // @[InstructionDecode.scala 152:53]
-  wire [31:0] _GEN_24 = {{27'd0}, _io_csr_o_data_T_12}; // @[InstructionDecode.scala 150:141]
-  wire [31:0] _io_csr_o_data_T_13 = csr_io_o_data | _GEN_24; // @[InstructionDecode.scala 150:141]
-  wire  _io_ctl_memToReg_T_1 = control_io_memToReg == 2'h2 & io_is_comp; // @[InstructionDecode.scala 198:35]
-  wire  _T_1 = hdu_io_ctl_mux & io_id_instruction != 32'h13; // @[InstructionDecode.scala 205:23]
-  wire [4:0] registerRs1 = io_id_instruction[19:15]; // @[InstructionDecode.scala 224:48]
-  wire [4:0] registerRs2 = io_id_instruction[24:20]; // @[InstructionDecode.scala 225:38]
-  wire [4:0] registerRs3 = io_id_instruction[31:27]; // @[InstructionDecode.scala 226:50]
-  wire [63:0] writeData = io_csr_Wb ? {{32'd0}, io_csr_Wb_data} : io_writeData; // @[InstructionDecode.scala 229:43]
-  wire  _T_2 = io_writeReg == io_id_instruction[19:15]; // @[InstructionDecode.scala 247:18]
-  wire  _T_3 = ~control_io_f_read_0; // @[InstructionDecode.scala 249:40]
-  wire  _T_6 = io_ctl_writeEnable_0 & ~control_io_f_read_0 | io_ctl_writeEnable_1 & control_io_f_read_0; // @[InstructionDecode.scala 249:67]
-  wire  _T_7 = _T_2 & _T_6; // @[InstructionDecode.scala 248:5]
-  wire  _T_8 = io_id_instruction[19:15] == 5'h0; // @[InstructionDecode.scala 254:20]
-  wire  _T_10 = _T_8 & _T_3; // @[InstructionDecode.scala 255:7]
-  wire [63:0] _GEN_2 = _T_10 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 256:7 257:17 259:17]
-  wire [63:0] readData1 = _T_7 ? _GEN_2 : registers_io_readData_0; // @[InstructionDecode.scala 252:5 262:15]
-  wire  _T_11 = io_writeReg == registerRs2; // @[InstructionDecode.scala 266:18]
-  wire  _T_12 = ~control_io_f_read_1; // @[InstructionDecode.scala 268:40]
-  wire  _T_15 = io_ctl_writeEnable_0 & ~control_io_f_read_1 | io_ctl_writeEnable_1 & control_io_f_read_1; // @[InstructionDecode.scala 268:67]
-  wire  _T_16 = _T_11 & _T_15; // @[InstructionDecode.scala 267:5]
-  wire  _T_17 = registerRs2 == 5'h0; // @[InstructionDecode.scala 273:20]
-  wire  _T_19 = _T_17 & _T_12; // @[InstructionDecode.scala 274:7]
-  wire [63:0] _GEN_4 = _T_19 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 275:7 276:17 278:17]
-  wire [63:0] readData2 = _T_16 ? _GEN_4 : registers_io_readData_1; // @[InstructionDecode.scala 271:5 281:15]
-  wire  _io_readData3_T_2 = io_writeReg == registerRs3 & (io_ctl_writeEnable_1 & control_io_f_read_2); // @[InstructionDecode.scala 286:41]
-  wire [63:0] _GEN_6 = hdu_io_operandForwardMEM ? io_ex_mem_result : readData1; // @[InstructionDecode.scala 264:16 296:40 297:18]
-  wire [63:0] _GEN_7 = hdu_io_operandForwardMEM ? io_ex_mem_result : readData2; // @[InstructionDecode.scala 283:16 296:40 298:18]
-  wire  _T_21 = io_id_instruction[19:15] == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 311:18]
-  wire  _T_23 = _T_21 & ~io_f_read_reg_1_0; // @[InstructionDecode.scala 312:5]
-  wire  _T_25 = io_id_instruction[19:15] == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 316:18]
-  wire  _T_27 = _T_25 & ~io_f_read_reg_2_0; // @[InstructionDecode.scala 317:5]
-  wire [63:0] _GEN_10 = _T_27 ? io_mem_wb_result : readData1; // @[InstructionDecode.scala 318:5 319:12 321:12]
-  wire [63:0] input1 = _T_23 ? io_ex_mem_result : _GEN_10; // @[InstructionDecode.scala 313:5 314:12]
-  wire  _T_29 = registerRs2 == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 324:18]
-  wire  _T_31 = _T_29 & ~io_f_read_reg_1_1; // @[InstructionDecode.scala 325:5]
-  wire  _T_33 = registerRs2 == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 329:18]
-  wire  _T_35 = _T_33 & ~io_f_read_reg_2_1; // @[InstructionDecode.scala 330:5]
-  wire [63:0] _GEN_12 = _T_35 ? io_mem_wb_result : readData2; // @[InstructionDecode.scala 331:5 332:12 334:12]
-  wire  _T_37 = io_id_instruction[19:15] == io_ex_ins[11:7]; // @[InstructionDecode.scala 349:18]
-  wire  _T_39 = _T_37 & ~io_f_read_reg_0_0; // @[InstructionDecode.scala 350:5]
-  wire [63:0] _GEN_16 = _T_39 ? io_ex_result : input1; // @[InstructionDecode.scala 351:5 352:14]
-  wire [63:0] _GEN_25 = {{32'd0}, io_pcAddress}; // @[InstructionDecode.scala 369:37]
-  wire [63:0] _io_pcPlusOffset_T_1 = _GEN_25 + io_immediate; // @[InstructionDecode.scala 369:37]
-  wire [31:0] j_offset = _GEN_16[31:0]; // @[InstructionDecode.scala 347:22]
-  wire [63:0] _GEN_26 = {{32'd0}, j_offset}; // @[InstructionDecode.scala 371:35]
-  wire [63:0] _io_pcPlusOffset_T_3 = _GEN_26 + io_immediate; // @[InstructionDecode.scala 371:35]
-  wire [63:0] _io_pcPlusOffset_T_5 = _GEN_25 + immediate_io_out; // @[InstructionDecode.scala 374:39]
-  wire [63:0] _GEN_17 = io_ctl_jump == 2'h2 ? _io_pcPlusOffset_T_3 : _io_pcPlusOffset_T_5; // @[InstructionDecode.scala 370:35 371:23 374:23]
-  wire [63:0] _GEN_18 = io_ctl_jump == 2'h1 ? _io_pcPlusOffset_T_1 : _GEN_17; // @[InstructionDecode.scala 368:29 369:21]
-  wire  _T_59 = io_func3 == 3'h5; // @[InstructionDecode.scala 390:68]
-  wire  _T_62 = io_id_instruction[6:0] == 7'h13 & (io_func3 == 3'h5 | io_func3 == 3'h1); // @[InstructionDecode.scala 390:56]
+  wire  csrController_io_regWrExecute; // @[InstructionDecode.scala 165:45]
+  wire [4:0] csrController_io_rdSelExecute; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_csrWrExecute; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_regWrMemory; // @[InstructionDecode.scala 165:45]
+  wire [4:0] csrController_io_rdSelMemory; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_csrWrMemory; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_regWrWriteback; // @[InstructionDecode.scala 165:45]
+  wire [4:0] csrController_io_rdSelWriteback; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_csrWrWriteback; // @[InstructionDecode.scala 165:45]
+  wire [4:0] csrController_io_rs1SelDecode; // @[InstructionDecode.scala 165:45]
+  wire  csrController_io_csrInstDecode; // @[InstructionDecode.scala 165:45]
+  wire [2:0] csrController_io_forwardRS1; // @[InstructionDecode.scala 165:45]
+  wire  hdu_io_ex_mem_memRead; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_taken; // @[InstructionDecode.scala 182:19]
+  wire [1:0] hdu_io_jump; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_id_is_amo; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_ex_is_amo; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_mem_is_amo; // @[InstructionDecode.scala 182:19]
+  wire [31:0] hdu_io_addr_id; // @[InstructionDecode.scala 182:19]
+  wire [31:0] hdu_io_addr_ex; // @[InstructionDecode.scala 182:19]
+  wire [31:0] hdu_io_addr_mem; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_if_reg_write; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_pc_write; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_ctl_mux; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_ifid_flush; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_take_branch; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_operandForwardEX; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_operandForwardMEM; // @[InstructionDecode.scala 182:19]
+  wire [31:0] control_io_in; // @[InstructionDecode.scala 197:23]
+  wire  control_io_aluSrc; // @[InstructionDecode.scala 197:23]
+  wire [1:0] control_io_memToReg; // @[InstructionDecode.scala 197:23]
+  wire  control_io_regWrite; // @[InstructionDecode.scala 197:23]
+  wire  control_io_memRead; // @[InstructionDecode.scala 197:23]
+  wire  control_io_memWrite; // @[InstructionDecode.scala 197:23]
+  wire  control_io_branch; // @[InstructionDecode.scala 197:23]
+  wire [1:0] control_io_aluOp; // @[InstructionDecode.scala 197:23]
+  wire [1:0] control_io_jump; // @[InstructionDecode.scala 197:23]
+  wire [1:0] control_io_aluSrc1; // @[InstructionDecode.scala 197:23]
+  wire  registers_clock; // @[InstructionDecode.scala 230:25]
+  wire  registers_reset; // @[InstructionDecode.scala 230:25]
+  wire [4:0] registers_io_readAddress_0; // @[InstructionDecode.scala 230:25]
+  wire [4:0] registers_io_readAddress_1; // @[InstructionDecode.scala 230:25]
+  wire  registers_io_writeEnable_0; // @[InstructionDecode.scala 230:25]
+  wire [4:0] registers_io_writeAddress; // @[InstructionDecode.scala 230:25]
+  wire [63:0] registers_io_writeData; // @[InstructionDecode.scala 230:25]
+  wire [63:0] registers_io_readData_0; // @[InstructionDecode.scala 230:25]
+  wire [63:0] registers_io_readData_1; // @[InstructionDecode.scala 230:25]
+  wire [31:0] immediate_io_instruction; // @[InstructionDecode.scala 310:25]
+  wire [63:0] immediate_io_out; // @[InstructionDecode.scala 310:25]
+  wire  bu_io_branch; // @[InstructionDecode.scala 346:18]
+  wire [2:0] bu_io_funct3; // @[InstructionDecode.scala 346:18]
+  wire [63:0] bu_io_rd1; // @[InstructionDecode.scala 346:18]
+  wire [63:0] bu_io_rd2; // @[InstructionDecode.scala 346:18]
+  wire  bu_io_take_branch; // @[InstructionDecode.scala 346:18]
+  wire  bu_io_taken; // @[InstructionDecode.scala 346:18]
+  wire  _io_ctl_memToReg_T_1 = control_io_memToReg == 2'h2 & io_is_comp; // @[InstructionDecode.scala 206:35]
+  wire [4:0] registerRs1 = io_id_instruction[19:15]; // @[InstructionDecode.scala 232:48]
+  wire [4:0] registerRs2 = io_id_instruction[24:20]; // @[InstructionDecode.scala 233:38]
+  wire [63:0] writeData = io_csr_Wb ? {{32'd0}, io_csr_Wb_data} : io_writeData; // @[InstructionDecode.scala 237:43]
+  wire  _T_2 = io_writeReg == io_id_instruction[19:15]; // @[InstructionDecode.scala 255:18]
+  wire  _T_3 = _T_2 & io_ctl_writeEnable_0; // @[InstructionDecode.scala 256:5]
+  wire  _T_4 = io_id_instruction[19:15] == 5'h0; // @[InstructionDecode.scala 262:20]
+  wire [63:0] _GEN_2 = _T_4 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 264:7 265:17 267:17]
+  wire [63:0] readData1 = _T_3 ? _GEN_2 : registers_io_readData_0; // @[InstructionDecode.scala 260:5 270:15]
+  wire  _T_6 = io_writeReg == registerRs2; // @[InstructionDecode.scala 274:18]
+  wire  _T_7 = _T_6 & io_ctl_writeEnable_0; // @[InstructionDecode.scala 275:5]
+  wire  _T_8 = registerRs2 == 5'h0; // @[InstructionDecode.scala 281:20]
+  wire [63:0] _GEN_4 = _T_8 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 283:7 284:17 286:17]
+  wire [63:0] readData2 = _T_7 ? _GEN_4 : registers_io_readData_1; // @[InstructionDecode.scala 279:5 289:15]
+  wire [63:0] _GEN_6 = hdu_io_operandForwardMEM ? io_ex_mem_result : readData1; // @[InstructionDecode.scala 272:16 304:40 305:18]
+  wire [63:0] _GEN_7 = hdu_io_operandForwardMEM ? io_ex_mem_result : readData2; // @[InstructionDecode.scala 291:16 304:40 306:18]
+  wire  _T_11 = io_id_instruction[19:15] == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 319:18]
+  wire  _T_14 = io_id_instruction[19:15] == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 324:18]
+  wire [63:0] _GEN_10 = _T_14 ? io_mem_wb_result : readData1; // @[InstructionDecode.scala 326:5 327:12 329:12]
+  wire [63:0] input1 = _T_11 ? io_ex_mem_result : _GEN_10; // @[InstructionDecode.scala 321:5 322:12]
+  wire  _T_17 = registerRs2 == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 332:18]
+  wire  _T_20 = registerRs2 == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 337:18]
+  wire [63:0] _GEN_12 = _T_20 ? io_mem_wb_result : readData2; // @[InstructionDecode.scala 339:5 340:12 342:12]
+  wire  _T_23 = io_id_instruction[19:15] == io_ex_ins[11:7]; // @[InstructionDecode.scala 357:18]
+  wire [63:0] _GEN_16 = _T_23 ? io_ex_result : input1; // @[InstructionDecode.scala 359:5 360:14]
+  wire [63:0] _GEN_24 = {{32'd0}, io_pcAddress}; // @[InstructionDecode.scala 377:37]
+  wire [63:0] _io_pcPlusOffset_T_1 = _GEN_24 + io_immediate; // @[InstructionDecode.scala 377:37]
+  wire [31:0] j_offset = _GEN_16[31:0]; // @[InstructionDecode.scala 355:22]
+  wire [63:0] _GEN_25 = {{32'd0}, j_offset}; // @[InstructionDecode.scala 379:35]
+  wire [63:0] _io_pcPlusOffset_T_3 = _GEN_25 + io_immediate; // @[InstructionDecode.scala 379:35]
+  wire [63:0] _io_pcPlusOffset_T_5 = _GEN_24 + immediate_io_out; // @[InstructionDecode.scala 382:39]
+  wire [63:0] _GEN_17 = io_ctl_jump == 2'h2 ? _io_pcPlusOffset_T_3 : _io_pcPlusOffset_T_5; // @[InstructionDecode.scala 378:35 379:23 382:23]
+  wire [63:0] _GEN_18 = io_ctl_jump == 2'h1 ? _io_pcPlusOffset_T_1 : _GEN_17; // @[InstructionDecode.scala 376:29 377:21]
+  wire  _T_42 = io_func3 == 3'h5; // @[InstructionDecode.scala 398:68]
+  wire  _T_45 = io_id_instruction[6:0] == 7'h13 & (io_func3 == 3'h5 | io_func3 == 3'h1); // @[InstructionDecode.scala 398:56]
   wire [6:0] _io_func7_T_2 = {io_id_instruction[31:26],1'h0}; // @[Cat.scala 33:92]
-  wire [6:0] _GEN_20 = io_id_instruction[6:0] == 7'h3b ? io_id_instruction[31:25] : 7'h0; // @[InstructionDecode.scala 394:55 395:14 397:14]
+  wire [6:0] _GEN_20 = io_id_instruction[6:0] == 7'h3b ? io_id_instruction[31:25] : 7'h0; // @[InstructionDecode.scala 402:55 403:14 405:14]
   wire [6:0] _GEN_21 = io_id_instruction[6:0] == 7'h1b & io_id_instruction[14:12] != 3'h0 ? io_id_instruction[31:25] :
-    _GEN_20; // @[InstructionDecode.scala 392:97 393:14]
-  wire [6:0] _GEN_22 = _T_62 ? _io_func7_T_2 : _GEN_21; // @[InstructionDecode.scala 391:{32,5}]
-  wire  _io_stall_T_7 = io_func3 == 3'h4 | _T_59 | io_func3 == 3'h6 | io_func3 == 3'h7; // @[InstructionDecode.scala 401:62]
-  wire [63:0] _T_70 = io_ex_mem_mem_read ? io_dmem_data : io_ex_mem_result; // @[InstructionDecode.scala 406:15]
+    _GEN_20; // @[InstructionDecode.scala 400:97 401:14]
+  wire [6:0] _GEN_22 = _T_45 ? _io_func7_T_2 : _GEN_21; // @[InstructionDecode.scala 399:{32,5}]
+  wire  _io_stall_T_7 = io_func3 == 3'h4 | _T_42 | io_func3 == 3'h6 | io_func3 == 3'h7; // @[InstructionDecode.scala 409:62]
+  wire [63:0] _T_53 = io_ex_mem_mem_read ? io_dmem_data : io_ex_mem_result; // @[InstructionDecode.scala 414:15]
   wire [63:0] _csr_io_i_data_T_1 = 3'h1 == csrController_io_forwardRS1 ? io_ex_result : registers_io_readData_0; // @[Mux.scala 81:58]
-  wire [63:0] _csr_io_i_data_T_3 = 3'h2 == csrController_io_forwardRS1 ? _T_70 : _csr_io_i_data_T_1; // @[Mux.scala 81:58]
+  wire [63:0] _csr_io_i_data_T_3 = 3'h2 == csrController_io_forwardRS1 ? _T_53 : _csr_io_i_data_T_1; // @[Mux.scala 81:58]
   wire [63:0] _csr_io_i_data_T_5 = 3'h3 == csrController_io_forwardRS1 ? io_writeData : _csr_io_i_data_T_3; // @[Mux.scala 81:58]
   wire [63:0] _csr_io_i_data_T_7 = 3'h4 == csrController_io_forwardRS1 ? {{32'd0}, io_csr_Ex_data} : _csr_io_i_data_T_5; // @[Mux.scala 81:58]
   wire [63:0] _csr_io_i_data_T_9 = 3'h5 == csrController_io_forwardRS1 ? {{32'd0}, io_csr_Mem_data} : _csr_io_i_data_T_7
@@ -2605,15 +2021,9 @@ module InstructionDecode(
     .io_i_opr(csr_io_i_opr),
     .io_i_addr(csr_io_i_addr),
     .io_i_w_en(csr_io_i_w_en),
-    .io_i_instr_retired(csr_io_i_instr_retired),
-    .io_f_except_0(csr_io_f_except_0),
-    .io_f_except_1(csr_io_f_except_1),
-    .io_f_except_2(csr_io_f_except_2),
-    .io_f_except_3(csr_io_f_except_3),
-    .io_f_except_4(csr_io_f_except_4),
-    .io_fcsr_o_data(csr_io_fcsr_o_data)
+    .io_i_instr_retired(csr_io_i_instr_retired)
   );
-  CSRController csrController ( // @[InstructionDecode.scala 157:45]
+  CSRController csrController ( // @[InstructionDecode.scala 165:45]
     .io_regWrExecute(csrController_io_regWrExecute),
     .io_rdSelExecute(csrController_io_rdSelExecute),
     .io_csrWrExecute(csrController_io_csrWrExecute),
@@ -2627,7 +2037,7 @@ module InstructionDecode(
     .io_csrInstDecode(csrController_io_csrInstDecode),
     .io_forwardRS1(csrController_io_forwardRS1)
   );
-  HazardUnit hdu ( // @[InstructionDecode.scala 174:19]
+  HazardUnit hdu ( // @[InstructionDecode.scala 182:19]
     .io_ex_mem_memRead(hdu_io_ex_mem_memRead),
     .io_taken(hdu_io_taken),
     .io_jump(hdu_io_jump),
@@ -2645,7 +2055,7 @@ module InstructionDecode(
     .io_operandForwardEX(hdu_io_operandForwardEX),
     .io_operandForwardMEM(hdu_io_operandForwardMEM)
   );
-  Control control ( // @[InstructionDecode.scala 189:23]
+  Control control ( // @[InstructionDecode.scala 197:23]
     .io_in(control_io_in),
     .io_aluSrc(control_io_aluSrc),
     .io_memToReg(control_io_memToReg),
@@ -2655,34 +2065,24 @@ module InstructionDecode(
     .io_branch(control_io_branch),
     .io_aluOp(control_io_aluOp),
     .io_jump(control_io_jump),
-    .io_aluSrc1(control_io_aluSrc1),
-    .io_f_read_0(control_io_f_read_0),
-    .io_f_read_1(control_io_f_read_1),
-    .io_f_read_2(control_io_f_read_2),
-    .io_f_wr(control_io_f_wr)
+    .io_aluSrc1(control_io_aluSrc1)
   );
-  Registers registers ( // @[InstructionDecode.scala 222:25]
+  Registers registers ( // @[InstructionDecode.scala 230:25]
     .clock(registers_clock),
     .reset(registers_reset),
     .io_readAddress_0(registers_io_readAddress_0),
     .io_readAddress_1(registers_io_readAddress_1),
-    .io_readAddress_2(registers_io_readAddress_2),
     .io_writeEnable_0(registers_io_writeEnable_0),
-    .io_writeEnable_1(registers_io_writeEnable_1),
     .io_writeAddress(registers_io_writeAddress),
     .io_writeData(registers_io_writeData),
-    .io_f_read_0(registers_io_f_read_0),
-    .io_f_read_1(registers_io_f_read_1),
-    .io_f_read_2(registers_io_f_read_2),
     .io_readData_0(registers_io_readData_0),
-    .io_readData_1(registers_io_readData_1),
-    .io_readData_2(registers_io_readData_2)
+    .io_readData_1(registers_io_readData_1)
   );
-  ImmediateGen immediate ( // @[InstructionDecode.scala 302:25]
+  ImmediateGen immediate ( // @[InstructionDecode.scala 310:25]
     .io_instruction(immediate_io_instruction),
     .io_out(immediate_io_out)
   );
-  BranchUnit bu ( // @[InstructionDecode.scala 338:18]
+  BranchUnit bu ( // @[InstructionDecode.scala 346:18]
     .io_branch(bu_io_branch),
     .io_funct3(bu_io_funct3),
     .io_rd1(bu_io_rd1),
@@ -2690,42 +2090,34 @@ module InstructionDecode(
     .io_take_branch(bu_io_take_branch),
     .io_taken(bu_io_taken)
   );
-  assign io_immediate = immediate_io_out; // @[InstructionDecode.scala 304:16]
-  assign io_writeRegAddress = io_id_instruction[11:7]; // @[InstructionDecode.scala 386:42]
-  assign io_readData1 = hdu_io_operandForwardEX ? io_ex_result : _GEN_6; // @[InstructionDecode.scala 293:33 294:18]
-  assign io_readData2 = hdu_io_operandForwardEX ? io_ex_result : _GEN_7; // @[InstructionDecode.scala 293:33 295:18]
-  assign io_func7 = io_id_instruction[6:0] == 7'h33 | _is_f_T_13 ? io_id_instruction[31:25] : _GEN_22; // @[InstructionDecode.scala 388:95 389:14]
-  assign io_func3 = io_id_instruction[14:12]; // @[InstructionDecode.scala 387:32]
-  assign io_ctl_aluSrc = control_io_aluSrc; // @[InstructionDecode.scala 192:17]
-  assign io_ctl_memToReg = _io_ctl_memToReg_T_1 ? 2'h3 : control_io_memToReg; // @[InstructionDecode.scala 197:15]
-  assign io_ctl_regWrite_0 = hdu_io_ctl_mux & io_id_instruction != 32'h13 & control_io_regWrite; // @[InstructionDecode.scala 205:57 207:24 210:24]
-  assign io_ctl_regWrite_1 = _T_1 & control_io_f_wr; // @[InstructionDecode.scala 213:30]
-  assign io_ctl_memRead = control_io_memRead; // @[InstructionDecode.scala 195:18]
-  assign io_ctl_memWrite = hdu_io_ctl_mux & io_id_instruction != 32'h13 & control_io_memWrite; // @[InstructionDecode.scala 205:57 206:21 209:21]
-  assign io_ctl_branch = control_io_branch; // @[InstructionDecode.scala 194:17]
-  assign io_ctl_aluOp = control_io_aluOp; // @[InstructionDecode.scala 191:16]
-  assign io_ctl_jump = control_io_jump; // @[InstructionDecode.scala 204:15]
-  assign io_ctl_aluSrc1 = control_io_aluSrc1; // @[InstructionDecode.scala 193:18]
-  assign io_hdu_pcWrite = hdu_io_pc_write; // @[InstructionDecode.scala 185:18]
-  assign io_hdu_if_reg_write = hdu_io_if_reg_write; // @[InstructionDecode.scala 186:23]
-  assign io_pcSrc = bu_io_taken | io_ctl_jump != 2'h0; // @[InstructionDecode.scala 377:20]
+  assign io_immediate = immediate_io_out; // @[InstructionDecode.scala 312:16]
+  assign io_writeRegAddress = io_id_instruction[11:7]; // @[InstructionDecode.scala 394:42]
+  assign io_readData1 = hdu_io_operandForwardEX ? io_ex_result : _GEN_6; // @[InstructionDecode.scala 301:33 302:18]
+  assign io_readData2 = hdu_io_operandForwardEX ? io_ex_result : _GEN_7; // @[InstructionDecode.scala 301:33 303:18]
+  assign io_func7 = io_id_instruction[6:0] == 7'h33 | io_id_instruction[6:0] == 7'h53 ? io_id_instruction[31:25] :
+    _GEN_22; // @[InstructionDecode.scala 396:95 397:14]
+  assign io_func3 = io_id_instruction[14:12]; // @[InstructionDecode.scala 395:32]
+  assign io_ctl_aluSrc = control_io_aluSrc; // @[InstructionDecode.scala 200:17]
+  assign io_ctl_memToReg = _io_ctl_memToReg_T_1 ? 2'h3 : control_io_memToReg; // @[InstructionDecode.scala 205:15]
+  assign io_ctl_regWrite_0 = hdu_io_ctl_mux & io_id_instruction != 32'h13 & control_io_regWrite; // @[InstructionDecode.scala 213:57 215:24 218:24]
+  assign io_ctl_memRead = control_io_memRead; // @[InstructionDecode.scala 203:18]
+  assign io_ctl_memWrite = hdu_io_ctl_mux & io_id_instruction != 32'h13 & control_io_memWrite; // @[InstructionDecode.scala 213:57 214:21 217:21]
+  assign io_ctl_branch = control_io_branch; // @[InstructionDecode.scala 202:17]
+  assign io_ctl_aluOp = control_io_aluOp; // @[InstructionDecode.scala 199:16]
+  assign io_ctl_jump = control_io_jump; // @[InstructionDecode.scala 212:15]
+  assign io_ctl_aluSrc1 = control_io_aluSrc1; // @[InstructionDecode.scala 201:18]
+  assign io_hdu_pcWrite = hdu_io_pc_write; // @[InstructionDecode.scala 193:18]
+  assign io_hdu_if_reg_write = hdu_io_if_reg_write; // @[InstructionDecode.scala 194:23]
+  assign io_pcSrc = bu_io_taken | io_ctl_jump != 2'h0; // @[InstructionDecode.scala 385:20]
   assign io_pcPlusOffset = _GEN_18[31:0];
-  assign io_ifid_flush = hdu_io_ifid_flush; // @[InstructionDecode.scala 384:17]
-  assign io_stall = io_func7 == 7'h1 & _io_stall_T_7; // @[InstructionDecode.scala 400:32]
-  assign io_csr_o_data = _io_csr_o_data_T_4 ? _io_csr_o_data_T_13 : csr_io_o_data; // @[Mux.scala 101:16]
-  assign io_is_csr = io_id_instruction[6:0] == 7'h73; // @[InstructionDecode.scala 148:64]
-  assign io_fcsr_o_data = csr_io_fcsr_o_data; // @[InstructionDecode.scala 154:37]
-  assign io_f_read_0 = control_io_f_read_0; // @[InstructionDecode.scala 218:19]
-  assign io_f_read_1 = control_io_f_read_1; // @[InstructionDecode.scala 218:19]
-  assign io_f_read_2 = control_io_f_read_2; // @[InstructionDecode.scala 218:19]
-  assign io_readData3 = _io_readData3_T_2 ? io_writeData : registers_io_readData_2; // @[InstructionDecode.scala 285:28]
-  assign io_is_f = io_id_instruction[6:0] == 7'h7 | io_id_instruction[6:0] == 7'h27 | io_id_instruction[6:0] == 7'h43 |
-    io_id_instruction[6:0] == 7'h47 | io_id_instruction[6:0] == 7'h4b | io_id_instruction[6:0] == 7'h4f |
-    io_id_instruction[6:0] == 7'h53; // @[InstructionDecode.scala 131:53]
-  assign io_raddr_0 = io_id_instruction[19:15]; // @[InstructionDecode.scala 436:33]
-  assign io_raddr_1 = io_id_instruction[24:20]; // @[InstructionDecode.scala 225:38]
-  assign io_raddr_2 = io_writeReg; // @[InstructionDecode.scala 436:33]
-  assign io_rd_wdata = writeData; // @[InstructionDecode.scala 438:21]
+  assign io_ifid_flush = hdu_io_ifid_flush; // @[InstructionDecode.scala 392:17]
+  assign io_stall = io_func7 == 7'h1 & _io_stall_T_7; // @[InstructionDecode.scala 408:32]
+  assign io_csr_o_data = csr_io_o_data; // @[InstructionDecode.scala 160:37]
+  assign io_is_csr = io_id_instruction[6:0] == 7'h73; // @[InstructionDecode.scala 152:64]
+  assign io_raddr_0 = io_id_instruction[19:15]; // @[InstructionDecode.scala 444:33]
+  assign io_raddr_1 = io_id_instruction[24:20]; // @[InstructionDecode.scala 233:38]
+  assign io_raddr_2 = io_writeReg; // @[InstructionDecode.scala 444:33]
+  assign io_rd_wdata = writeData; // @[InstructionDecode.scala 446:21]
   assign io_isAMO = atomicDecoder_io_out_isAMO; // @[InstructionDecode.scala 114:12]
   assign io_isLR = atomicDecoder_io_out_isLR; // @[InstructionDecode.scala 115:12]
   assign io_isSC = atomicDecoder_io_out_isSC; // @[InstructionDecode.scala 116:12]
@@ -2733,56 +2125,46 @@ module InstructionDecode(
   assign atomicDecoder_io_instr = io_id_instruction; // @[InstructionDecode.scala 112:26]
   assign csr_clock = clock;
   assign csr_reset = reset;
-  assign csr_io_i_data = _csr_io_i_data_T_11[31:0]; // @[InstructionDecode.scala 417:23]
+  assign csr_io_i_data = _csr_io_i_data_T_11[31:0]; // @[InstructionDecode.scala 425:23]
   assign csr_io_i_imm = io_id_instruction[19:15]; // @[InstructionDecode.scala 141:57]
   assign csr_io_i_opr = io_id_instruction[14:12]; // @[InstructionDecode.scala 142:57]
   assign csr_io_i_addr = io_id_instruction[31:20]; // @[InstructionDecode.scala 143:57]
   assign csr_io_i_w_en = io_is_csr & io_id_instruction[19:15] != 5'h0; // @[InstructionDecode.scala 144:54]
   assign csr_io_i_instr_retired = io_csr_i_instr_retired; // @[InstructionDecode.scala 145:37]
-  assign csr_io_f_except_0 = io_f_except_2_0; // @[InstructionDecode.scala 146:37]
-  assign csr_io_f_except_1 = io_f_except_2_1; // @[InstructionDecode.scala 146:37]
-  assign csr_io_f_except_2 = io_f_except_2_2; // @[InstructionDecode.scala 146:37]
-  assign csr_io_f_except_3 = io_f_except_2_3; // @[InstructionDecode.scala 146:37]
-  assign csr_io_f_except_4 = io_f_except_2_4; // @[InstructionDecode.scala 146:37]
-  assign csrController_io_regWrExecute = io_id_ex_regWr; // @[InstructionDecode.scala 159:42]
-  assign csrController_io_rdSelExecute = io_id_ex_rd; // @[InstructionDecode.scala 160:42]
-  assign csrController_io_csrWrExecute = io_csr_Ex; // @[InstructionDecode.scala 161:42]
-  assign csrController_io_regWrMemory = io_ex_mem_regWr; // @[InstructionDecode.scala 162:42]
-  assign csrController_io_rdSelMemory = io_ex_mem_rd; // @[InstructionDecode.scala 163:42]
-  assign csrController_io_csrWrMemory = io_csr_Mem; // @[InstructionDecode.scala 164:42]
-  assign csrController_io_regWrWriteback = io_ctl_writeEnable_0; // @[InstructionDecode.scala 165:42]
-  assign csrController_io_rdSelWriteback = io_writeReg; // @[InstructionDecode.scala 166:42]
-  assign csrController_io_csrWrWriteback = io_csr_Wb; // @[InstructionDecode.scala 167:42]
-  assign csrController_io_rs1SelDecode = io_id_instruction[19:15]; // @[InstructionDecode.scala 168:62]
-  assign csrController_io_csrInstDecode = io_id_instruction[6:0] == 7'h73; // @[InstructionDecode.scala 169:69]
-  assign hdu_io_ex_mem_memRead = io_ex_mem_mem_read; // @[InstructionDecode.scala 177:25]
-  assign hdu_io_taken = bu_io_taken; // @[InstructionDecode.scala 344:16]
-  assign hdu_io_jump = io_ctl_jump; // @[InstructionDecode.scala 183:15]
-  assign hdu_io_id_is_amo = io_isAMO; // @[InstructionDecode.scala 420:21]
-  assign hdu_io_ex_is_amo = io_ex_is_amo; // @[InstructionDecode.scala 421:21]
-  assign hdu_io_mem_is_amo = io_mem_is_amo; // @[InstructionDecode.scala 422:21]
-  assign hdu_io_addr_id = readData1[31:0]; // @[InstructionDecode.scala 424:19]
-  assign hdu_io_addr_ex = io_addr_ex; // @[InstructionDecode.scala 425:19]
-  assign hdu_io_addr_mem = io_addr_mem; // @[InstructionDecode.scala 426:19]
-  assign control_io_in = io_id_instruction; // @[InstructionDecode.scala 190:17]
+  assign csrController_io_regWrExecute = io_id_ex_regWr; // @[InstructionDecode.scala 167:42]
+  assign csrController_io_rdSelExecute = io_id_ex_rd; // @[InstructionDecode.scala 168:42]
+  assign csrController_io_csrWrExecute = io_csr_Ex; // @[InstructionDecode.scala 169:42]
+  assign csrController_io_regWrMemory = io_ex_mem_regWr; // @[InstructionDecode.scala 170:42]
+  assign csrController_io_rdSelMemory = io_ex_mem_rd; // @[InstructionDecode.scala 171:42]
+  assign csrController_io_csrWrMemory = io_csr_Mem; // @[InstructionDecode.scala 172:42]
+  assign csrController_io_regWrWriteback = io_ctl_writeEnable_0; // @[InstructionDecode.scala 173:42]
+  assign csrController_io_rdSelWriteback = io_writeReg; // @[InstructionDecode.scala 174:42]
+  assign csrController_io_csrWrWriteback = io_csr_Wb; // @[InstructionDecode.scala 175:42]
+  assign csrController_io_rs1SelDecode = io_id_instruction[19:15]; // @[InstructionDecode.scala 176:62]
+  assign csrController_io_csrInstDecode = io_id_instruction[6:0] == 7'h73; // @[InstructionDecode.scala 177:69]
+  assign hdu_io_ex_mem_memRead = io_ex_mem_mem_read; // @[InstructionDecode.scala 185:25]
+  assign hdu_io_taken = bu_io_taken; // @[InstructionDecode.scala 352:16]
+  assign hdu_io_jump = io_ctl_jump; // @[InstructionDecode.scala 191:15]
+  assign hdu_io_id_is_amo = io_isAMO; // @[InstructionDecode.scala 428:21]
+  assign hdu_io_ex_is_amo = io_ex_is_amo; // @[InstructionDecode.scala 429:21]
+  assign hdu_io_mem_is_amo = io_mem_is_amo; // @[InstructionDecode.scala 430:21]
+  assign hdu_io_addr_id = readData1[31:0]; // @[InstructionDecode.scala 432:19]
+  assign hdu_io_addr_ex = io_addr_ex; // @[InstructionDecode.scala 433:19]
+  assign hdu_io_addr_mem = io_addr_mem; // @[InstructionDecode.scala 434:19]
+  assign control_io_in = io_id_instruction; // @[InstructionDecode.scala 198:17]
   assign registers_clock = clock;
   assign registers_reset = reset;
-  assign registers_io_readAddress_0 = io_id_instruction[19:15]; // @[InstructionDecode.scala 231:31]
-  assign registers_io_readAddress_1 = io_id_instruction[24:20]; // @[InstructionDecode.scala 225:38]
-  assign registers_io_readAddress_2 = io_id_instruction[31:27]; // @[InstructionDecode.scala 226:50]
-  assign registers_io_writeEnable_0 = io_ctl_writeEnable_0 | io_csr_Wb; // @[InstructionDecode.scala 233:57]
-  assign registers_io_writeEnable_1 = io_ctl_writeEnable_1; // @[InstructionDecode.scala 242:33]
-  assign registers_io_writeAddress = io_writeReg; // @[InstructionDecode.scala 237:29]
-  assign registers_io_writeData = writeData; // @[InstructionDecode.scala 238:26]
-  assign registers_io_f_read_0 = control_io_f_read_0; // @[InstructionDecode.scala 241:29]
-  assign registers_io_f_read_1 = control_io_f_read_1; // @[InstructionDecode.scala 241:29]
-  assign registers_io_f_read_2 = control_io_f_read_2; // @[InstructionDecode.scala 241:29]
-  assign immediate_io_instruction = io_id_instruction; // @[InstructionDecode.scala 303:28]
-  assign bu_io_branch = io_ctl_branch; // @[InstructionDecode.scala 339:16]
-  assign bu_io_funct3 = io_id_instruction[14:12]; // @[InstructionDecode.scala 340:36]
-  assign bu_io_rd1 = _T_23 ? io_ex_mem_result : _GEN_10; // @[InstructionDecode.scala 313:5 314:12]
-  assign bu_io_rd2 = _T_31 ? io_ex_mem_result : _GEN_12; // @[InstructionDecode.scala 326:5 327:12]
-  assign bu_io_take_branch = hdu_io_take_branch; // @[InstructionDecode.scala 343:21]
+  assign registers_io_readAddress_0 = io_id_instruction[19:15]; // @[InstructionDecode.scala 239:31]
+  assign registers_io_readAddress_1 = io_id_instruction[24:20]; // @[InstructionDecode.scala 233:38]
+  assign registers_io_writeEnable_0 = io_ctl_writeEnable_0 | io_csr_Wb; // @[InstructionDecode.scala 241:57]
+  assign registers_io_writeAddress = io_writeReg; // @[InstructionDecode.scala 245:29]
+  assign registers_io_writeData = writeData; // @[InstructionDecode.scala 246:26]
+  assign immediate_io_instruction = io_id_instruction; // @[InstructionDecode.scala 311:28]
+  assign bu_io_branch = io_ctl_branch; // @[InstructionDecode.scala 347:16]
+  assign bu_io_funct3 = io_id_instruction[14:12]; // @[InstructionDecode.scala 348:36]
+  assign bu_io_rd1 = _T_11 ? io_ex_mem_result : _GEN_10; // @[InstructionDecode.scala 321:5 322:12]
+  assign bu_io_rd2 = _T_17 ? io_ex_mem_result : _GEN_12; // @[InstructionDecode.scala 334:5 335:12]
+  assign bu_io_take_branch = hdu_io_take_branch; // @[InstructionDecode.scala 351:21]
 endmodule
 module ALU(
   input  [63:0] io_input1,
@@ -2912,47 +2294,28 @@ module ForwardingUnit(
   input  [4:0] io_reg_rs1,
   input  [4:0] io_reg_rs2,
   input        io_ex_regWrite_0,
-  input        io_ex_regWrite_1,
   input        io_mem_regWrite_0,
-  input        io_mem_regWrite_1,
   output [1:0] io_forwardA,
-  output [1:0] io_forwardB,
-  input        io_f_read_0,
-  input        io_f_read_1,
-  input        io_f_read_2,
-  input  [4:0] io_reg_rs3,
-  output [1:0] io_forwardC
+  output [1:0] io_forwardB
 );
   wire  _T = io_reg_rs1 == io_ex_reg_rd; // @[ForwardingUnit.scala 27:17]
   wire  _T_2 = io_ex_regWrite_0 ? io_ex_reg_rd != 5'h0 : 1'h1; // @[ForwardingUnit.scala 28:11]
   wire  _T_3 = _T & _T_2; // @[ForwardingUnit.scala 28:5]
-  wire  _T_4 = ~io_f_read_0; // @[ForwardingUnit.scala 30:15]
-  wire  _T_7 = ~io_f_read_0 & io_ex_regWrite_0 | io_f_read_0 & io_ex_regWrite_1; // @[ForwardingUnit.scala 30:55]
-  wire  _T_8 = _T_3 & _T_7; // @[ForwardingUnit.scala 29:5]
-  wire  _T_9 = io_reg_rs1 == io_mem_reg_rd; // @[ForwardingUnit.scala 36:17]
-  wire  _T_11 = io_mem_regWrite_0 ? io_mem_reg_rd != 5'h0 : 1'h1; // @[ForwardingUnit.scala 37:11]
-  wire  _T_12 = _T_9 & _T_11; // @[ForwardingUnit.scala 37:5]
-  wire  _T_16 = _T_4 & io_mem_regWrite_0 | io_f_read_0 & io_mem_regWrite_1; // @[ForwardingUnit.scala 39:56]
-  wire  _T_17 = _T_12 & _T_16; // @[ForwardingUnit.scala 38:5]
-  wire [1:0] _GEN_0 = _T_17 ? 2'h2 : 2'h0; // @[ForwardingUnit.scala 42:5 43:17 45:17]
-  wire  _T_18 = io_reg_rs2 == io_ex_reg_rd; // @[ForwardingUnit.scala 49:17]
-  wire  _T_21 = _T_18 & _T_2; // @[ForwardingUnit.scala 50:5]
-  wire  _T_22 = ~io_f_read_1; // @[ForwardingUnit.scala 52:15]
-  wire  _T_25 = ~io_f_read_1 & io_ex_regWrite_0 | io_f_read_1 & io_ex_regWrite_1; // @[ForwardingUnit.scala 52:55]
-  wire  _T_26 = _T_21 & _T_25; // @[ForwardingUnit.scala 51:5]
-  wire  _T_27 = io_reg_rs2 == io_mem_reg_rd; // @[ForwardingUnit.scala 58:17]
-  wire  _T_30 = _T_27 & _T_11; // @[ForwardingUnit.scala 59:5]
-  wire  _T_34 = _T_22 & io_mem_regWrite_0 | io_f_read_1 & io_mem_regWrite_1; // @[ForwardingUnit.scala 61:56]
-  wire  _T_35 = _T_30 & _T_34; // @[ForwardingUnit.scala 60:5]
-  wire [1:0] _GEN_2 = _T_35 ? 2'h2 : 2'h0; // @[ForwardingUnit.scala 64:5 65:17 67:17]
-  wire  _T_36 = io_reg_rs3 == io_ex_reg_rd; // @[ForwardingUnit.scala 72:23]
-  wire  _T_38 = _T_36 & (io_f_read_2 & io_ex_regWrite_1); // @[ForwardingUnit.scala 73:7]
-  wire  _T_39 = io_reg_rs3 == io_mem_reg_rd; // @[ForwardingUnit.scala 77:23]
-  wire  _T_41 = _T_39 & (io_f_read_2 & io_mem_regWrite_1); // @[ForwardingUnit.scala 78:7]
-  wire [1:0] _GEN_4 = _T_41 ? 2'h2 : 2'h0; // @[ForwardingUnit.scala 79:7 80:23 82:23]
-  assign io_forwardA = _T_8 ? 2'h1 : _GEN_0; // @[ForwardingUnit.scala 33:5 34:17]
-  assign io_forwardB = _T_26 ? 2'h1 : _GEN_2; // @[ForwardingUnit.scala 55:5 56:17]
-  assign io_forwardC = _T_38 ? 2'h1 : _GEN_4; // @[ForwardingUnit.scala 74:7 75:23]
+  wire  _T_4 = _T_3 & io_ex_regWrite_0; // @[ForwardingUnit.scala 29:5]
+  wire  _T_5 = io_reg_rs1 == io_mem_reg_rd; // @[ForwardingUnit.scala 36:17]
+  wire  _T_7 = io_mem_regWrite_0 ? io_mem_reg_rd != 5'h0 : 1'h1; // @[ForwardingUnit.scala 37:11]
+  wire  _T_8 = _T_5 & _T_7; // @[ForwardingUnit.scala 37:5]
+  wire  _T_9 = _T_8 & io_mem_regWrite_0; // @[ForwardingUnit.scala 38:5]
+  wire [1:0] _GEN_0 = _T_9 ? 2'h2 : 2'h0; // @[ForwardingUnit.scala 42:5 43:17 45:17]
+  wire  _T_10 = io_reg_rs2 == io_ex_reg_rd; // @[ForwardingUnit.scala 49:17]
+  wire  _T_13 = _T_10 & _T_2; // @[ForwardingUnit.scala 50:5]
+  wire  _T_14 = _T_13 & io_ex_regWrite_0; // @[ForwardingUnit.scala 51:5]
+  wire  _T_15 = io_reg_rs2 == io_mem_reg_rd; // @[ForwardingUnit.scala 58:17]
+  wire  _T_18 = _T_15 & _T_7; // @[ForwardingUnit.scala 59:5]
+  wire  _T_19 = _T_18 & io_mem_regWrite_0; // @[ForwardingUnit.scala 60:5]
+  wire [1:0] _GEN_2 = _T_19 ? 2'h2 : 2'h0; // @[ForwardingUnit.scala 64:5 65:17 67:17]
+  assign io_forwardA = _T_4 ? 2'h1 : _GEN_0; // @[ForwardingUnit.scala 33:5 34:17]
+  assign io_forwardB = _T_14 ? 2'h1 : _GEN_2; // @[ForwardingUnit.scala 55:5 56:17]
 endmodule
 module MDU(
   input         clock,
@@ -3150,2541 +2513,6 @@ end // initial
 `endif
 `endif // SYNTHESIS
 endmodule
-module MulAddRecFNToRaw_preMul_e8_s24(
-  input  [1:0]  io_op,
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [32:0] io_c,
-  output [23:0] io_mulAddA,
-  output [23:0] io_mulAddB,
-  output [47:0] io_mulAddC,
-  output        io_toPostMul_isSigNaNAny,
-  output        io_toPostMul_isNaNAOrB,
-  output        io_toPostMul_isInfA,
-  output        io_toPostMul_isZeroA,
-  output        io_toPostMul_isInfB,
-  output        io_toPostMul_isZeroB,
-  output        io_toPostMul_signProd,
-  output        io_toPostMul_isNaNC,
-  output        io_toPostMul_isInfC,
-  output        io_toPostMul_isZeroC,
-  output [9:0]  io_toPostMul_sExpSum,
-  output        io_toPostMul_doSubMags,
-  output        io_toPostMul_CIsDominant,
-  output [4:0]  io_toPostMul_CDom_CAlignDist,
-  output [25:0] io_toPostMul_highAlignedSigC,
-  output        io_toPostMul_bit0AlignedSigC
-);
-  wire [8:0] rawA_exp = io_a[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawA_isZero = rawA_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawA_isSpecial = rawA_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawA__isNaN = rawA_isSpecial & rawA_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawA__sign = io_a[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawA__sExp = {1'b0,$signed(rawA_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawA_out_sig_T = ~rawA_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawA__sig = {1'h0,_rawA_out_sig_T,io_a[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire [8:0] rawB_exp = io_b[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawB_isZero = rawB_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawB_isSpecial = rawB_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawB__isNaN = rawB_isSpecial & rawB_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawB__sign = io_b[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawB__sExp = {1'b0,$signed(rawB_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawB_out_sig_T = ~rawB_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawB__sig = {1'h0,_rawB_out_sig_T,io_b[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire [8:0] rawC_exp = io_c[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawC_isZero = rawC_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawC_isSpecial = rawC_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawC__isNaN = rawC_isSpecial & rawC_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawC__sign = io_c[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawC__sExp = {1'b0,$signed(rawC_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawC_out_sig_T = ~rawC_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawC__sig = {1'h0,_rawC_out_sig_T,io_c[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  signProd = rawA__sign ^ rawB__sign ^ io_op[1]; // @[MulAddRecFN.scala 97:42]
-  wire [10:0] _sExpAlignedProd_T = $signed(rawA__sExp) + $signed(rawB__sExp); // @[MulAddRecFN.scala 100:19]
-  wire [10:0] sExpAlignedProd = $signed(_sExpAlignedProd_T) - 11'she5; // @[MulAddRecFN.scala 100:32]
-  wire  doSubMags = signProd ^ rawC__sign ^ io_op[0]; // @[MulAddRecFN.scala 102:42]
-  wire [10:0] _GEN_0 = {{1{rawC__sExp[9]}},rawC__sExp}; // @[MulAddRecFN.scala 106:42]
-  wire [10:0] sNatCAlignDist = $signed(sExpAlignedProd) - $signed(_GEN_0); // @[MulAddRecFN.scala 106:42]
-  wire [9:0] posNatCAlignDist = sNatCAlignDist[9:0]; // @[MulAddRecFN.scala 107:42]
-  wire  isMinCAlign = rawA_isZero | rawB_isZero | $signed(sNatCAlignDist) < 11'sh0; // @[MulAddRecFN.scala 108:50]
-  wire  CIsDominant = _rawC_out_sig_T & (isMinCAlign | posNatCAlignDist <= 10'h18); // @[MulAddRecFN.scala 110:23]
-  wire [6:0] _CAlignDist_T_2 = posNatCAlignDist < 10'h4a ? posNatCAlignDist[6:0] : 7'h4a; // @[MulAddRecFN.scala 114:16]
-  wire [6:0] CAlignDist = isMinCAlign ? 7'h0 : _CAlignDist_T_2; // @[MulAddRecFN.scala 112:12]
-  wire [24:0] _mainAlignedSigC_T = ~rawC__sig; // @[MulAddRecFN.scala 120:25]
-  wire [24:0] _mainAlignedSigC_T_1 = doSubMags ? _mainAlignedSigC_T : rawC__sig; // @[MulAddRecFN.scala 120:13]
-  wire [52:0] _mainAlignedSigC_T_3 = doSubMags ? 53'h1fffffffffffff : 53'h0; // @[Bitwise.scala 77:12]
-  wire [77:0] _mainAlignedSigC_T_5 = {_mainAlignedSigC_T_1,_mainAlignedSigC_T_3}; // @[MulAddRecFN.scala 120:94]
-  wire [77:0] mainAlignedSigC = $signed(_mainAlignedSigC_T_5) >>> CAlignDist; // @[MulAddRecFN.scala 120:100]
-  wire [26:0] _reduced4CExtra_T = {rawC__sig, 2'h0}; // @[MulAddRecFN.scala 122:30]
-  wire  reduced4CExtra_reducedVec_0 = |_reduced4CExtra_T[3:0]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_1 = |_reduced4CExtra_T[7:4]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_2 = |_reduced4CExtra_T[11:8]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_3 = |_reduced4CExtra_T[15:12]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_4 = |_reduced4CExtra_T[19:16]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_5 = |_reduced4CExtra_T[23:20]; // @[primitives.scala 120:54]
-  wire  reduced4CExtra_reducedVec_6 = |_reduced4CExtra_T[26:24]; // @[primitives.scala 123:57]
-  wire [6:0] _reduced4CExtra_T_1 = {reduced4CExtra_reducedVec_6,reduced4CExtra_reducedVec_5,reduced4CExtra_reducedVec_4,
-    reduced4CExtra_reducedVec_3,reduced4CExtra_reducedVec_2,reduced4CExtra_reducedVec_1,reduced4CExtra_reducedVec_0}; // @[primitives.scala 124:20]
-  wire [32:0] reduced4CExtra_shift = 33'sh100000000 >>> CAlignDist[6:2]; // @[primitives.scala 76:56]
-  wire [5:0] _reduced4CExtra_T_18 = {reduced4CExtra_shift[14],reduced4CExtra_shift[15],reduced4CExtra_shift[16],
-    reduced4CExtra_shift[17],reduced4CExtra_shift[18],reduced4CExtra_shift[19]}; // @[Cat.scala 33:92]
-  wire [6:0] _GEN_1 = {{1'd0}, _reduced4CExtra_T_18}; // @[MulAddRecFN.scala 122:68]
-  wire [6:0] _reduced4CExtra_T_19 = _reduced4CExtra_T_1 & _GEN_1; // @[MulAddRecFN.scala 122:68]
-  wire  reduced4CExtra = |_reduced4CExtra_T_19; // @[MulAddRecFN.scala 130:11]
-  wire  _alignedSigC_T_4 = &mainAlignedSigC[2:0] & ~reduced4CExtra; // @[MulAddRecFN.scala 134:44]
-  wire  _alignedSigC_T_7 = |mainAlignedSigC[2:0] | reduced4CExtra; // @[MulAddRecFN.scala 135:44]
-  wire  _alignedSigC_T_8 = doSubMags ? _alignedSigC_T_4 : _alignedSigC_T_7; // @[MulAddRecFN.scala 133:16]
-  wire [74:0] alignedSigC_hi = mainAlignedSigC[77:3]; // @[Cat.scala 33:92]
-  wire [75:0] alignedSigC = {alignedSigC_hi,_alignedSigC_T_8}; // @[Cat.scala 33:92]
-  wire  _io_toPostMul_isSigNaNAny_T_2 = rawA__isNaN & ~rawA__sig[22]; // @[common.scala 82:46]
-  wire  _io_toPostMul_isSigNaNAny_T_5 = rawB__isNaN & ~rawB__sig[22]; // @[common.scala 82:46]
-  wire  _io_toPostMul_isSigNaNAny_T_9 = rawC__isNaN & ~rawC__sig[22]; // @[common.scala 82:46]
-  wire [10:0] _io_toPostMul_sExpSum_T_2 = $signed(sExpAlignedProd) - 11'sh18; // @[MulAddRecFN.scala 158:53]
-  wire [10:0] _io_toPostMul_sExpSum_T_3 = CIsDominant ? $signed({{1{rawC__sExp[9]}},rawC__sExp}) : $signed(
-    _io_toPostMul_sExpSum_T_2); // @[MulAddRecFN.scala 158:12]
-  assign io_mulAddA = rawA__sig[23:0]; // @[MulAddRecFN.scala 141:16]
-  assign io_mulAddB = rawB__sig[23:0]; // @[MulAddRecFN.scala 142:16]
-  assign io_mulAddC = alignedSigC[48:1]; // @[MulAddRecFN.scala 143:30]
-  assign io_toPostMul_isSigNaNAny = _io_toPostMul_isSigNaNAny_T_2 | _io_toPostMul_isSigNaNAny_T_5 |
-    _io_toPostMul_isSigNaNAny_T_9; // @[MulAddRecFN.scala 146:58]
-  assign io_toPostMul_isNaNAOrB = rawA__isNaN | rawB__isNaN; // @[MulAddRecFN.scala 148:42]
-  assign io_toPostMul_isInfA = rawA_isSpecial & ~rawA_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign io_toPostMul_isZeroA = rawA_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign io_toPostMul_isInfB = rawB_isSpecial & ~rawB_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign io_toPostMul_isZeroB = rawB_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign io_toPostMul_signProd = rawA__sign ^ rawB__sign ^ io_op[1]; // @[MulAddRecFN.scala 97:42]
-  assign io_toPostMul_isNaNC = rawC_isSpecial & rawC_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign io_toPostMul_isInfC = rawC_isSpecial & ~rawC_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign io_toPostMul_isZeroC = rawC_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign io_toPostMul_sExpSum = _io_toPostMul_sExpSum_T_3[9:0]; // @[MulAddRecFN.scala 157:28]
-  assign io_toPostMul_doSubMags = signProd ^ rawC__sign ^ io_op[0]; // @[MulAddRecFN.scala 102:42]
-  assign io_toPostMul_CIsDominant = _rawC_out_sig_T & (isMinCAlign | posNatCAlignDist <= 10'h18); // @[MulAddRecFN.scala 110:23]
-  assign io_toPostMul_CDom_CAlignDist = CAlignDist[4:0]; // @[MulAddRecFN.scala 161:47]
-  assign io_toPostMul_highAlignedSigC = alignedSigC[74:49]; // @[MulAddRecFN.scala 163:20]
-  assign io_toPostMul_bit0AlignedSigC = alignedSigC[0]; // @[MulAddRecFN.scala 164:48]
-endmodule
-module MulAddRecFNToRaw_postMul_e8_s24(
-  input         io_fromPreMul_isSigNaNAny,
-  input         io_fromPreMul_isNaNAOrB,
-  input         io_fromPreMul_isInfA,
-  input         io_fromPreMul_isZeroA,
-  input         io_fromPreMul_isInfB,
-  input         io_fromPreMul_isZeroB,
-  input         io_fromPreMul_signProd,
-  input         io_fromPreMul_isNaNC,
-  input         io_fromPreMul_isInfC,
-  input         io_fromPreMul_isZeroC,
-  input  [9:0]  io_fromPreMul_sExpSum,
-  input         io_fromPreMul_doSubMags,
-  input         io_fromPreMul_CIsDominant,
-  input  [4:0]  io_fromPreMul_CDom_CAlignDist,
-  input  [25:0] io_fromPreMul_highAlignedSigC,
-  input         io_fromPreMul_bit0AlignedSigC,
-  input  [48:0] io_mulAddResult,
-  input  [2:0]  io_roundingMode,
-  output        io_invalidExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [26:0] io_rawOut_sig
-);
-  wire  roundingMode_min = io_roundingMode == 3'h2; // @[MulAddRecFN.scala 186:45]
-  wire  CDom_sign = io_fromPreMul_signProd ^ io_fromPreMul_doSubMags; // @[MulAddRecFN.scala 190:42]
-  wire [25:0] _sigSum_T_2 = io_fromPreMul_highAlignedSigC + 26'h1; // @[MulAddRecFN.scala 193:47]
-  wire [25:0] _sigSum_T_3 = io_mulAddResult[48] ? _sigSum_T_2 : io_fromPreMul_highAlignedSigC; // @[MulAddRecFN.scala 192:16]
-  wire [74:0] sigSum = {_sigSum_T_3,io_mulAddResult[47:0],io_fromPreMul_bit0AlignedSigC}; // @[Cat.scala 33:92]
-  wire [1:0] _CDom_sExp_T = {1'b0,$signed(io_fromPreMul_doSubMags)}; // @[MulAddRecFN.scala 203:69]
-  wire [9:0] _GEN_0 = {{8{_CDom_sExp_T[1]}},_CDom_sExp_T}; // @[MulAddRecFN.scala 203:43]
-  wire [9:0] CDom_sExp = $signed(io_fromPreMul_sExpSum) - $signed(_GEN_0); // @[MulAddRecFN.scala 203:43]
-  wire [49:0] _CDom_absSigSum_T_1 = ~sigSum[74:25]; // @[MulAddRecFN.scala 206:13]
-  wire [49:0] _CDom_absSigSum_T_5 = {1'h0,io_fromPreMul_highAlignedSigC[25:24],sigSum[72:26]}; // @[MulAddRecFN.scala 209:71]
-  wire [49:0] CDom_absSigSum = io_fromPreMul_doSubMags ? _CDom_absSigSum_T_1 : _CDom_absSigSum_T_5; // @[MulAddRecFN.scala 205:12]
-  wire [23:0] _CDom_absSigSumExtra_T_1 = ~sigSum[24:1]; // @[MulAddRecFN.scala 215:14]
-  wire  _CDom_absSigSumExtra_T_2 = |_CDom_absSigSumExtra_T_1; // @[MulAddRecFN.scala 215:36]
-  wire  _CDom_absSigSumExtra_T_4 = |sigSum[25:1]; // @[MulAddRecFN.scala 216:37]
-  wire  CDom_absSigSumExtra = io_fromPreMul_doSubMags ? _CDom_absSigSumExtra_T_2 : _CDom_absSigSumExtra_T_4; // @[MulAddRecFN.scala 214:12]
-  wire [80:0] _GEN_5 = {{31'd0}, CDom_absSigSum}; // @[MulAddRecFN.scala 219:24]
-  wire [80:0] _CDom_mainSig_T = _GEN_5 << io_fromPreMul_CDom_CAlignDist; // @[MulAddRecFN.scala 219:24]
-  wire [28:0] CDom_mainSig = _CDom_mainSig_T[49:21]; // @[MulAddRecFN.scala 219:56]
-  wire [26:0] _CDom_reduced4SigExtra_T_1 = {CDom_absSigSum[23:0], 3'h0}; // @[MulAddRecFN.scala 222:53]
-  wire  CDom_reduced4SigExtra_reducedVec_0 = |_CDom_reduced4SigExtra_T_1[3:0]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_1 = |_CDom_reduced4SigExtra_T_1[7:4]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_2 = |_CDom_reduced4SigExtra_T_1[11:8]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_3 = |_CDom_reduced4SigExtra_T_1[15:12]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_4 = |_CDom_reduced4SigExtra_T_1[19:16]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_5 = |_CDom_reduced4SigExtra_T_1[23:20]; // @[primitives.scala 120:54]
-  wire  CDom_reduced4SigExtra_reducedVec_6 = |_CDom_reduced4SigExtra_T_1[26:24]; // @[primitives.scala 123:57]
-  wire [6:0] _CDom_reduced4SigExtra_T_2 = {CDom_reduced4SigExtra_reducedVec_6,CDom_reduced4SigExtra_reducedVec_5,
-    CDom_reduced4SigExtra_reducedVec_4,CDom_reduced4SigExtra_reducedVec_3,CDom_reduced4SigExtra_reducedVec_2,
-    CDom_reduced4SigExtra_reducedVec_1,CDom_reduced4SigExtra_reducedVec_0}; // @[primitives.scala 124:20]
-  wire [2:0] _CDom_reduced4SigExtra_T_4 = ~io_fromPreMul_CDom_CAlignDist[4:2]; // @[primitives.scala 52:21]
-  wire [8:0] CDom_reduced4SigExtra_shift = 9'sh100 >>> _CDom_reduced4SigExtra_T_4; // @[primitives.scala 76:56]
-  wire [5:0] _CDom_reduced4SigExtra_T_20 = {CDom_reduced4SigExtra_shift[1],CDom_reduced4SigExtra_shift[2],
-    CDom_reduced4SigExtra_shift[3],CDom_reduced4SigExtra_shift[4],CDom_reduced4SigExtra_shift[5],
-    CDom_reduced4SigExtra_shift[6]}; // @[Cat.scala 33:92]
-  wire [6:0] _GEN_1 = {{1'd0}, _CDom_reduced4SigExtra_T_20}; // @[MulAddRecFN.scala 222:72]
-  wire [6:0] _CDom_reduced4SigExtra_T_21 = _CDom_reduced4SigExtra_T_2 & _GEN_1; // @[MulAddRecFN.scala 222:72]
-  wire  CDom_reduced4SigExtra = |_CDom_reduced4SigExtra_T_21; // @[MulAddRecFN.scala 223:73]
-  wire  _CDom_sig_T_4 = |CDom_mainSig[2:0] | CDom_reduced4SigExtra | CDom_absSigSumExtra; // @[MulAddRecFN.scala 226:61]
-  wire [26:0] CDom_sig = {CDom_mainSig[28:3],_CDom_sig_T_4}; // @[Cat.scala 33:92]
-  wire  notCDom_signSigSum = sigSum[51]; // @[MulAddRecFN.scala 232:36]
-  wire [50:0] _notCDom_absSigSum_T_1 = ~sigSum[50:0]; // @[MulAddRecFN.scala 235:13]
-  wire [50:0] _GEN_2 = {{50'd0}, io_fromPreMul_doSubMags}; // @[MulAddRecFN.scala 236:41]
-  wire [50:0] _notCDom_absSigSum_T_4 = sigSum[50:0] + _GEN_2; // @[MulAddRecFN.scala 236:41]
-  wire [50:0] notCDom_absSigSum = notCDom_signSigSum ? _notCDom_absSigSum_T_1 : _notCDom_absSigSum_T_4; // @[MulAddRecFN.scala 234:12]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_0 = |notCDom_absSigSum[1:0]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_1 = |notCDom_absSigSum[3:2]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_2 = |notCDom_absSigSum[5:4]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_3 = |notCDom_absSigSum[7:6]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_4 = |notCDom_absSigSum[9:8]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_5 = |notCDom_absSigSum[11:10]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_6 = |notCDom_absSigSum[13:12]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_7 = |notCDom_absSigSum[15:14]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_8 = |notCDom_absSigSum[17:16]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_9 = |notCDom_absSigSum[19:18]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_10 = |notCDom_absSigSum[21:20]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_11 = |notCDom_absSigSum[23:22]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_12 = |notCDom_absSigSum[25:24]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_13 = |notCDom_absSigSum[27:26]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_14 = |notCDom_absSigSum[29:28]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_15 = |notCDom_absSigSum[31:30]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_16 = |notCDom_absSigSum[33:32]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_17 = |notCDom_absSigSum[35:34]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_18 = |notCDom_absSigSum[37:36]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_19 = |notCDom_absSigSum[39:38]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_20 = |notCDom_absSigSum[41:40]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_21 = |notCDom_absSigSum[43:42]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_22 = |notCDom_absSigSum[45:44]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_23 = |notCDom_absSigSum[47:46]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_24 = |notCDom_absSigSum[49:48]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced2AbsSigSum_reducedVec_25 = |notCDom_absSigSum[50]; // @[primitives.scala 106:57]
-  wire [5:0] notCDom_reduced2AbsSigSum_lo_lo = {notCDom_reduced2AbsSigSum_reducedVec_5,
-    notCDom_reduced2AbsSigSum_reducedVec_4,notCDom_reduced2AbsSigSum_reducedVec_3,notCDom_reduced2AbsSigSum_reducedVec_2
-    ,notCDom_reduced2AbsSigSum_reducedVec_1,notCDom_reduced2AbsSigSum_reducedVec_0}; // @[primitives.scala 107:20]
-  wire [12:0] notCDom_reduced2AbsSigSum_lo = {notCDom_reduced2AbsSigSum_reducedVec_12,
-    notCDom_reduced2AbsSigSum_reducedVec_11,notCDom_reduced2AbsSigSum_reducedVec_10,
-    notCDom_reduced2AbsSigSum_reducedVec_9,notCDom_reduced2AbsSigSum_reducedVec_8,notCDom_reduced2AbsSigSum_reducedVec_7
-    ,notCDom_reduced2AbsSigSum_reducedVec_6,notCDom_reduced2AbsSigSum_lo_lo}; // @[primitives.scala 107:20]
-  wire [5:0] notCDom_reduced2AbsSigSum_hi_lo = {notCDom_reduced2AbsSigSum_reducedVec_18,
-    notCDom_reduced2AbsSigSum_reducedVec_17,notCDom_reduced2AbsSigSum_reducedVec_16,
-    notCDom_reduced2AbsSigSum_reducedVec_15,notCDom_reduced2AbsSigSum_reducedVec_14,
-    notCDom_reduced2AbsSigSum_reducedVec_13}; // @[primitives.scala 107:20]
-  wire [25:0] notCDom_reduced2AbsSigSum = {notCDom_reduced2AbsSigSum_reducedVec_25,
-    notCDom_reduced2AbsSigSum_reducedVec_24,notCDom_reduced2AbsSigSum_reducedVec_23,
-    notCDom_reduced2AbsSigSum_reducedVec_22,notCDom_reduced2AbsSigSum_reducedVec_21,
-    notCDom_reduced2AbsSigSum_reducedVec_20,notCDom_reduced2AbsSigSum_reducedVec_19,notCDom_reduced2AbsSigSum_hi_lo,
-    notCDom_reduced2AbsSigSum_lo}; // @[primitives.scala 107:20]
-  wire [4:0] _notCDom_normDistReduced2_T_26 = notCDom_reduced2AbsSigSum[1] ? 5'h18 : 5'h19; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_27 = notCDom_reduced2AbsSigSum[2] ? 5'h17 : _notCDom_normDistReduced2_T_26; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_28 = notCDom_reduced2AbsSigSum[3] ? 5'h16 : _notCDom_normDistReduced2_T_27; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_29 = notCDom_reduced2AbsSigSum[4] ? 5'h15 : _notCDom_normDistReduced2_T_28; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_30 = notCDom_reduced2AbsSigSum[5] ? 5'h14 : _notCDom_normDistReduced2_T_29; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_31 = notCDom_reduced2AbsSigSum[6] ? 5'h13 : _notCDom_normDistReduced2_T_30; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_32 = notCDom_reduced2AbsSigSum[7] ? 5'h12 : _notCDom_normDistReduced2_T_31; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_33 = notCDom_reduced2AbsSigSum[8] ? 5'h11 : _notCDom_normDistReduced2_T_32; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_34 = notCDom_reduced2AbsSigSum[9] ? 5'h10 : _notCDom_normDistReduced2_T_33; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_35 = notCDom_reduced2AbsSigSum[10] ? 5'hf : _notCDom_normDistReduced2_T_34; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_36 = notCDom_reduced2AbsSigSum[11] ? 5'he : _notCDom_normDistReduced2_T_35; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_37 = notCDom_reduced2AbsSigSum[12] ? 5'hd : _notCDom_normDistReduced2_T_36; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_38 = notCDom_reduced2AbsSigSum[13] ? 5'hc : _notCDom_normDistReduced2_T_37; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_39 = notCDom_reduced2AbsSigSum[14] ? 5'hb : _notCDom_normDistReduced2_T_38; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_40 = notCDom_reduced2AbsSigSum[15] ? 5'ha : _notCDom_normDistReduced2_T_39; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_41 = notCDom_reduced2AbsSigSum[16] ? 5'h9 : _notCDom_normDistReduced2_T_40; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_42 = notCDom_reduced2AbsSigSum[17] ? 5'h8 : _notCDom_normDistReduced2_T_41; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_43 = notCDom_reduced2AbsSigSum[18] ? 5'h7 : _notCDom_normDistReduced2_T_42; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_44 = notCDom_reduced2AbsSigSum[19] ? 5'h6 : _notCDom_normDistReduced2_T_43; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_45 = notCDom_reduced2AbsSigSum[20] ? 5'h5 : _notCDom_normDistReduced2_T_44; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_46 = notCDom_reduced2AbsSigSum[21] ? 5'h4 : _notCDom_normDistReduced2_T_45; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_47 = notCDom_reduced2AbsSigSum[22] ? 5'h3 : _notCDom_normDistReduced2_T_46; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_48 = notCDom_reduced2AbsSigSum[23] ? 5'h2 : _notCDom_normDistReduced2_T_47; // @[Mux.scala 47:70]
-  wire [4:0] _notCDom_normDistReduced2_T_49 = notCDom_reduced2AbsSigSum[24] ? 5'h1 : _notCDom_normDistReduced2_T_48; // @[Mux.scala 47:70]
-  wire [4:0] notCDom_normDistReduced2 = notCDom_reduced2AbsSigSum[25] ? 5'h0 : _notCDom_normDistReduced2_T_49; // @[Mux.scala 47:70]
-  wire [5:0] notCDom_nearNormDist = {notCDom_normDistReduced2, 1'h0}; // @[MulAddRecFN.scala 240:56]
-  wire [6:0] _notCDom_sExp_T = {1'b0,$signed(notCDom_nearNormDist)}; // @[MulAddRecFN.scala 241:76]
-  wire [9:0] _GEN_3 = {{3{_notCDom_sExp_T[6]}},_notCDom_sExp_T}; // @[MulAddRecFN.scala 241:46]
-  wire [9:0] notCDom_sExp = $signed(io_fromPreMul_sExpSum) - $signed(_GEN_3); // @[MulAddRecFN.scala 241:46]
-  wire [113:0] _GEN_6 = {{63'd0}, notCDom_absSigSum}; // @[MulAddRecFN.scala 243:27]
-  wire [113:0] _notCDom_mainSig_T = _GEN_6 << notCDom_nearNormDist; // @[MulAddRecFN.scala 243:27]
-  wire [28:0] notCDom_mainSig = _notCDom_mainSig_T[51:23]; // @[MulAddRecFN.scala 243:50]
-  wire  notCDom_reduced4SigExtra_reducedVec_0 = |notCDom_reduced2AbsSigSum[1:0]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_1 = |notCDom_reduced2AbsSigSum[3:2]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_2 = |notCDom_reduced2AbsSigSum[5:4]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_3 = |notCDom_reduced2AbsSigSum[7:6]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_4 = |notCDom_reduced2AbsSigSum[9:8]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_5 = |notCDom_reduced2AbsSigSum[11:10]; // @[primitives.scala 103:54]
-  wire  notCDom_reduced4SigExtra_reducedVec_6 = |notCDom_reduced2AbsSigSum[12]; // @[primitives.scala 106:57]
-  wire [6:0] _notCDom_reduced4SigExtra_T_2 = {notCDom_reduced4SigExtra_reducedVec_6,
-    notCDom_reduced4SigExtra_reducedVec_5,notCDom_reduced4SigExtra_reducedVec_4,notCDom_reduced4SigExtra_reducedVec_3,
-    notCDom_reduced4SigExtra_reducedVec_2,notCDom_reduced4SigExtra_reducedVec_1,notCDom_reduced4SigExtra_reducedVec_0}; // @[primitives.scala 107:20]
-  wire [3:0] _notCDom_reduced4SigExtra_T_4 = ~notCDom_normDistReduced2[4:1]; // @[primitives.scala 52:21]
-  wire [16:0] notCDom_reduced4SigExtra_shift = 17'sh10000 >>> _notCDom_reduced4SigExtra_T_4; // @[primitives.scala 76:56]
-  wire [5:0] _notCDom_reduced4SigExtra_T_20 = {notCDom_reduced4SigExtra_shift[1],notCDom_reduced4SigExtra_shift[2],
-    notCDom_reduced4SigExtra_shift[3],notCDom_reduced4SigExtra_shift[4],notCDom_reduced4SigExtra_shift[5],
-    notCDom_reduced4SigExtra_shift[6]}; // @[Cat.scala 33:92]
-  wire [6:0] _GEN_4 = {{1'd0}, _notCDom_reduced4SigExtra_T_20}; // @[MulAddRecFN.scala 247:78]
-  wire [6:0] _notCDom_reduced4SigExtra_T_21 = _notCDom_reduced4SigExtra_T_2 & _GEN_4; // @[MulAddRecFN.scala 247:78]
-  wire  notCDom_reduced4SigExtra = |_notCDom_reduced4SigExtra_T_21; // @[MulAddRecFN.scala 249:11]
-  wire  _notCDom_sig_T_3 = |notCDom_mainSig[2:0] | notCDom_reduced4SigExtra; // @[MulAddRecFN.scala 252:39]
-  wire [26:0] notCDom_sig = {notCDom_mainSig[28:3],_notCDom_sig_T_3}; // @[Cat.scala 33:92]
-  wire  notCDom_completeCancellation = notCDom_sig[26:25] == 2'h0; // @[MulAddRecFN.scala 255:50]
-  wire  _notCDom_sign_T = io_fromPreMul_signProd ^ notCDom_signSigSum; // @[MulAddRecFN.scala 259:36]
-  wire  notCDom_sign = notCDom_completeCancellation ? roundingMode_min : _notCDom_sign_T; // @[MulAddRecFN.scala 257:12]
-  wire  notNaN_isInfProd = io_fromPreMul_isInfA | io_fromPreMul_isInfB; // @[MulAddRecFN.scala 264:49]
-  wire  notNaN_isInfOut = notNaN_isInfProd | io_fromPreMul_isInfC; // @[MulAddRecFN.scala 265:44]
-  wire  notNaN_addZeros = (io_fromPreMul_isZeroA | io_fromPreMul_isZeroB) & io_fromPreMul_isZeroC; // @[MulAddRecFN.scala 267:58]
-  wire  _io_invalidExc_T = io_fromPreMul_isInfA & io_fromPreMul_isZeroB; // @[MulAddRecFN.scala 272:31]
-  wire  _io_invalidExc_T_1 = io_fromPreMul_isSigNaNAny | _io_invalidExc_T; // @[MulAddRecFN.scala 271:35]
-  wire  _io_invalidExc_T_2 = io_fromPreMul_isZeroA & io_fromPreMul_isInfB; // @[MulAddRecFN.scala 273:32]
-  wire  _io_invalidExc_T_3 = _io_invalidExc_T_1 | _io_invalidExc_T_2; // @[MulAddRecFN.scala 272:57]
-  wire  _io_invalidExc_T_6 = ~io_fromPreMul_isNaNAOrB & notNaN_isInfProd; // @[MulAddRecFN.scala 274:36]
-  wire  _io_invalidExc_T_7 = _io_invalidExc_T_6 & io_fromPreMul_isInfC; // @[MulAddRecFN.scala 275:61]
-  wire  _io_invalidExc_T_8 = _io_invalidExc_T_7 & io_fromPreMul_doSubMags; // @[MulAddRecFN.scala 276:35]
-  wire  _io_rawOut_isZero_T_1 = ~io_fromPreMul_CIsDominant & notCDom_completeCancellation; // @[MulAddRecFN.scala 283:42]
-  wire  _io_rawOut_sign_T_1 = io_fromPreMul_isInfC & CDom_sign; // @[MulAddRecFN.scala 286:31]
-  wire  _io_rawOut_sign_T_2 = notNaN_isInfProd & io_fromPreMul_signProd | _io_rawOut_sign_T_1; // @[MulAddRecFN.scala 285:54]
-  wire  _io_rawOut_sign_T_5 = notNaN_addZeros & ~roundingMode_min & io_fromPreMul_signProd; // @[MulAddRecFN.scala 287:48]
-  wire  _io_rawOut_sign_T_6 = _io_rawOut_sign_T_5 & CDom_sign; // @[MulAddRecFN.scala 288:36]
-  wire  _io_rawOut_sign_T_7 = _io_rawOut_sign_T_2 | _io_rawOut_sign_T_6; // @[MulAddRecFN.scala 286:43]
-  wire  _io_rawOut_sign_T_9 = io_fromPreMul_signProd | CDom_sign; // @[MulAddRecFN.scala 290:37]
-  wire  _io_rawOut_sign_T_10 = notNaN_addZeros & roundingMode_min & _io_rawOut_sign_T_9; // @[MulAddRecFN.scala 289:46]
-  wire  _io_rawOut_sign_T_11 = _io_rawOut_sign_T_7 | _io_rawOut_sign_T_10; // @[MulAddRecFN.scala 288:48]
-  wire  _io_rawOut_sign_T_15 = io_fromPreMul_CIsDominant ? CDom_sign : notCDom_sign; // @[MulAddRecFN.scala 292:17]
-  wire  _io_rawOut_sign_T_16 = ~notNaN_isInfOut & ~notNaN_addZeros & _io_rawOut_sign_T_15; // @[MulAddRecFN.scala 291:49]
-  assign io_invalidExc = _io_invalidExc_T_3 | _io_invalidExc_T_8; // @[MulAddRecFN.scala 273:57]
-  assign io_rawOut_isNaN = io_fromPreMul_isNaNAOrB | io_fromPreMul_isNaNC; // @[MulAddRecFN.scala 278:48]
-  assign io_rawOut_isInf = notNaN_isInfProd | io_fromPreMul_isInfC; // @[MulAddRecFN.scala 265:44]
-  assign io_rawOut_isZero = notNaN_addZeros | _io_rawOut_isZero_T_1; // @[MulAddRecFN.scala 282:25]
-  assign io_rawOut_sign = _io_rawOut_sign_T_11 | _io_rawOut_sign_T_16; // @[MulAddRecFN.scala 290:50]
-  assign io_rawOut_sExp = io_fromPreMul_CIsDominant ? $signed(CDom_sExp) : $signed(notCDom_sExp); // @[MulAddRecFN.scala 293:26]
-  assign io_rawOut_sig = io_fromPreMul_CIsDominant ? CDom_sig : notCDom_sig; // @[MulAddRecFN.scala 294:25]
-endmodule
-module RoundAnyRawFNToRecFN_ie8_is26_oe8_os24(
-  input         io_invalidExc,
-  input         io_infiniteExc,
-  input         io_in_isNaN,
-  input         io_in_isInf,
-  input         io_in_isZero,
-  input         io_in_sign,
-  input  [9:0]  io_in_sExp,
-  input  [26:0] io_in_sig,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  roundingMode_near_even = io_roundingMode == 3'h0; // @[RoundAnyRawFNToRecFN.scala 90:53]
-  wire  roundingMode_min = io_roundingMode == 3'h2; // @[RoundAnyRawFNToRecFN.scala 92:53]
-  wire  roundingMode_max = io_roundingMode == 3'h3; // @[RoundAnyRawFNToRecFN.scala 93:53]
-  wire  roundingMode_near_maxMag = io_roundingMode == 3'h4; // @[RoundAnyRawFNToRecFN.scala 94:53]
-  wire  roundingMode_odd = io_roundingMode == 3'h6; // @[RoundAnyRawFNToRecFN.scala 95:53]
-  wire  roundMagUp = roundingMode_min & io_in_sign | roundingMode_max & ~io_in_sign; // @[RoundAnyRawFNToRecFN.scala 98:42]
-  wire  doShiftSigDown1 = io_in_sig[26]; // @[RoundAnyRawFNToRecFN.scala 120:57]
-  wire [8:0] _roundMask_T_1 = ~io_in_sExp[8:0]; // @[primitives.scala 52:21]
-  wire  roundMask_msb = _roundMask_T_1[8]; // @[primitives.scala 58:25]
-  wire [7:0] roundMask_lsbs = _roundMask_T_1[7:0]; // @[primitives.scala 59:26]
-  wire  roundMask_msb_1 = roundMask_lsbs[7]; // @[primitives.scala 58:25]
-  wire [6:0] roundMask_lsbs_1 = roundMask_lsbs[6:0]; // @[primitives.scala 59:26]
-  wire  roundMask_msb_2 = roundMask_lsbs_1[6]; // @[primitives.scala 58:25]
-  wire [5:0] roundMask_lsbs_2 = roundMask_lsbs_1[5:0]; // @[primitives.scala 59:26]
-  wire [64:0] roundMask_shift = 65'sh10000000000000000 >>> roundMask_lsbs_2; // @[primitives.scala 76:56]
-  wire [15:0] _GEN_0 = {{8'd0}, roundMask_shift[57:50]}; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_7 = _GEN_0 & 16'hff; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_9 = {roundMask_shift[49:42], 8'h0}; // @[Bitwise.scala 108:70]
-  wire [15:0] _roundMask_T_11 = _roundMask_T_9 & 16'hff00; // @[Bitwise.scala 108:80]
-  wire [15:0] _roundMask_T_12 = _roundMask_T_7 | _roundMask_T_11; // @[Bitwise.scala 108:39]
-  wire [15:0] _GEN_1 = {{4'd0}, _roundMask_T_12[15:4]}; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_17 = _GEN_1 & 16'hf0f; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_19 = {_roundMask_T_12[11:0], 4'h0}; // @[Bitwise.scala 108:70]
-  wire [15:0] _roundMask_T_21 = _roundMask_T_19 & 16'hf0f0; // @[Bitwise.scala 108:80]
-  wire [15:0] _roundMask_T_22 = _roundMask_T_17 | _roundMask_T_21; // @[Bitwise.scala 108:39]
-  wire [15:0] _GEN_2 = {{2'd0}, _roundMask_T_22[15:2]}; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_27 = _GEN_2 & 16'h3333; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_29 = {_roundMask_T_22[13:0], 2'h0}; // @[Bitwise.scala 108:70]
-  wire [15:0] _roundMask_T_31 = _roundMask_T_29 & 16'hcccc; // @[Bitwise.scala 108:80]
-  wire [15:0] _roundMask_T_32 = _roundMask_T_27 | _roundMask_T_31; // @[Bitwise.scala 108:39]
-  wire [15:0] _GEN_3 = {{1'd0}, _roundMask_T_32[15:1]}; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_37 = _GEN_3 & 16'h5555; // @[Bitwise.scala 108:31]
-  wire [15:0] _roundMask_T_39 = {_roundMask_T_32[14:0], 1'h0}; // @[Bitwise.scala 108:70]
-  wire [15:0] _roundMask_T_41 = _roundMask_T_39 & 16'haaaa; // @[Bitwise.scala 108:80]
-  wire [15:0] _roundMask_T_42 = _roundMask_T_37 | _roundMask_T_41; // @[Bitwise.scala 108:39]
-  wire [21:0] _roundMask_T_59 = {_roundMask_T_42,roundMask_shift[58],roundMask_shift[59],roundMask_shift[60],
-    roundMask_shift[61],roundMask_shift[62],roundMask_shift[63]}; // @[Cat.scala 33:92]
-  wire [21:0] _roundMask_T_60 = ~_roundMask_T_59; // @[primitives.scala 73:32]
-  wire [21:0] _roundMask_T_61 = roundMask_msb_2 ? 22'h0 : _roundMask_T_60; // @[primitives.scala 73:21]
-  wire [21:0] _roundMask_T_62 = ~_roundMask_T_61; // @[primitives.scala 73:17]
-  wire [24:0] _roundMask_T_63 = {_roundMask_T_62,3'h7}; // @[primitives.scala 68:58]
-  wire [2:0] _roundMask_T_70 = {roundMask_shift[0],roundMask_shift[1],roundMask_shift[2]}; // @[Cat.scala 33:92]
-  wire [2:0] _roundMask_T_71 = roundMask_msb_2 ? _roundMask_T_70 : 3'h0; // @[primitives.scala 62:24]
-  wire [24:0] _roundMask_T_72 = roundMask_msb_1 ? _roundMask_T_63 : {{22'd0}, _roundMask_T_71}; // @[primitives.scala 67:24]
-  wire [24:0] _roundMask_T_73 = roundMask_msb ? _roundMask_T_72 : 25'h0; // @[primitives.scala 62:24]
-  wire [24:0] _GEN_4 = {{24'd0}, doShiftSigDown1}; // @[RoundAnyRawFNToRecFN.scala 159:23]
-  wire [24:0] _roundMask_T_74 = _roundMask_T_73 | _GEN_4; // @[RoundAnyRawFNToRecFN.scala 159:23]
-  wire [26:0] roundMask = {_roundMask_T_74,2'h3}; // @[RoundAnyRawFNToRecFN.scala 159:42]
-  wire [27:0] _shiftedRoundMask_T = {1'h0,_roundMask_T_74,2'h3}; // @[RoundAnyRawFNToRecFN.scala 162:41]
-  wire [26:0] shiftedRoundMask = _shiftedRoundMask_T[27:1]; // @[RoundAnyRawFNToRecFN.scala 162:53]
-  wire [26:0] _roundPosMask_T = ~shiftedRoundMask; // @[RoundAnyRawFNToRecFN.scala 163:28]
-  wire [26:0] roundPosMask = _roundPosMask_T & roundMask; // @[RoundAnyRawFNToRecFN.scala 163:46]
-  wire [26:0] _roundPosBit_T = io_in_sig & roundPosMask; // @[RoundAnyRawFNToRecFN.scala 164:40]
-  wire  roundPosBit = |_roundPosBit_T; // @[RoundAnyRawFNToRecFN.scala 164:56]
-  wire [26:0] _anyRoundExtra_T = io_in_sig & shiftedRoundMask; // @[RoundAnyRawFNToRecFN.scala 165:42]
-  wire  anyRoundExtra = |_anyRoundExtra_T; // @[RoundAnyRawFNToRecFN.scala 165:62]
-  wire  anyRound = roundPosBit | anyRoundExtra; // @[RoundAnyRawFNToRecFN.scala 166:36]
-  wire  _roundIncr_T = roundingMode_near_even | roundingMode_near_maxMag; // @[RoundAnyRawFNToRecFN.scala 169:38]
-  wire  _roundIncr_T_1 = (roundingMode_near_even | roundingMode_near_maxMag) & roundPosBit; // @[RoundAnyRawFNToRecFN.scala 169:67]
-  wire  _roundIncr_T_2 = roundMagUp & anyRound; // @[RoundAnyRawFNToRecFN.scala 171:29]
-  wire  roundIncr = _roundIncr_T_1 | _roundIncr_T_2; // @[RoundAnyRawFNToRecFN.scala 170:31]
-  wire [26:0] _roundedSig_T = io_in_sig | roundMask; // @[RoundAnyRawFNToRecFN.scala 174:32]
-  wire [25:0] _roundedSig_T_2 = _roundedSig_T[26:2] + 25'h1; // @[RoundAnyRawFNToRecFN.scala 174:49]
-  wire  _roundedSig_T_4 = ~anyRoundExtra; // @[RoundAnyRawFNToRecFN.scala 176:30]
-  wire [25:0] _roundedSig_T_7 = roundingMode_near_even & roundPosBit & _roundedSig_T_4 ? roundMask[26:1] : 26'h0; // @[RoundAnyRawFNToRecFN.scala 175:25]
-  wire [25:0] _roundedSig_T_8 = ~_roundedSig_T_7; // @[RoundAnyRawFNToRecFN.scala 175:21]
-  wire [25:0] _roundedSig_T_9 = _roundedSig_T_2 & _roundedSig_T_8; // @[RoundAnyRawFNToRecFN.scala 174:57]
-  wire [26:0] _roundedSig_T_10 = ~roundMask; // @[RoundAnyRawFNToRecFN.scala 180:32]
-  wire [26:0] _roundedSig_T_11 = io_in_sig & _roundedSig_T_10; // @[RoundAnyRawFNToRecFN.scala 180:30]
-  wire [25:0] _roundedSig_T_15 = roundingMode_odd & anyRound ? roundPosMask[26:1] : 26'h0; // @[RoundAnyRawFNToRecFN.scala 181:24]
-  wire [25:0] _GEN_5 = {{1'd0}, _roundedSig_T_11[26:2]}; // @[RoundAnyRawFNToRecFN.scala 180:47]
-  wire [25:0] _roundedSig_T_16 = _GEN_5 | _roundedSig_T_15; // @[RoundAnyRawFNToRecFN.scala 180:47]
-  wire [25:0] roundedSig = roundIncr ? _roundedSig_T_9 : _roundedSig_T_16; // @[RoundAnyRawFNToRecFN.scala 173:16]
-  wire [2:0] _sRoundedExp_T_1 = {1'b0,$signed(roundedSig[25:24])}; // @[RoundAnyRawFNToRecFN.scala 185:76]
-  wire [9:0] _GEN_6 = {{7{_sRoundedExp_T_1[2]}},_sRoundedExp_T_1}; // @[RoundAnyRawFNToRecFN.scala 185:40]
-  wire [10:0] sRoundedExp = $signed(io_in_sExp) + $signed(_GEN_6); // @[RoundAnyRawFNToRecFN.scala 185:40]
-  wire [8:0] common_expOut = sRoundedExp[8:0]; // @[RoundAnyRawFNToRecFN.scala 187:37]
-  wire [22:0] common_fractOut = doShiftSigDown1 ? roundedSig[23:1] : roundedSig[22:0]; // @[RoundAnyRawFNToRecFN.scala 189:16]
-  wire [3:0] _common_overflow_T = sRoundedExp[10:7]; // @[RoundAnyRawFNToRecFN.scala 196:30]
-  wire  common_overflow = $signed(_common_overflow_T) >= 4'sh3; // @[RoundAnyRawFNToRecFN.scala 196:50]
-  wire  common_totalUnderflow = $signed(sRoundedExp) < 11'sh6b; // @[RoundAnyRawFNToRecFN.scala 200:31]
-  wire  unboundedRange_roundPosBit = doShiftSigDown1 ? io_in_sig[2] : io_in_sig[1]; // @[RoundAnyRawFNToRecFN.scala 203:16]
-  wire  unboundedRange_anyRound = doShiftSigDown1 & io_in_sig[2] | |io_in_sig[1:0]; // @[RoundAnyRawFNToRecFN.scala 205:49]
-  wire  _unboundedRange_roundIncr_T_1 = _roundIncr_T & unboundedRange_roundPosBit; // @[RoundAnyRawFNToRecFN.scala 207:67]
-  wire  _unboundedRange_roundIncr_T_2 = roundMagUp & unboundedRange_anyRound; // @[RoundAnyRawFNToRecFN.scala 209:29]
-  wire  unboundedRange_roundIncr = _unboundedRange_roundIncr_T_1 | _unboundedRange_roundIncr_T_2; // @[RoundAnyRawFNToRecFN.scala 208:46]
-  wire  roundCarry = doShiftSigDown1 ? roundedSig[25] : roundedSig[24]; // @[RoundAnyRawFNToRecFN.scala 211:16]
-  wire [1:0] _common_underflow_T = io_in_sExp[9:8]; // @[RoundAnyRawFNToRecFN.scala 220:49]
-  wire  _common_underflow_T_5 = doShiftSigDown1 ? roundMask[3] : roundMask[2]; // @[RoundAnyRawFNToRecFN.scala 221:30]
-  wire  _common_underflow_T_6 = anyRound & $signed(_common_underflow_T) <= 2'sh0 & _common_underflow_T_5; // @[RoundAnyRawFNToRecFN.scala 220:72]
-  wire  _common_underflow_T_10 = doShiftSigDown1 ? roundMask[4] : roundMask[3]; // @[RoundAnyRawFNToRecFN.scala 223:39]
-  wire  _common_underflow_T_11 = ~_common_underflow_T_10; // @[RoundAnyRawFNToRecFN.scala 223:34]
-  wire  _common_underflow_T_13 = _common_underflow_T_11 & roundCarry; // @[RoundAnyRawFNToRecFN.scala 226:38]
-  wire  _common_underflow_T_15 = _common_underflow_T_13 & roundPosBit & unboundedRange_roundIncr; // @[RoundAnyRawFNToRecFN.scala 227:60]
-  wire  _common_underflow_T_16 = ~_common_underflow_T_15; // @[RoundAnyRawFNToRecFN.scala 222:27]
-  wire  _common_underflow_T_17 = _common_underflow_T_6 & _common_underflow_T_16; // @[RoundAnyRawFNToRecFN.scala 221:76]
-  wire  common_underflow = common_totalUnderflow | _common_underflow_T_17; // @[RoundAnyRawFNToRecFN.scala 217:40]
-  wire  common_inexact = common_totalUnderflow | anyRound; // @[RoundAnyRawFNToRecFN.scala 230:49]
-  wire  isNaNOut = io_invalidExc | io_in_isNaN; // @[RoundAnyRawFNToRecFN.scala 235:34]
-  wire  notNaN_isSpecialInfOut = io_infiniteExc | io_in_isInf; // @[RoundAnyRawFNToRecFN.scala 236:49]
-  wire  commonCase = ~isNaNOut & ~notNaN_isSpecialInfOut & ~io_in_isZero; // @[RoundAnyRawFNToRecFN.scala 237:61]
-  wire  overflow = commonCase & common_overflow; // @[RoundAnyRawFNToRecFN.scala 238:32]
-  wire  underflow = commonCase & common_underflow; // @[RoundAnyRawFNToRecFN.scala 239:32]
-  wire  inexact = overflow | commonCase & common_inexact; // @[RoundAnyRawFNToRecFN.scala 240:28]
-  wire  overflow_roundMagUp = _roundIncr_T | roundMagUp; // @[RoundAnyRawFNToRecFN.scala 243:60]
-  wire  pegMinNonzeroMagOut = commonCase & common_totalUnderflow & (roundMagUp | roundingMode_odd); // @[RoundAnyRawFNToRecFN.scala 245:45]
-  wire  pegMaxFiniteMagOut = overflow & ~overflow_roundMagUp; // @[RoundAnyRawFNToRecFN.scala 246:39]
-  wire  notNaN_isInfOut = notNaN_isSpecialInfOut | overflow & overflow_roundMagUp; // @[RoundAnyRawFNToRecFN.scala 248:32]
-  wire  signOut = isNaNOut ? 1'h0 : io_in_sign; // @[RoundAnyRawFNToRecFN.scala 250:22]
-  wire [8:0] _expOut_T_1 = io_in_isZero | common_totalUnderflow ? 9'h1c0 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 253:18]
-  wire [8:0] _expOut_T_2 = ~_expOut_T_1; // @[RoundAnyRawFNToRecFN.scala 253:14]
-  wire [8:0] _expOut_T_3 = common_expOut & _expOut_T_2; // @[RoundAnyRawFNToRecFN.scala 252:24]
-  wire [8:0] _expOut_T_5 = pegMinNonzeroMagOut ? 9'h194 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 257:18]
-  wire [8:0] _expOut_T_6 = ~_expOut_T_5; // @[RoundAnyRawFNToRecFN.scala 257:14]
-  wire [8:0] _expOut_T_7 = _expOut_T_3 & _expOut_T_6; // @[RoundAnyRawFNToRecFN.scala 256:17]
-  wire [8:0] _expOut_T_8 = pegMaxFiniteMagOut ? 9'h80 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 261:18]
-  wire [8:0] _expOut_T_9 = ~_expOut_T_8; // @[RoundAnyRawFNToRecFN.scala 261:14]
-  wire [8:0] _expOut_T_10 = _expOut_T_7 & _expOut_T_9; // @[RoundAnyRawFNToRecFN.scala 260:17]
-  wire [8:0] _expOut_T_11 = notNaN_isInfOut ? 9'h40 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 265:18]
-  wire [8:0] _expOut_T_12 = ~_expOut_T_11; // @[RoundAnyRawFNToRecFN.scala 265:14]
-  wire [8:0] _expOut_T_13 = _expOut_T_10 & _expOut_T_12; // @[RoundAnyRawFNToRecFN.scala 264:17]
-  wire [8:0] _expOut_T_14 = pegMinNonzeroMagOut ? 9'h6b : 9'h0; // @[RoundAnyRawFNToRecFN.scala 269:16]
-  wire [8:0] _expOut_T_15 = _expOut_T_13 | _expOut_T_14; // @[RoundAnyRawFNToRecFN.scala 268:18]
-  wire [8:0] _expOut_T_16 = pegMaxFiniteMagOut ? 9'h17f : 9'h0; // @[RoundAnyRawFNToRecFN.scala 273:16]
-  wire [8:0] _expOut_T_17 = _expOut_T_15 | _expOut_T_16; // @[RoundAnyRawFNToRecFN.scala 272:15]
-  wire [8:0] _expOut_T_18 = notNaN_isInfOut ? 9'h180 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 277:16]
-  wire [8:0] _expOut_T_19 = _expOut_T_17 | _expOut_T_18; // @[RoundAnyRawFNToRecFN.scala 276:15]
-  wire [8:0] _expOut_T_20 = isNaNOut ? 9'h1c0 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 278:16]
-  wire [8:0] expOut = _expOut_T_19 | _expOut_T_20; // @[RoundAnyRawFNToRecFN.scala 277:73]
-  wire [22:0] _fractOut_T_2 = isNaNOut ? 23'h400000 : 23'h0; // @[RoundAnyRawFNToRecFN.scala 281:16]
-  wire [22:0] _fractOut_T_3 = isNaNOut | io_in_isZero | common_totalUnderflow ? _fractOut_T_2 : common_fractOut; // @[RoundAnyRawFNToRecFN.scala 280:12]
-  wire [22:0] _fractOut_T_5 = pegMaxFiniteMagOut ? 23'h7fffff : 23'h0; // @[Bitwise.scala 77:12]
-  wire [22:0] fractOut = _fractOut_T_3 | _fractOut_T_5; // @[RoundAnyRawFNToRecFN.scala 283:11]
-  wire [9:0] _io_out_T = {signOut,expOut}; // @[RoundAnyRawFNToRecFN.scala 286:23]
-  wire [3:0] _io_exceptionFlags_T_2 = {io_invalidExc,io_infiniteExc,overflow,underflow}; // @[RoundAnyRawFNToRecFN.scala 288:53]
-  assign io_out = {_io_out_T,fractOut}; // @[RoundAnyRawFNToRecFN.scala 286:33]
-  assign io_exceptionFlags = {_io_exceptionFlags_T_2,inexact}; // @[RoundAnyRawFNToRecFN.scala 288:66]
-endmodule
-module RoundRawFNToRecFN_e8_s24(
-  input         io_invalidExc,
-  input         io_infiniteExc,
-  input         io_in_isNaN,
-  input         io_in_isInf,
-  input         io_in_isZero,
-  input         io_in_sign,
-  input  [9:0]  io_in_sExp,
-  input  [26:0] io_in_sig,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  roundAnyRawFNToRecFN_io_invalidExc; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire  roundAnyRawFNToRecFN_io_infiniteExc; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire  roundAnyRawFNToRecFN_io_in_isNaN; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire  roundAnyRawFNToRecFN_io_in_isInf; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire  roundAnyRawFNToRecFN_io_in_isZero; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire  roundAnyRawFNToRecFN_io_in_sign; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire [9:0] roundAnyRawFNToRecFN_io_in_sExp; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire [26:0] roundAnyRawFNToRecFN_io_in_sig; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire [2:0] roundAnyRawFNToRecFN_io_roundingMode; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire [32:0] roundAnyRawFNToRecFN_io_out; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  wire [4:0] roundAnyRawFNToRecFN_io_exceptionFlags; // @[RoundAnyRawFNToRecFN.scala 310:15]
-  RoundAnyRawFNToRecFN_ie8_is26_oe8_os24 roundAnyRawFNToRecFN ( // @[RoundAnyRawFNToRecFN.scala 310:15]
-    .io_invalidExc(roundAnyRawFNToRecFN_io_invalidExc),
-    .io_infiniteExc(roundAnyRawFNToRecFN_io_infiniteExc),
-    .io_in_isNaN(roundAnyRawFNToRecFN_io_in_isNaN),
-    .io_in_isInf(roundAnyRawFNToRecFN_io_in_isInf),
-    .io_in_isZero(roundAnyRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundAnyRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundAnyRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundAnyRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundAnyRawFNToRecFN_io_roundingMode),
-    .io_out(roundAnyRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundAnyRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_out = roundAnyRawFNToRecFN_io_out; // @[RoundAnyRawFNToRecFN.scala 318:23]
-  assign io_exceptionFlags = roundAnyRawFNToRecFN_io_exceptionFlags; // @[RoundAnyRawFNToRecFN.scala 319:23]
-  assign roundAnyRawFNToRecFN_io_invalidExc = io_invalidExc; // @[RoundAnyRawFNToRecFN.scala 313:44]
-  assign roundAnyRawFNToRecFN_io_infiniteExc = io_infiniteExc; // @[RoundAnyRawFNToRecFN.scala 314:44]
-  assign roundAnyRawFNToRecFN_io_in_isNaN = io_in_isNaN; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_in_isInf = io_in_isInf; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_in_isZero = io_in_isZero; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_in_sign = io_in_sign; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_in_sExp = io_in_sExp; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_in_sig = io_in_sig; // @[RoundAnyRawFNToRecFN.scala 315:44]
-  assign roundAnyRawFNToRecFN_io_roundingMode = io_roundingMode; // @[RoundAnyRawFNToRecFN.scala 316:44]
-endmodule
-module MulAddRecFN_e8_s24(
-  input  [1:0]  io_op,
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [32:0] io_c,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire [1:0] mulAddRecFNToRaw_preMul_io_op; // @[MulAddRecFN.scala 317:15]
-  wire [32:0] mulAddRecFNToRaw_preMul_io_a; // @[MulAddRecFN.scala 317:15]
-  wire [32:0] mulAddRecFNToRaw_preMul_io_b; // @[MulAddRecFN.scala 317:15]
-  wire [32:0] mulAddRecFNToRaw_preMul_io_c; // @[MulAddRecFN.scala 317:15]
-  wire [23:0] mulAddRecFNToRaw_preMul_io_mulAddA; // @[MulAddRecFN.scala 317:15]
-  wire [23:0] mulAddRecFNToRaw_preMul_io_mulAddB; // @[MulAddRecFN.scala 317:15]
-  wire [47:0] mulAddRecFNToRaw_preMul_io_mulAddC; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isSigNaNAny; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isNaNAOrB; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isInfA; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isZeroA; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isInfB; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isZeroB; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_signProd; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isNaNC; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isInfC; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_isZeroC; // @[MulAddRecFN.scala 317:15]
-  wire [9:0] mulAddRecFNToRaw_preMul_io_toPostMul_sExpSum; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_doSubMags; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_CIsDominant; // @[MulAddRecFN.scala 317:15]
-  wire [4:0] mulAddRecFNToRaw_preMul_io_toPostMul_CDom_CAlignDist; // @[MulAddRecFN.scala 317:15]
-  wire [25:0] mulAddRecFNToRaw_preMul_io_toPostMul_highAlignedSigC; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_preMul_io_toPostMul_bit0AlignedSigC; // @[MulAddRecFN.scala 317:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isSigNaNAny; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNAOrB; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isInfA; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroA; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isInfB; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroB; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_signProd; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNC; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isInfC; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroC; // @[MulAddRecFN.scala 319:15]
-  wire [9:0] mulAddRecFNToRaw_postMul_io_fromPreMul_sExpSum; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_doSubMags; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_CIsDominant; // @[MulAddRecFN.scala 319:15]
-  wire [4:0] mulAddRecFNToRaw_postMul_io_fromPreMul_CDom_CAlignDist; // @[MulAddRecFN.scala 319:15]
-  wire [25:0] mulAddRecFNToRaw_postMul_io_fromPreMul_highAlignedSigC; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_fromPreMul_bit0AlignedSigC; // @[MulAddRecFN.scala 319:15]
-  wire [48:0] mulAddRecFNToRaw_postMul_io_mulAddResult; // @[MulAddRecFN.scala 319:15]
-  wire [2:0] mulAddRecFNToRaw_postMul_io_roundingMode; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_invalidExc; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_rawOut_isNaN; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_rawOut_isInf; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_rawOut_isZero; // @[MulAddRecFN.scala 319:15]
-  wire  mulAddRecFNToRaw_postMul_io_rawOut_sign; // @[MulAddRecFN.scala 319:15]
-  wire [9:0] mulAddRecFNToRaw_postMul_io_rawOut_sExp; // @[MulAddRecFN.scala 319:15]
-  wire [26:0] mulAddRecFNToRaw_postMul_io_rawOut_sig; // @[MulAddRecFN.scala 319:15]
-  wire  roundRawFNToRecFN_io_invalidExc; // @[MulAddRecFN.scala 339:15]
-  wire  roundRawFNToRecFN_io_infiniteExc; // @[MulAddRecFN.scala 339:15]
-  wire  roundRawFNToRecFN_io_in_isNaN; // @[MulAddRecFN.scala 339:15]
-  wire  roundRawFNToRecFN_io_in_isInf; // @[MulAddRecFN.scala 339:15]
-  wire  roundRawFNToRecFN_io_in_isZero; // @[MulAddRecFN.scala 339:15]
-  wire  roundRawFNToRecFN_io_in_sign; // @[MulAddRecFN.scala 339:15]
-  wire [9:0] roundRawFNToRecFN_io_in_sExp; // @[MulAddRecFN.scala 339:15]
-  wire [26:0] roundRawFNToRecFN_io_in_sig; // @[MulAddRecFN.scala 339:15]
-  wire [2:0] roundRawFNToRecFN_io_roundingMode; // @[MulAddRecFN.scala 339:15]
-  wire [32:0] roundRawFNToRecFN_io_out; // @[MulAddRecFN.scala 339:15]
-  wire [4:0] roundRawFNToRecFN_io_exceptionFlags; // @[MulAddRecFN.scala 339:15]
-  wire [47:0] _mulAddResult_T = mulAddRecFNToRaw_preMul_io_mulAddA * mulAddRecFNToRaw_preMul_io_mulAddB; // @[MulAddRecFN.scala 327:45]
-  MulAddRecFNToRaw_preMul_e8_s24 mulAddRecFNToRaw_preMul ( // @[MulAddRecFN.scala 317:15]
-    .io_op(mulAddRecFNToRaw_preMul_io_op),
-    .io_a(mulAddRecFNToRaw_preMul_io_a),
-    .io_b(mulAddRecFNToRaw_preMul_io_b),
-    .io_c(mulAddRecFNToRaw_preMul_io_c),
-    .io_mulAddA(mulAddRecFNToRaw_preMul_io_mulAddA),
-    .io_mulAddB(mulAddRecFNToRaw_preMul_io_mulAddB),
-    .io_mulAddC(mulAddRecFNToRaw_preMul_io_mulAddC),
-    .io_toPostMul_isSigNaNAny(mulAddRecFNToRaw_preMul_io_toPostMul_isSigNaNAny),
-    .io_toPostMul_isNaNAOrB(mulAddRecFNToRaw_preMul_io_toPostMul_isNaNAOrB),
-    .io_toPostMul_isInfA(mulAddRecFNToRaw_preMul_io_toPostMul_isInfA),
-    .io_toPostMul_isZeroA(mulAddRecFNToRaw_preMul_io_toPostMul_isZeroA),
-    .io_toPostMul_isInfB(mulAddRecFNToRaw_preMul_io_toPostMul_isInfB),
-    .io_toPostMul_isZeroB(mulAddRecFNToRaw_preMul_io_toPostMul_isZeroB),
-    .io_toPostMul_signProd(mulAddRecFNToRaw_preMul_io_toPostMul_signProd),
-    .io_toPostMul_isNaNC(mulAddRecFNToRaw_preMul_io_toPostMul_isNaNC),
-    .io_toPostMul_isInfC(mulAddRecFNToRaw_preMul_io_toPostMul_isInfC),
-    .io_toPostMul_isZeroC(mulAddRecFNToRaw_preMul_io_toPostMul_isZeroC),
-    .io_toPostMul_sExpSum(mulAddRecFNToRaw_preMul_io_toPostMul_sExpSum),
-    .io_toPostMul_doSubMags(mulAddRecFNToRaw_preMul_io_toPostMul_doSubMags),
-    .io_toPostMul_CIsDominant(mulAddRecFNToRaw_preMul_io_toPostMul_CIsDominant),
-    .io_toPostMul_CDom_CAlignDist(mulAddRecFNToRaw_preMul_io_toPostMul_CDom_CAlignDist),
-    .io_toPostMul_highAlignedSigC(mulAddRecFNToRaw_preMul_io_toPostMul_highAlignedSigC),
-    .io_toPostMul_bit0AlignedSigC(mulAddRecFNToRaw_preMul_io_toPostMul_bit0AlignedSigC)
-  );
-  MulAddRecFNToRaw_postMul_e8_s24 mulAddRecFNToRaw_postMul ( // @[MulAddRecFN.scala 319:15]
-    .io_fromPreMul_isSigNaNAny(mulAddRecFNToRaw_postMul_io_fromPreMul_isSigNaNAny),
-    .io_fromPreMul_isNaNAOrB(mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNAOrB),
-    .io_fromPreMul_isInfA(mulAddRecFNToRaw_postMul_io_fromPreMul_isInfA),
-    .io_fromPreMul_isZeroA(mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroA),
-    .io_fromPreMul_isInfB(mulAddRecFNToRaw_postMul_io_fromPreMul_isInfB),
-    .io_fromPreMul_isZeroB(mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroB),
-    .io_fromPreMul_signProd(mulAddRecFNToRaw_postMul_io_fromPreMul_signProd),
-    .io_fromPreMul_isNaNC(mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNC),
-    .io_fromPreMul_isInfC(mulAddRecFNToRaw_postMul_io_fromPreMul_isInfC),
-    .io_fromPreMul_isZeroC(mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroC),
-    .io_fromPreMul_sExpSum(mulAddRecFNToRaw_postMul_io_fromPreMul_sExpSum),
-    .io_fromPreMul_doSubMags(mulAddRecFNToRaw_postMul_io_fromPreMul_doSubMags),
-    .io_fromPreMul_CIsDominant(mulAddRecFNToRaw_postMul_io_fromPreMul_CIsDominant),
-    .io_fromPreMul_CDom_CAlignDist(mulAddRecFNToRaw_postMul_io_fromPreMul_CDom_CAlignDist),
-    .io_fromPreMul_highAlignedSigC(mulAddRecFNToRaw_postMul_io_fromPreMul_highAlignedSigC),
-    .io_fromPreMul_bit0AlignedSigC(mulAddRecFNToRaw_postMul_io_fromPreMul_bit0AlignedSigC),
-    .io_mulAddResult(mulAddRecFNToRaw_postMul_io_mulAddResult),
-    .io_roundingMode(mulAddRecFNToRaw_postMul_io_roundingMode),
-    .io_invalidExc(mulAddRecFNToRaw_postMul_io_invalidExc),
-    .io_rawOut_isNaN(mulAddRecFNToRaw_postMul_io_rawOut_isNaN),
-    .io_rawOut_isInf(mulAddRecFNToRaw_postMul_io_rawOut_isInf),
-    .io_rawOut_isZero(mulAddRecFNToRaw_postMul_io_rawOut_isZero),
-    .io_rawOut_sign(mulAddRecFNToRaw_postMul_io_rawOut_sign),
-    .io_rawOut_sExp(mulAddRecFNToRaw_postMul_io_rawOut_sExp),
-    .io_rawOut_sig(mulAddRecFNToRaw_postMul_io_rawOut_sig)
-  );
-  RoundRawFNToRecFN_e8_s24 roundRawFNToRecFN ( // @[MulAddRecFN.scala 339:15]
-    .io_invalidExc(roundRawFNToRecFN_io_invalidExc),
-    .io_infiniteExc(roundRawFNToRecFN_io_infiniteExc),
-    .io_in_isNaN(roundRawFNToRecFN_io_in_isNaN),
-    .io_in_isInf(roundRawFNToRecFN_io_in_isInf),
-    .io_in_isZero(roundRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundRawFNToRecFN_io_roundingMode),
-    .io_out(roundRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_out = roundRawFNToRecFN_io_out; // @[MulAddRecFN.scala 345:23]
-  assign io_exceptionFlags = roundRawFNToRecFN_io_exceptionFlags; // @[MulAddRecFN.scala 346:23]
-  assign mulAddRecFNToRaw_preMul_io_op = io_op; // @[MulAddRecFN.scala 321:35]
-  assign mulAddRecFNToRaw_preMul_io_a = io_a; // @[MulAddRecFN.scala 322:35]
-  assign mulAddRecFNToRaw_preMul_io_b = io_b; // @[MulAddRecFN.scala 323:35]
-  assign mulAddRecFNToRaw_preMul_io_c = io_c; // @[MulAddRecFN.scala 324:35]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isSigNaNAny = mulAddRecFNToRaw_preMul_io_toPostMul_isSigNaNAny; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNAOrB = mulAddRecFNToRaw_preMul_io_toPostMul_isNaNAOrB; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isInfA = mulAddRecFNToRaw_preMul_io_toPostMul_isInfA; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroA = mulAddRecFNToRaw_preMul_io_toPostMul_isZeroA; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isInfB = mulAddRecFNToRaw_preMul_io_toPostMul_isInfB; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroB = mulAddRecFNToRaw_preMul_io_toPostMul_isZeroB; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_signProd = mulAddRecFNToRaw_preMul_io_toPostMul_signProd; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isNaNC = mulAddRecFNToRaw_preMul_io_toPostMul_isNaNC; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isInfC = mulAddRecFNToRaw_preMul_io_toPostMul_isInfC; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_isZeroC = mulAddRecFNToRaw_preMul_io_toPostMul_isZeroC; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_sExpSum = mulAddRecFNToRaw_preMul_io_toPostMul_sExpSum; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_doSubMags = mulAddRecFNToRaw_preMul_io_toPostMul_doSubMags; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_CIsDominant = mulAddRecFNToRaw_preMul_io_toPostMul_CIsDominant; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_CDom_CAlignDist = mulAddRecFNToRaw_preMul_io_toPostMul_CDom_CAlignDist; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_highAlignedSigC = mulAddRecFNToRaw_preMul_io_toPostMul_highAlignedSigC; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_fromPreMul_bit0AlignedSigC = mulAddRecFNToRaw_preMul_io_toPostMul_bit0AlignedSigC; // @[MulAddRecFN.scala 331:44]
-  assign mulAddRecFNToRaw_postMul_io_mulAddResult = _mulAddResult_T + mulAddRecFNToRaw_preMul_io_mulAddC; // @[MulAddRecFN.scala 328:50]
-  assign mulAddRecFNToRaw_postMul_io_roundingMode = io_roundingMode; // @[MulAddRecFN.scala 334:46]
-  assign roundRawFNToRecFN_io_invalidExc = mulAddRecFNToRaw_postMul_io_invalidExc; // @[MulAddRecFN.scala 340:39]
-  assign roundRawFNToRecFN_io_infiniteExc = 1'h0; // @[MulAddRecFN.scala 341:39]
-  assign roundRawFNToRecFN_io_in_isNaN = mulAddRecFNToRaw_postMul_io_rawOut_isNaN; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_in_isInf = mulAddRecFNToRaw_postMul_io_rawOut_isInf; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_in_isZero = mulAddRecFNToRaw_postMul_io_rawOut_isZero; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_in_sign = mulAddRecFNToRaw_postMul_io_rawOut_sign; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_in_sExp = mulAddRecFNToRaw_postMul_io_rawOut_sExp; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_in_sig = mulAddRecFNToRaw_postMul_io_rawOut_sig; // @[MulAddRecFN.scala 342:39]
-  assign roundRawFNToRecFN_io_roundingMode = io_roundingMode; // @[MulAddRecFN.scala 343:39]
-endmodule
-module AddRawFN(
-  input         io_subOp,
-  input         io_a_isNaN,
-  input         io_a_isInf,
-  input         io_a_isZero,
-  input         io_a_sign,
-  input  [9:0]  io_a_sExp,
-  input  [24:0] io_a_sig,
-  input         io_b_isNaN,
-  input         io_b_isInf,
-  input         io_b_isZero,
-  input         io_b_sign,
-  input  [9:0]  io_b_sExp,
-  input  [24:0] io_b_sig,
-  input  [2:0]  io_roundingMode,
-  output        io_invalidExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [26:0] io_rawOut_sig
-);
-  wire  effSignB = io_b_sign ^ io_subOp; // @[AddRecFN.scala 60:30]
-  wire  eqSigns = io_a_sign == effSignB; // @[AddRecFN.scala 61:29]
-  wire  notEqSigns_signZero = io_roundingMode == 3'h2; // @[AddRecFN.scala 62:47]
-  wire [9:0] sDiffExps = $signed(io_a_sExp) - $signed(io_b_sExp); // @[AddRecFN.scala 63:31]
-  wire  _modNatAlignDist_T = $signed(sDiffExps) < 10'sh0; // @[AddRecFN.scala 64:41]
-  wire [9:0] _modNatAlignDist_T_3 = $signed(io_b_sExp) - $signed(io_a_sExp); // @[AddRecFN.scala 64:58]
-  wire [9:0] _modNatAlignDist_T_4 = $signed(sDiffExps) < 10'sh0 ? $signed(_modNatAlignDist_T_3) : $signed(sDiffExps); // @[AddRecFN.scala 64:30]
-  wire [4:0] modNatAlignDist = _modNatAlignDist_T_4[4:0]; // @[AddRecFN.scala 64:81]
-  wire [4:0] _isMaxAlign_T = sDiffExps[9:5]; // @[AddRecFN.scala 66:19]
-  wire  _isMaxAlign_T_6 = $signed(_isMaxAlign_T) != -5'sh1 | sDiffExps[4:0] == 5'h0; // @[AddRecFN.scala 67:51]
-  wire  isMaxAlign = $signed(_isMaxAlign_T) != 5'sh0 & _isMaxAlign_T_6; // @[AddRecFN.scala 66:45]
-  wire [4:0] alignDist = isMaxAlign ? 5'h1f : modNatAlignDist; // @[AddRecFN.scala 68:24]
-  wire  _closeSubMags_T = ~eqSigns; // @[AddRecFN.scala 69:24]
-  wire  closeSubMags = ~eqSigns & ~isMaxAlign & modNatAlignDist <= 5'h1; // @[AddRecFN.scala 69:48]
-  wire  _close_alignedSigA_T = 10'sh0 <= $signed(sDiffExps); // @[AddRecFN.scala 73:18]
-  wire [26:0] _close_alignedSigA_T_3 = {io_a_sig, 2'h0}; // @[AddRecFN.scala 73:58]
-  wire [26:0] _close_alignedSigA_T_4 = 10'sh0 <= $signed(sDiffExps) & sDiffExps[0] ? _close_alignedSigA_T_3 : 27'h0; // @[AddRecFN.scala 73:12]
-  wire [25:0] _close_alignedSigA_T_9 = {io_a_sig, 1'h0}; // @[AddRecFN.scala 74:58]
-  wire [25:0] _close_alignedSigA_T_10 = _close_alignedSigA_T & ~sDiffExps[0] ? _close_alignedSigA_T_9 : 26'h0; // @[AddRecFN.scala 74:12]
-  wire [26:0] _GEN_0 = {{1'd0}, _close_alignedSigA_T_10}; // @[AddRecFN.scala 73:68]
-  wire [26:0] _close_alignedSigA_T_11 = _close_alignedSigA_T_4 | _GEN_0; // @[AddRecFN.scala 73:68]
-  wire [24:0] _close_alignedSigA_T_13 = _modNatAlignDist_T ? io_a_sig : 25'h0; // @[AddRecFN.scala 75:12]
-  wire [26:0] _GEN_1 = {{2'd0}, _close_alignedSigA_T_13}; // @[AddRecFN.scala 74:68]
-  wire [26:0] _close_sSigSum_T = _close_alignedSigA_T_11 | _GEN_1; // @[AddRecFN.scala 76:43]
-  wire [25:0] _close_sSigSum_T_2 = {io_b_sig, 1'h0}; // @[AddRecFN.scala 76:66]
-  wire [26:0] _GEN_2 = {{1{_close_sSigSum_T_2[25]}},_close_sSigSum_T_2}; // @[AddRecFN.scala 76:50]
-  wire [26:0] close_sSigSum = $signed(_close_sSigSum_T) - $signed(_GEN_2); // @[AddRecFN.scala 76:50]
-  wire  _close_sigSum_T = $signed(close_sSigSum) < 27'sh0; // @[AddRecFN.scala 77:42]
-  wire [26:0] _close_sigSum_T_3 = 27'sh0 - $signed(close_sSigSum); // @[AddRecFN.scala 77:49]
-  wire [26:0] _close_sigSum_T_4 = $signed(close_sSigSum) < 27'sh0 ? $signed(_close_sigSum_T_3) : $signed(close_sSigSum); // @[AddRecFN.scala 77:27]
-  wire [25:0] close_sigSum = _close_sigSum_T_4[25:0]; // @[AddRecFN.scala 77:79]
-  wire  close_reduced2SigSum_reducedVec_0 = |close_sigSum[1:0]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_1 = |close_sigSum[3:2]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_2 = |close_sigSum[5:4]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_3 = |close_sigSum[7:6]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_4 = |close_sigSum[9:8]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_5 = |close_sigSum[11:10]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_6 = |close_sigSum[13:12]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_7 = |close_sigSum[15:14]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_8 = |close_sigSum[17:16]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_9 = |close_sigSum[19:18]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_10 = |close_sigSum[21:20]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_11 = |close_sigSum[23:22]; // @[primitives.scala 103:54]
-  wire  close_reduced2SigSum_reducedVec_12 = |close_sigSum[25:24]; // @[primitives.scala 106:57]
-  wire [5:0] close_reduced2SigSum_lo = {close_reduced2SigSum_reducedVec_5,close_reduced2SigSum_reducedVec_4,
-    close_reduced2SigSum_reducedVec_3,close_reduced2SigSum_reducedVec_2,close_reduced2SigSum_reducedVec_1,
-    close_reduced2SigSum_reducedVec_0}; // @[primitives.scala 107:20]
-  wire [12:0] close_reduced2SigSum = {close_reduced2SigSum_reducedVec_12,close_reduced2SigSum_reducedVec_11,
-    close_reduced2SigSum_reducedVec_10,close_reduced2SigSum_reducedVec_9,close_reduced2SigSum_reducedVec_8,
-    close_reduced2SigSum_reducedVec_7,close_reduced2SigSum_reducedVec_6,close_reduced2SigSum_lo}; // @[primitives.scala 107:20]
-  wire [3:0] _close_normDistReduced2_T_13 = close_reduced2SigSum[1] ? 4'hb : 4'hc; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_14 = close_reduced2SigSum[2] ? 4'ha : _close_normDistReduced2_T_13; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_15 = close_reduced2SigSum[3] ? 4'h9 : _close_normDistReduced2_T_14; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_16 = close_reduced2SigSum[4] ? 4'h8 : _close_normDistReduced2_T_15; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_17 = close_reduced2SigSum[5] ? 4'h7 : _close_normDistReduced2_T_16; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_18 = close_reduced2SigSum[6] ? 4'h6 : _close_normDistReduced2_T_17; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_19 = close_reduced2SigSum[7] ? 4'h5 : _close_normDistReduced2_T_18; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_20 = close_reduced2SigSum[8] ? 4'h4 : _close_normDistReduced2_T_19; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_21 = close_reduced2SigSum[9] ? 4'h3 : _close_normDistReduced2_T_20; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_22 = close_reduced2SigSum[10] ? 4'h2 : _close_normDistReduced2_T_21; // @[Mux.scala 47:70]
-  wire [3:0] _close_normDistReduced2_T_23 = close_reduced2SigSum[11] ? 4'h1 : _close_normDistReduced2_T_22; // @[Mux.scala 47:70]
-  wire [3:0] close_normDistReduced2 = close_reduced2SigSum[12] ? 4'h0 : _close_normDistReduced2_T_23; // @[Mux.scala 47:70]
-  wire [4:0] close_nearNormDist = {close_normDistReduced2, 1'h0}; // @[AddRecFN.scala 81:53]
-  wire [56:0] _GEN_7 = {{31'd0}, close_sigSum}; // @[AddRecFN.scala 82:38]
-  wire [56:0] _close_sigOut_T = _GEN_7 << close_nearNormDist; // @[AddRecFN.scala 82:38]
-  wire [57:0] _close_sigOut_T_1 = {_close_sigOut_T, 1'h0}; // @[AddRecFN.scala 82:59]
-  wire [26:0] close_sigOut = _close_sigOut_T_1[26:0]; // @[AddRecFN.scala 82:63]
-  wire  close_totalCancellation = ~(|close_sigOut[26:25]); // @[AddRecFN.scala 83:35]
-  wire  close_notTotalCancellation_signOut = io_a_sign ^ _close_sigSum_T; // @[AddRecFN.scala 84:56]
-  wire  far_signOut = _modNatAlignDist_T ? effSignB : io_a_sign; // @[AddRecFN.scala 87:26]
-  wire [24:0] _far_sigLarger_T_1 = _modNatAlignDist_T ? io_b_sig : io_a_sig; // @[AddRecFN.scala 88:29]
-  wire [23:0] far_sigLarger = _far_sigLarger_T_1[23:0]; // @[AddRecFN.scala 88:66]
-  wire [24:0] _far_sigSmaller_T_1 = _modNatAlignDist_T ? io_a_sig : io_b_sig; // @[AddRecFN.scala 89:29]
-  wire [23:0] far_sigSmaller = _far_sigSmaller_T_1[23:0]; // @[AddRecFN.scala 89:66]
-  wire [28:0] _far_mainAlignedSigSmaller_T = {far_sigSmaller, 5'h0}; // @[AddRecFN.scala 90:52]
-  wire [28:0] far_mainAlignedSigSmaller = _far_mainAlignedSigSmaller_T >> alignDist; // @[AddRecFN.scala 90:56]
-  wire [25:0] _far_reduced4SigSmaller_T = {far_sigSmaller, 2'h0}; // @[AddRecFN.scala 91:60]
-  wire  far_reduced4SigSmaller_reducedVec_0 = |_far_reduced4SigSmaller_T[3:0]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_1 = |_far_reduced4SigSmaller_T[7:4]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_2 = |_far_reduced4SigSmaller_T[11:8]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_3 = |_far_reduced4SigSmaller_T[15:12]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_4 = |_far_reduced4SigSmaller_T[19:16]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_5 = |_far_reduced4SigSmaller_T[23:20]; // @[primitives.scala 120:54]
-  wire  far_reduced4SigSmaller_reducedVec_6 = |_far_reduced4SigSmaller_T[25:24]; // @[primitives.scala 123:57]
-  wire [6:0] far_reduced4SigSmaller = {far_reduced4SigSmaller_reducedVec_6,far_reduced4SigSmaller_reducedVec_5,
-    far_reduced4SigSmaller_reducedVec_4,far_reduced4SigSmaller_reducedVec_3,far_reduced4SigSmaller_reducedVec_2,
-    far_reduced4SigSmaller_reducedVec_1,far_reduced4SigSmaller_reducedVec_0}; // @[primitives.scala 124:20]
-  wire [8:0] far_roundExtraMask_shift = 9'sh100 >>> alignDist[4:2]; // @[primitives.scala 76:56]
-  wire [6:0] far_roundExtraMask = {far_roundExtraMask_shift[1],far_roundExtraMask_shift[2],far_roundExtraMask_shift[3],
-    far_roundExtraMask_shift[4],far_roundExtraMask_shift[5],far_roundExtraMask_shift[6],far_roundExtraMask_shift[7]}; // @[Cat.scala 33:92]
-  wire [6:0] _far_alignedSigSmaller_T_3 = far_reduced4SigSmaller & far_roundExtraMask; // @[AddRecFN.scala 95:76]
-  wire  _far_alignedSigSmaller_T_5 = |far_mainAlignedSigSmaller[2:0] | |_far_alignedSigSmaller_T_3; // @[AddRecFN.scala 95:49]
-  wire [26:0] far_alignedSigSmaller = {far_mainAlignedSigSmaller[28:3],_far_alignedSigSmaller_T_5}; // @[Cat.scala 33:92]
-  wire [26:0] _far_negAlignedSigSmaller_T = ~far_alignedSigSmaller; // @[AddRecFN.scala 97:62]
-  wire [27:0] _far_negAlignedSigSmaller_T_1 = {1'h1,_far_negAlignedSigSmaller_T}; // @[Cat.scala 33:92]
-  wire [27:0] far_negAlignedSigSmaller = _closeSubMags_T ? _far_negAlignedSigSmaller_T_1 : {{1'd0},
-    far_alignedSigSmaller}; // @[AddRecFN.scala 97:39]
-  wire [26:0] _far_sigSum_T = {far_sigLarger, 3'h0}; // @[AddRecFN.scala 98:36]
-  wire [27:0] _GEN_3 = {{1'd0}, _far_sigSum_T}; // @[AddRecFN.scala 98:41]
-  wire [27:0] _far_sigSum_T_2 = _GEN_3 + far_negAlignedSigSmaller; // @[AddRecFN.scala 98:41]
-  wire [27:0] _GEN_4 = {{27'd0}, _closeSubMags_T}; // @[AddRecFN.scala 98:68]
-  wire [27:0] far_sigSum = _far_sigSum_T_2 + _GEN_4; // @[AddRecFN.scala 98:68]
-  wire [26:0] _GEN_5 = {{26'd0}, far_sigSum[0]}; // @[AddRecFN.scala 99:67]
-  wire [26:0] _far_sigOut_T_2 = far_sigSum[27:1] | _GEN_5; // @[AddRecFN.scala 99:67]
-  wire [27:0] _far_sigOut_T_3 = _closeSubMags_T ? far_sigSum : {{1'd0}, _far_sigOut_T_2}; // @[AddRecFN.scala 99:25]
-  wire [26:0] far_sigOut = _far_sigOut_T_3[26:0]; // @[AddRecFN.scala 99:83]
-  wire  notSigNaN_invalidExc = io_a_isInf & io_b_isInf & _closeSubMags_T; // @[AddRecFN.scala 102:57]
-  wire  notNaN_isInfOut = io_a_isInf | io_b_isInf; // @[AddRecFN.scala 103:38]
-  wire  addZeros = io_a_isZero & io_b_isZero; // @[AddRecFN.scala 104:32]
-  wire  notNaN_specialCase = notNaN_isInfOut | addZeros; // @[AddRecFN.scala 105:46]
-  wire  notNaN_isZeroOut = addZeros | ~notNaN_isInfOut & closeSubMags & close_totalCancellation; // @[AddRecFN.scala 106:37]
-  wire  _notNaN_signOut_T_1 = io_a_isInf & io_a_sign; // @[AddRecFN.scala 109:39]
-  wire  _notNaN_signOut_T_2 = eqSigns & io_a_sign | _notNaN_signOut_T_1; // @[AddRecFN.scala 108:63]
-  wire  _notNaN_signOut_T_3 = io_b_isInf & effSignB; // @[AddRecFN.scala 110:39]
-  wire  _notNaN_signOut_T_4 = _notNaN_signOut_T_2 | _notNaN_signOut_T_3; // @[AddRecFN.scala 109:63]
-  wire  _notNaN_signOut_T_7 = notNaN_isZeroOut & _closeSubMags_T & notEqSigns_signZero; // @[AddRecFN.scala 111:39]
-  wire  _notNaN_signOut_T_8 = _notNaN_signOut_T_4 | _notNaN_signOut_T_7; // @[AddRecFN.scala 110:63]
-  wire  _notNaN_signOut_T_9 = ~notNaN_specialCase; // @[AddRecFN.scala 112:10]
-  wire  _notNaN_signOut_T_12 = ~notNaN_specialCase & closeSubMags & ~close_totalCancellation; // @[AddRecFN.scala 112:46]
-  wire  _notNaN_signOut_T_13 = _notNaN_signOut_T_12 & close_notTotalCancellation_signOut; // @[AddRecFN.scala 113:38]
-  wire  _notNaN_signOut_T_14 = _notNaN_signOut_T_8 | _notNaN_signOut_T_13; // @[AddRecFN.scala 111:63]
-  wire  _notNaN_signOut_T_18 = _notNaN_signOut_T_9 & ~closeSubMags & far_signOut; // @[AddRecFN.scala 114:47]
-  wire [9:0] _common_sExpOut_T_2 = closeSubMags | _modNatAlignDist_T ? $signed(io_b_sExp) : $signed(io_a_sExp); // @[AddRecFN.scala 116:13]
-  wire [4:0] _common_sExpOut_T_3 = closeSubMags ? close_nearNormDist : {{4'd0}, _closeSubMags_T}; // @[AddRecFN.scala 117:18]
-  wire [5:0] _common_sExpOut_T_4 = {1'b0,$signed(_common_sExpOut_T_3)}; // @[AddRecFN.scala 117:66]
-  wire [9:0] _GEN_6 = {{4{_common_sExpOut_T_4[5]}},_common_sExpOut_T_4}; // @[AddRecFN.scala 117:13]
-  wire  _io_invalidExc_T_2 = io_a_isNaN & ~io_a_sig[22]; // @[common.scala 82:46]
-  wire  _io_invalidExc_T_5 = io_b_isNaN & ~io_b_sig[22]; // @[common.scala 82:46]
-  assign io_invalidExc = _io_invalidExc_T_2 | _io_invalidExc_T_5 | notSigNaN_invalidExc; // @[AddRecFN.scala 121:71]
-  assign io_rawOut_isNaN = io_a_isNaN | io_b_isNaN; // @[AddRecFN.scala 125:35]
-  assign io_rawOut_isInf = io_a_isInf | io_b_isInf; // @[AddRecFN.scala 103:38]
-  assign io_rawOut_isZero = addZeros | ~notNaN_isInfOut & closeSubMags & close_totalCancellation; // @[AddRecFN.scala 106:37]
-  assign io_rawOut_sign = _notNaN_signOut_T_14 | _notNaN_signOut_T_18; // @[AddRecFN.scala 113:77]
-  assign io_rawOut_sExp = $signed(_common_sExpOut_T_2) - $signed(_GEN_6); // @[AddRecFN.scala 117:13]
-  assign io_rawOut_sig = closeSubMags ? close_sigOut : far_sigOut; // @[AddRecFN.scala 118:28]
-endmodule
-module AddRecFN(
-  input         io_subOp,
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  addRawFN__io_subOp; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_a_isNaN; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_a_isInf; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_a_isZero; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_a_sign; // @[AddRecFN.scala 147:26]
-  wire [9:0] addRawFN__io_a_sExp; // @[AddRecFN.scala 147:26]
-  wire [24:0] addRawFN__io_a_sig; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_b_isNaN; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_b_isInf; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_b_isZero; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_b_sign; // @[AddRecFN.scala 147:26]
-  wire [9:0] addRawFN__io_b_sExp; // @[AddRecFN.scala 147:26]
-  wire [24:0] addRawFN__io_b_sig; // @[AddRecFN.scala 147:26]
-  wire [2:0] addRawFN__io_roundingMode; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_invalidExc; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_rawOut_isNaN; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_rawOut_isInf; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_rawOut_isZero; // @[AddRecFN.scala 147:26]
-  wire  addRawFN__io_rawOut_sign; // @[AddRecFN.scala 147:26]
-  wire [9:0] addRawFN__io_rawOut_sExp; // @[AddRecFN.scala 147:26]
-  wire [26:0] addRawFN__io_rawOut_sig; // @[AddRecFN.scala 147:26]
-  wire  roundRawFNToRecFN_io_invalidExc; // @[AddRecFN.scala 157:15]
-  wire  roundRawFNToRecFN_io_infiniteExc; // @[AddRecFN.scala 157:15]
-  wire  roundRawFNToRecFN_io_in_isNaN; // @[AddRecFN.scala 157:15]
-  wire  roundRawFNToRecFN_io_in_isInf; // @[AddRecFN.scala 157:15]
-  wire  roundRawFNToRecFN_io_in_isZero; // @[AddRecFN.scala 157:15]
-  wire  roundRawFNToRecFN_io_in_sign; // @[AddRecFN.scala 157:15]
-  wire [9:0] roundRawFNToRecFN_io_in_sExp; // @[AddRecFN.scala 157:15]
-  wire [26:0] roundRawFNToRecFN_io_in_sig; // @[AddRecFN.scala 157:15]
-  wire [2:0] roundRawFNToRecFN_io_roundingMode; // @[AddRecFN.scala 157:15]
-  wire [32:0] roundRawFNToRecFN_io_out; // @[AddRecFN.scala 157:15]
-  wire [4:0] roundRawFNToRecFN_io_exceptionFlags; // @[AddRecFN.scala 157:15]
-  wire [8:0] addRawFN_io_a_exp = io_a[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  addRawFN_io_a_isZero = addRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  addRawFN_io_a_isSpecial = addRawFN_io_a_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _addRawFN_io_a_out_sig_T = ~addRawFN_io_a_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _addRawFN_io_a_out_sig_T_1 = {1'h0,_addRawFN_io_a_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  wire [8:0] addRawFN_io_b_exp = io_b[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  addRawFN_io_b_isZero = addRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  addRawFN_io_b_isSpecial = addRawFN_io_b_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _addRawFN_io_b_out_sig_T = ~addRawFN_io_b_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _addRawFN_io_b_out_sig_T_1 = {1'h0,_addRawFN_io_b_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  AddRawFN addRawFN_ ( // @[AddRecFN.scala 147:26]
-    .io_subOp(addRawFN__io_subOp),
-    .io_a_isNaN(addRawFN__io_a_isNaN),
-    .io_a_isInf(addRawFN__io_a_isInf),
-    .io_a_isZero(addRawFN__io_a_isZero),
-    .io_a_sign(addRawFN__io_a_sign),
-    .io_a_sExp(addRawFN__io_a_sExp),
-    .io_a_sig(addRawFN__io_a_sig),
-    .io_b_isNaN(addRawFN__io_b_isNaN),
-    .io_b_isInf(addRawFN__io_b_isInf),
-    .io_b_isZero(addRawFN__io_b_isZero),
-    .io_b_sign(addRawFN__io_b_sign),
-    .io_b_sExp(addRawFN__io_b_sExp),
-    .io_b_sig(addRawFN__io_b_sig),
-    .io_roundingMode(addRawFN__io_roundingMode),
-    .io_invalidExc(addRawFN__io_invalidExc),
-    .io_rawOut_isNaN(addRawFN__io_rawOut_isNaN),
-    .io_rawOut_isInf(addRawFN__io_rawOut_isInf),
-    .io_rawOut_isZero(addRawFN__io_rawOut_isZero),
-    .io_rawOut_sign(addRawFN__io_rawOut_sign),
-    .io_rawOut_sExp(addRawFN__io_rawOut_sExp),
-    .io_rawOut_sig(addRawFN__io_rawOut_sig)
-  );
-  RoundRawFNToRecFN_e8_s24 roundRawFNToRecFN ( // @[AddRecFN.scala 157:15]
-    .io_invalidExc(roundRawFNToRecFN_io_invalidExc),
-    .io_infiniteExc(roundRawFNToRecFN_io_infiniteExc),
-    .io_in_isNaN(roundRawFNToRecFN_io_in_isNaN),
-    .io_in_isInf(roundRawFNToRecFN_io_in_isInf),
-    .io_in_isZero(roundRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundRawFNToRecFN_io_roundingMode),
-    .io_out(roundRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_out = roundRawFNToRecFN_io_out; // @[AddRecFN.scala 163:23]
-  assign io_exceptionFlags = roundRawFNToRecFN_io_exceptionFlags; // @[AddRecFN.scala 164:23]
-  assign addRawFN__io_subOp = io_subOp; // @[AddRecFN.scala 149:30]
-  assign addRawFN__io_a_isNaN = addRawFN_io_a_isSpecial & addRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign addRawFN__io_a_isInf = addRawFN_io_a_isSpecial & ~addRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign addRawFN__io_a_isZero = addRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign addRawFN__io_a_sign = io_a[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign addRawFN__io_a_sExp = {1'b0,$signed(addRawFN_io_a_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign addRawFN__io_a_sig = {_addRawFN_io_a_out_sig_T_1,io_a[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign addRawFN__io_b_isNaN = addRawFN_io_b_isSpecial & addRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign addRawFN__io_b_isInf = addRawFN_io_b_isSpecial & ~addRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign addRawFN__io_b_isZero = addRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign addRawFN__io_b_sign = io_b[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign addRawFN__io_b_sExp = {1'b0,$signed(addRawFN_io_b_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign addRawFN__io_b_sig = {_addRawFN_io_b_out_sig_T_1,io_b[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign addRawFN__io_roundingMode = io_roundingMode; // @[AddRecFN.scala 152:30]
-  assign roundRawFNToRecFN_io_invalidExc = addRawFN__io_invalidExc; // @[AddRecFN.scala 158:39]
-  assign roundRawFNToRecFN_io_infiniteExc = 1'h0; // @[AddRecFN.scala 159:39]
-  assign roundRawFNToRecFN_io_in_isNaN = addRawFN__io_rawOut_isNaN; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_in_isInf = addRawFN__io_rawOut_isInf; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_in_isZero = addRawFN__io_rawOut_isZero; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_in_sign = addRawFN__io_rawOut_sign; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_in_sExp = addRawFN__io_rawOut_sExp; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_in_sig = addRawFN__io_rawOut_sig; // @[AddRecFN.scala 160:39]
-  assign roundRawFNToRecFN_io_roundingMode = io_roundingMode; // @[AddRecFN.scala 161:39]
-endmodule
-module MulFullRawFN(
-  input         io_a_isNaN,
-  input         io_a_isInf,
-  input         io_a_isZero,
-  input         io_a_sign,
-  input  [9:0]  io_a_sExp,
-  input  [24:0] io_a_sig,
-  input         io_b_isNaN,
-  input         io_b_isInf,
-  input         io_b_isZero,
-  input         io_b_sign,
-  input  [9:0]  io_b_sExp,
-  input  [24:0] io_b_sig,
-  output        io_invalidExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [47:0] io_rawOut_sig
-);
-  wire  notSigNaN_invalidExc = io_a_isInf & io_b_isZero | io_a_isZero & io_b_isInf; // @[MulRecFN.scala 58:60]
-  wire [9:0] _common_sExpOut_T_2 = $signed(io_a_sExp) + $signed(io_b_sExp); // @[MulRecFN.scala 62:36]
-  wire [49:0] _common_sigOut_T = io_a_sig * io_b_sig; // @[MulRecFN.scala 63:35]
-  wire  _io_invalidExc_T_2 = io_a_isNaN & ~io_a_sig[22]; // @[common.scala 82:46]
-  wire  _io_invalidExc_T_5 = io_b_isNaN & ~io_b_sig[22]; // @[common.scala 82:46]
-  assign io_invalidExc = _io_invalidExc_T_2 | _io_invalidExc_T_5 | notSigNaN_invalidExc; // @[MulRecFN.scala 66:71]
-  assign io_rawOut_isNaN = io_a_isNaN | io_b_isNaN; // @[MulRecFN.scala 70:35]
-  assign io_rawOut_isInf = io_a_isInf | io_b_isInf; // @[MulRecFN.scala 59:38]
-  assign io_rawOut_isZero = io_a_isZero | io_b_isZero; // @[MulRecFN.scala 60:40]
-  assign io_rawOut_sign = io_a_sign ^ io_b_sign; // @[MulRecFN.scala 61:36]
-  assign io_rawOut_sExp = $signed(_common_sExpOut_T_2) - 10'sh100; // @[MulRecFN.scala 62:48]
-  assign io_rawOut_sig = _common_sigOut_T[47:0]; // @[MulRecFN.scala 63:46]
-endmodule
-module MulRawFN(
-  input         io_a_isNaN,
-  input         io_a_isInf,
-  input         io_a_isZero,
-  input         io_a_sign,
-  input  [9:0]  io_a_sExp,
-  input  [24:0] io_a_sig,
-  input         io_b_isNaN,
-  input         io_b_isInf,
-  input         io_b_isZero,
-  input         io_b_sign,
-  input  [9:0]  io_b_sExp,
-  input  [24:0] io_b_sig,
-  output        io_invalidExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [26:0] io_rawOut_sig
-);
-  wire  mulFullRaw_io_a_isNaN; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_a_isInf; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_a_isZero; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_a_sign; // @[MulRecFN.scala 84:28]
-  wire [9:0] mulFullRaw_io_a_sExp; // @[MulRecFN.scala 84:28]
-  wire [24:0] mulFullRaw_io_a_sig; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_b_isNaN; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_b_isInf; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_b_isZero; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_b_sign; // @[MulRecFN.scala 84:28]
-  wire [9:0] mulFullRaw_io_b_sExp; // @[MulRecFN.scala 84:28]
-  wire [24:0] mulFullRaw_io_b_sig; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_invalidExc; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_rawOut_isNaN; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_rawOut_isInf; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_rawOut_isZero; // @[MulRecFN.scala 84:28]
-  wire  mulFullRaw_io_rawOut_sign; // @[MulRecFN.scala 84:28]
-  wire [9:0] mulFullRaw_io_rawOut_sExp; // @[MulRecFN.scala 84:28]
-  wire [47:0] mulFullRaw_io_rawOut_sig; // @[MulRecFN.scala 84:28]
-  wire  _io_rawOut_sig_T_2 = |mulFullRaw_io_rawOut_sig[21:0]; // @[MulRecFN.scala 93:55]
-  MulFullRawFN mulFullRaw ( // @[MulRecFN.scala 84:28]
-    .io_a_isNaN(mulFullRaw_io_a_isNaN),
-    .io_a_isInf(mulFullRaw_io_a_isInf),
-    .io_a_isZero(mulFullRaw_io_a_isZero),
-    .io_a_sign(mulFullRaw_io_a_sign),
-    .io_a_sExp(mulFullRaw_io_a_sExp),
-    .io_a_sig(mulFullRaw_io_a_sig),
-    .io_b_isNaN(mulFullRaw_io_b_isNaN),
-    .io_b_isInf(mulFullRaw_io_b_isInf),
-    .io_b_isZero(mulFullRaw_io_b_isZero),
-    .io_b_sign(mulFullRaw_io_b_sign),
-    .io_b_sExp(mulFullRaw_io_b_sExp),
-    .io_b_sig(mulFullRaw_io_b_sig),
-    .io_invalidExc(mulFullRaw_io_invalidExc),
-    .io_rawOut_isNaN(mulFullRaw_io_rawOut_isNaN),
-    .io_rawOut_isInf(mulFullRaw_io_rawOut_isInf),
-    .io_rawOut_isZero(mulFullRaw_io_rawOut_isZero),
-    .io_rawOut_sign(mulFullRaw_io_rawOut_sign),
-    .io_rawOut_sExp(mulFullRaw_io_rawOut_sExp),
-    .io_rawOut_sig(mulFullRaw_io_rawOut_sig)
-  );
-  assign io_invalidExc = mulFullRaw_io_invalidExc; // @[MulRecFN.scala 89:19]
-  assign io_rawOut_isNaN = mulFullRaw_io_rawOut_isNaN; // @[MulRecFN.scala 90:15]
-  assign io_rawOut_isInf = mulFullRaw_io_rawOut_isInf; // @[MulRecFN.scala 90:15]
-  assign io_rawOut_isZero = mulFullRaw_io_rawOut_isZero; // @[MulRecFN.scala 90:15]
-  assign io_rawOut_sign = mulFullRaw_io_rawOut_sign; // @[MulRecFN.scala 90:15]
-  assign io_rawOut_sExp = mulFullRaw_io_rawOut_sExp; // @[MulRecFN.scala 90:15]
-  assign io_rawOut_sig = {mulFullRaw_io_rawOut_sig[47:22],_io_rawOut_sig_T_2}; // @[Cat.scala 33:92]
-  assign mulFullRaw_io_a_isNaN = io_a_isNaN; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_a_isInf = io_a_isInf; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_a_isZero = io_a_isZero; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_a_sign = io_a_sign; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_a_sExp = io_a_sExp; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_a_sig = io_a_sig; // @[MulRecFN.scala 86:21]
-  assign mulFullRaw_io_b_isNaN = io_b_isNaN; // @[MulRecFN.scala 87:21]
-  assign mulFullRaw_io_b_isInf = io_b_isInf; // @[MulRecFN.scala 87:21]
-  assign mulFullRaw_io_b_isZero = io_b_isZero; // @[MulRecFN.scala 87:21]
-  assign mulFullRaw_io_b_sign = io_b_sign; // @[MulRecFN.scala 87:21]
-  assign mulFullRaw_io_b_sExp = io_b_sExp; // @[MulRecFN.scala 87:21]
-  assign mulFullRaw_io_b_sig = io_b_sig; // @[MulRecFN.scala 87:21]
-endmodule
-module MulRecFN(
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  mulRawFN__io_a_isNaN; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_a_isInf; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_a_isZero; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_a_sign; // @[MulRecFN.scala 113:26]
-  wire [9:0] mulRawFN__io_a_sExp; // @[MulRecFN.scala 113:26]
-  wire [24:0] mulRawFN__io_a_sig; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_b_isNaN; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_b_isInf; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_b_isZero; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_b_sign; // @[MulRecFN.scala 113:26]
-  wire [9:0] mulRawFN__io_b_sExp; // @[MulRecFN.scala 113:26]
-  wire [24:0] mulRawFN__io_b_sig; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_invalidExc; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_rawOut_isNaN; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_rawOut_isInf; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_rawOut_isZero; // @[MulRecFN.scala 113:26]
-  wire  mulRawFN__io_rawOut_sign; // @[MulRecFN.scala 113:26]
-  wire [9:0] mulRawFN__io_rawOut_sExp; // @[MulRecFN.scala 113:26]
-  wire [26:0] mulRawFN__io_rawOut_sig; // @[MulRecFN.scala 113:26]
-  wire  roundRawFNToRecFN_io_invalidExc; // @[MulRecFN.scala 121:15]
-  wire  roundRawFNToRecFN_io_infiniteExc; // @[MulRecFN.scala 121:15]
-  wire  roundRawFNToRecFN_io_in_isNaN; // @[MulRecFN.scala 121:15]
-  wire  roundRawFNToRecFN_io_in_isInf; // @[MulRecFN.scala 121:15]
-  wire  roundRawFNToRecFN_io_in_isZero; // @[MulRecFN.scala 121:15]
-  wire  roundRawFNToRecFN_io_in_sign; // @[MulRecFN.scala 121:15]
-  wire [9:0] roundRawFNToRecFN_io_in_sExp; // @[MulRecFN.scala 121:15]
-  wire [26:0] roundRawFNToRecFN_io_in_sig; // @[MulRecFN.scala 121:15]
-  wire [2:0] roundRawFNToRecFN_io_roundingMode; // @[MulRecFN.scala 121:15]
-  wire [32:0] roundRawFNToRecFN_io_out; // @[MulRecFN.scala 121:15]
-  wire [4:0] roundRawFNToRecFN_io_exceptionFlags; // @[MulRecFN.scala 121:15]
-  wire [8:0] mulRawFN_io_a_exp = io_a[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  mulRawFN_io_a_isZero = mulRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  mulRawFN_io_a_isSpecial = mulRawFN_io_a_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _mulRawFN_io_a_out_sig_T = ~mulRawFN_io_a_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _mulRawFN_io_a_out_sig_T_1 = {1'h0,_mulRawFN_io_a_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  wire [8:0] mulRawFN_io_b_exp = io_b[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  mulRawFN_io_b_isZero = mulRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  mulRawFN_io_b_isSpecial = mulRawFN_io_b_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _mulRawFN_io_b_out_sig_T = ~mulRawFN_io_b_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _mulRawFN_io_b_out_sig_T_1 = {1'h0,_mulRawFN_io_b_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  MulRawFN mulRawFN_ ( // @[MulRecFN.scala 113:26]
-    .io_a_isNaN(mulRawFN__io_a_isNaN),
-    .io_a_isInf(mulRawFN__io_a_isInf),
-    .io_a_isZero(mulRawFN__io_a_isZero),
-    .io_a_sign(mulRawFN__io_a_sign),
-    .io_a_sExp(mulRawFN__io_a_sExp),
-    .io_a_sig(mulRawFN__io_a_sig),
-    .io_b_isNaN(mulRawFN__io_b_isNaN),
-    .io_b_isInf(mulRawFN__io_b_isInf),
-    .io_b_isZero(mulRawFN__io_b_isZero),
-    .io_b_sign(mulRawFN__io_b_sign),
-    .io_b_sExp(mulRawFN__io_b_sExp),
-    .io_b_sig(mulRawFN__io_b_sig),
-    .io_invalidExc(mulRawFN__io_invalidExc),
-    .io_rawOut_isNaN(mulRawFN__io_rawOut_isNaN),
-    .io_rawOut_isInf(mulRawFN__io_rawOut_isInf),
-    .io_rawOut_isZero(mulRawFN__io_rawOut_isZero),
-    .io_rawOut_sign(mulRawFN__io_rawOut_sign),
-    .io_rawOut_sExp(mulRawFN__io_rawOut_sExp),
-    .io_rawOut_sig(mulRawFN__io_rawOut_sig)
-  );
-  RoundRawFNToRecFN_e8_s24 roundRawFNToRecFN ( // @[MulRecFN.scala 121:15]
-    .io_invalidExc(roundRawFNToRecFN_io_invalidExc),
-    .io_infiniteExc(roundRawFNToRecFN_io_infiniteExc),
-    .io_in_isNaN(roundRawFNToRecFN_io_in_isNaN),
-    .io_in_isInf(roundRawFNToRecFN_io_in_isInf),
-    .io_in_isZero(roundRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundRawFNToRecFN_io_roundingMode),
-    .io_out(roundRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_out = roundRawFNToRecFN_io_out; // @[MulRecFN.scala 127:23]
-  assign io_exceptionFlags = roundRawFNToRecFN_io_exceptionFlags; // @[MulRecFN.scala 128:23]
-  assign mulRawFN__io_a_isNaN = mulRawFN_io_a_isSpecial & mulRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign mulRawFN__io_a_isInf = mulRawFN_io_a_isSpecial & ~mulRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign mulRawFN__io_a_isZero = mulRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign mulRawFN__io_a_sign = io_a[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign mulRawFN__io_a_sExp = {1'b0,$signed(mulRawFN_io_a_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign mulRawFN__io_a_sig = {_mulRawFN_io_a_out_sig_T_1,io_a[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign mulRawFN__io_b_isNaN = mulRawFN_io_b_isSpecial & mulRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign mulRawFN__io_b_isInf = mulRawFN_io_b_isSpecial & ~mulRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign mulRawFN__io_b_isZero = mulRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign mulRawFN__io_b_sign = io_b[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign mulRawFN__io_b_sExp = {1'b0,$signed(mulRawFN_io_b_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign mulRawFN__io_b_sig = {_mulRawFN_io_b_out_sig_T_1,io_b[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign roundRawFNToRecFN_io_invalidExc = mulRawFN__io_invalidExc; // @[MulRecFN.scala 122:39]
-  assign roundRawFNToRecFN_io_infiniteExc = 1'h0; // @[MulRecFN.scala 123:39]
-  assign roundRawFNToRecFN_io_in_isNaN = mulRawFN__io_rawOut_isNaN; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_in_isInf = mulRawFN__io_rawOut_isInf; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_in_isZero = mulRawFN__io_rawOut_isZero; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_in_sign = mulRawFN__io_rawOut_sign; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_in_sExp = mulRawFN__io_rawOut_sExp; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_in_sig = mulRawFN__io_rawOut_sig; // @[MulRecFN.scala 124:39]
-  assign roundRawFNToRecFN_io_roundingMode = io_roundingMode; // @[MulRecFN.scala 125:39]
-endmodule
-module DivSqrtRawFN_small_e8_s24(
-  input         clock,
-  input         reset,
-  output        io_inReady,
-  input         io_inValid,
-  input         io_sqrtOp,
-  input         io_a_isNaN,
-  input         io_a_isInf,
-  input         io_a_isZero,
-  input         io_a_sign,
-  input  [9:0]  io_a_sExp,
-  input  [24:0] io_a_sig,
-  input         io_b_isNaN,
-  input         io_b_isInf,
-  input         io_b_isZero,
-  input         io_b_sign,
-  input  [9:0]  io_b_sExp,
-  input  [24:0] io_b_sig,
-  input  [2:0]  io_roundingMode,
-  output        io_rawOutValid_div,
-  output        io_rawOutValid_sqrt,
-  output [2:0]  io_roundingModeOut,
-  output        io_invalidExc,
-  output        io_infiniteExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [26:0] io_rawOut_sig
-);
-`ifdef RANDOMIZE_REG_INIT
-  reg [31:0] _RAND_0;
-  reg [31:0] _RAND_1;
-  reg [31:0] _RAND_2;
-  reg [31:0] _RAND_3;
-  reg [31:0] _RAND_4;
-  reg [31:0] _RAND_5;
-  reg [31:0] _RAND_6;
-  reg [31:0] _RAND_7;
-  reg [31:0] _RAND_8;
-  reg [31:0] _RAND_9;
-  reg [31:0] _RAND_10;
-  reg [31:0] _RAND_11;
-  reg [31:0] _RAND_12;
-  reg [31:0] _RAND_13;
-  reg [31:0] _RAND_14;
-`endif // RANDOMIZE_REG_INIT
-  reg [4:0] cycleNum; // @[DivSqrtRecFN_small.scala 224:33]
-  reg  inReady; // @[DivSqrtRecFN_small.scala 225:33]
-  reg  rawOutValid; // @[DivSqrtRecFN_small.scala 226:33]
-  reg  sqrtOp_Z; // @[DivSqrtRecFN_small.scala 228:29]
-  reg  majorExc_Z; // @[DivSqrtRecFN_small.scala 229:29]
-  reg  isNaN_Z; // @[DivSqrtRecFN_small.scala 231:29]
-  reg  isInf_Z; // @[DivSqrtRecFN_small.scala 232:29]
-  reg  isZero_Z; // @[DivSqrtRecFN_small.scala 233:29]
-  reg  sign_Z; // @[DivSqrtRecFN_small.scala 234:29]
-  reg [9:0] sExp_Z; // @[DivSqrtRecFN_small.scala 235:29]
-  reg [23:0] fractB_Z; // @[DivSqrtRecFN_small.scala 236:29]
-  reg [2:0] roundingMode_Z; // @[DivSqrtRecFN_small.scala 237:29]
-  reg [25:0] rem_Z; // @[DivSqrtRecFN_small.scala 243:29]
-  reg  notZeroRem_Z; // @[DivSqrtRecFN_small.scala 244:29]
-  reg [25:0] sigX_Z; // @[DivSqrtRecFN_small.scala 245:29]
-  wire  notSigNaNIn_invalidExc_S_div = io_a_isZero & io_b_isZero | io_a_isInf & io_b_isInf; // @[DivSqrtRecFN_small.scala 254:42]
-  wire  _notSigNaNIn_invalidExc_S_sqrt_T = ~io_a_isNaN; // @[DivSqrtRecFN_small.scala 256:9]
-  wire  notSigNaNIn_invalidExc_S_sqrt = ~io_a_isNaN & ~io_a_isZero & io_a_sign; // @[DivSqrtRecFN_small.scala 256:43]
-  wire  _majorExc_S_T_2 = io_a_isNaN & ~io_a_sig[22]; // @[common.scala 82:46]
-  wire  _majorExc_S_T_3 = _majorExc_S_T_2 | notSigNaNIn_invalidExc_S_sqrt; // @[DivSqrtRecFN_small.scala 259:38]
-  wire  _majorExc_S_T_9 = io_b_isNaN & ~io_b_sig[22]; // @[common.scala 82:46]
-  wire  _majorExc_S_T_11 = _majorExc_S_T_2 | _majorExc_S_T_9 | notSigNaNIn_invalidExc_S_div; // @[DivSqrtRecFN_small.scala 260:66]
-  wire  _majorExc_S_T_15 = _notSigNaNIn_invalidExc_S_sqrt_T & ~io_a_isInf & io_b_isZero; // @[DivSqrtRecFN_small.scala 262:51]
-  wire  _majorExc_S_T_16 = _majorExc_S_T_11 | _majorExc_S_T_15; // @[DivSqrtRecFN_small.scala 261:46]
-  wire  _isNaN_S_T = io_a_isNaN | notSigNaNIn_invalidExc_S_sqrt; // @[DivSqrtRecFN_small.scala 266:26]
-  wire  _isNaN_S_T_2 = io_a_isNaN | io_b_isNaN | notSigNaNIn_invalidExc_S_div; // @[DivSqrtRecFN_small.scala 267:42]
-  wire  _sign_S_T = ~io_sqrtOp; // @[DivSqrtRecFN_small.scala 271:33]
-  wire  sign_S = io_a_sign ^ ~io_sqrtOp & io_b_sign; // @[DivSqrtRecFN_small.scala 271:30]
-  wire  specialCaseA_S = io_a_isNaN | io_a_isInf | io_a_isZero; // @[DivSqrtRecFN_small.scala 273:55]
-  wire  specialCaseB_S = io_b_isNaN | io_b_isInf | io_b_isZero; // @[DivSqrtRecFN_small.scala 274:55]
-  wire  _normalCase_S_div_T = ~specialCaseA_S; // @[DivSqrtRecFN_small.scala 275:28]
-  wire  normalCase_S_div = ~specialCaseA_S & ~specialCaseB_S; // @[DivSqrtRecFN_small.scala 275:45]
-  wire  normalCase_S_sqrt = _normalCase_S_div_T & ~io_a_sign; // @[DivSqrtRecFN_small.scala 276:46]
-  wire  normalCase_S = io_sqrtOp ? normalCase_S_sqrt : normalCase_S_div; // @[DivSqrtRecFN_small.scala 277:27]
-  wire [7:0] _sExpQuot_S_div_T_2 = ~io_b_sExp[7:0]; // @[DivSqrtRecFN_small.scala 281:40]
-  wire [8:0] _sExpQuot_S_div_T_4 = {io_b_sExp[8],_sExpQuot_S_div_T_2}; // @[DivSqrtRecFN_small.scala 281:71]
-  wire [9:0] _GEN_15 = {{1{_sExpQuot_S_div_T_4[8]}},_sExpQuot_S_div_T_4}; // @[DivSqrtRecFN_small.scala 280:21]
-  wire [10:0] sExpQuot_S_div = $signed(io_a_sExp) + $signed(_GEN_15); // @[DivSqrtRecFN_small.scala 280:21]
-  wire [3:0] _sSatExpQuot_S_div_T_2 = 11'sh1c0 <= $signed(sExpQuot_S_div) ? 4'h6 : sExpQuot_S_div[9:6]; // @[DivSqrtRecFN_small.scala 284:16]
-  wire [9:0] sSatExpQuot_S_div = {_sSatExpQuot_S_div_T_2,sExpQuot_S_div[5:0]}; // @[DivSqrtRecFN_small.scala 289:11]
-  wire  _evenSqrt_S_T_1 = ~io_a_sExp[0]; // @[DivSqrtRecFN_small.scala 291:35]
-  wire  evenSqrt_S = io_sqrtOp & ~io_a_sExp[0]; // @[DivSqrtRecFN_small.scala 291:32]
-  wire  oddSqrt_S = io_sqrtOp & io_a_sExp[0]; // @[DivSqrtRecFN_small.scala 292:32]
-  wire  idle = cycleNum == 5'h0; // @[DivSqrtRecFN_small.scala 296:25]
-  wire  entering = inReady & io_inValid; // @[DivSqrtRecFN_small.scala 297:28]
-  wire  entering_normalCase = entering & normalCase_S; // @[DivSqrtRecFN_small.scala 298:40]
-  wire  skipCycle2 = cycleNum == 5'h3 & sigX_Z[25]; // @[DivSqrtRecFN_small.scala 301:39]
-  wire  _inReady_T_1 = entering & ~normalCase_S; // @[DivSqrtRecFN_small.scala 305:26]
-  wire [4:0] _inReady_T_17 = cycleNum - 5'h1; // @[DivSqrtRecFN_small.scala 313:56]
-  wire  _inReady_T_18 = _inReady_T_17 <= 5'h1; // @[DivSqrtRecFN_small.scala 317:38]
-  wire  _inReady_T_19 = ~entering & ~skipCycle2 & _inReady_T_18; // @[DivSqrtRecFN_small.scala 313:16]
-  wire  _inReady_T_20 = _inReady_T_1 | _inReady_T_19; // @[DivSqrtRecFN_small.scala 312:15]
-  wire  _inReady_T_23 = _inReady_T_20 | skipCycle2; // @[DivSqrtRecFN_small.scala 313:95]
-  wire  _rawOutValid_T_18 = _inReady_T_17 == 5'h1; // @[DivSqrtRecFN_small.scala 318:42]
-  wire  _rawOutValid_T_19 = ~entering & ~skipCycle2 & _rawOutValid_T_18; // @[DivSqrtRecFN_small.scala 313:16]
-  wire  _rawOutValid_T_20 = _inReady_T_1 | _rawOutValid_T_19; // @[DivSqrtRecFN_small.scala 312:15]
-  wire  _rawOutValid_T_23 = _rawOutValid_T_20 | skipCycle2; // @[DivSqrtRecFN_small.scala 313:95]
-  wire [4:0] _cycleNum_T_4 = io_a_sExp[0] ? 5'h18 : 5'h19; // @[DivSqrtRecFN_small.scala 308:24]
-  wire [4:0] _cycleNum_T_5 = io_sqrtOp ? _cycleNum_T_4 : 5'h1a; // @[DivSqrtRecFN_small.scala 307:20]
-  wire [4:0] _cycleNum_T_6 = entering_normalCase ? _cycleNum_T_5 : 5'h0; // @[DivSqrtRecFN_small.scala 306:16]
-  wire [4:0] _GEN_16 = {{4'd0}, _inReady_T_1}; // @[DivSqrtRecFN_small.scala 305:57]
-  wire [4:0] _cycleNum_T_7 = _GEN_16 | _cycleNum_T_6; // @[DivSqrtRecFN_small.scala 305:57]
-  wire [4:0] _cycleNum_T_14 = ~entering & ~skipCycle2 ? _inReady_T_17 : 5'h0; // @[DivSqrtRecFN_small.scala 313:16]
-  wire [4:0] _cycleNum_T_15 = _cycleNum_T_7 | _cycleNum_T_14; // @[DivSqrtRecFN_small.scala 312:15]
-  wire [4:0] _GEN_17 = {{4'd0}, skipCycle2}; // @[DivSqrtRecFN_small.scala 313:95]
-  wire [4:0] _cycleNum_T_17 = _cycleNum_T_15 | _GEN_17; // @[DivSqrtRecFN_small.scala 313:95]
-  wire  _GEN_0 = ~idle | entering ? _inReady_T_23 : inReady; // @[DivSqrtRecFN_small.scala 303:31 317:17 225:33]
-  wire [8:0] _sExp_Z_T = io_a_sExp[9:1]; // @[DivSqrtRecFN_small.scala 335:29]
-  wire [9:0] _sExp_Z_T_1 = $signed(_sExp_Z_T) + 9'sh80; // @[DivSqrtRecFN_small.scala 335:34]
-  wire  _T_2 = ~inReady; // @[DivSqrtRecFN_small.scala 340:23]
-  wire  _T_3 = ~inReady & sqrtOp_Z; // @[DivSqrtRecFN_small.scala 340:33]
-  wire  _fractB_Z_T_1 = inReady & _sign_S_T; // @[DivSqrtRecFN_small.scala 342:25]
-  wire [23:0] _fractB_Z_T_3 = {io_b_sig[22:0], 1'h0}; // @[DivSqrtRecFN_small.scala 342:90]
-  wire [23:0] _fractB_Z_T_4 = inReady & _sign_S_T ? _fractB_Z_T_3 : 24'h0; // @[DivSqrtRecFN_small.scala 342:16]
-  wire  _fractB_Z_T_5 = inReady & io_sqrtOp; // @[DivSqrtRecFN_small.scala 343:25]
-  wire [22:0] _fractB_Z_T_8 = inReady & io_sqrtOp & io_a_sExp[0] ? 23'h400000 : 23'h0; // @[DivSqrtRecFN_small.scala 343:16]
-  wire [23:0] _GEN_18 = {{1'd0}, _fractB_Z_T_8}; // @[DivSqrtRecFN_small.scala 342:100]
-  wire [23:0] _fractB_Z_T_9 = _fractB_Z_T_4 | _GEN_18; // @[DivSqrtRecFN_small.scala 342:100]
-  wire [23:0] _fractB_Z_T_14 = _fractB_Z_T_5 & _evenSqrt_S_T_1 ? 24'h800000 : 24'h0; // @[DivSqrtRecFN_small.scala 344:16]
-  wire [23:0] _fractB_Z_T_15 = _fractB_Z_T_9 | _fractB_Z_T_14; // @[DivSqrtRecFN_small.scala 343:100]
-  wire [22:0] _fractB_Z_T_25 = _T_2 ? fractB_Z[23:1] : 23'h0; // @[DivSqrtRecFN_small.scala 346:16]
-  wire [23:0] _GEN_19 = {{1'd0}, _fractB_Z_T_25}; // @[DivSqrtRecFN_small.scala 345:100]
-  wire [23:0] _fractB_Z_T_26 = _fractB_Z_T_15 | _GEN_19; // @[DivSqrtRecFN_small.scala 345:100]
-  wire [25:0] _rem_T_2 = {io_a_sig, 1'h0}; // @[DivSqrtRecFN_small.scala 352:47]
-  wire [25:0] _rem_T_3 = inReady & ~oddSqrt_S ? _rem_T_2 : 26'h0; // @[DivSqrtRecFN_small.scala 352:12]
-  wire  _rem_T_4 = inReady & oddSqrt_S; // @[DivSqrtRecFN_small.scala 353:21]
-  wire [1:0] _rem_T_7 = io_a_sig[23:22] - 2'h1; // @[DivSqrtRecFN_small.scala 354:56]
-  wire [24:0] _rem_T_9 = {io_a_sig[21:0], 3'h0}; // @[DivSqrtRecFN_small.scala 355:44]
-  wire [26:0] _rem_T_10 = {_rem_T_7,_rem_T_9}; // @[Cat.scala 33:92]
-  wire [26:0] _rem_T_11 = inReady & oddSqrt_S ? _rem_T_10 : 27'h0; // @[DivSqrtRecFN_small.scala 353:12]
-  wire [26:0] _GEN_20 = {{1'd0}, _rem_T_3}; // @[DivSqrtRecFN_small.scala 352:57]
-  wire [26:0] _rem_T_12 = _GEN_20 | _rem_T_11; // @[DivSqrtRecFN_small.scala 352:57]
-  wire [26:0] _rem_T_14 = {rem_Z, 1'h0}; // @[DivSqrtRecFN_small.scala 359:29]
-  wire [26:0] _rem_T_15 = _T_2 ? _rem_T_14 : 27'h0; // @[DivSqrtRecFN_small.scala 359:12]
-  wire [26:0] rem = _rem_T_12 | _rem_T_15; // @[DivSqrtRecFN_small.scala 358:11]
-  wire [31:0] _bitMask_T = 32'h1 << cycleNum; // @[DivSqrtRecFN_small.scala 360:23]
-  wire [29:0] bitMask = _bitMask_T[31:2]; // @[DivSqrtRecFN_small.scala 360:34]
-  wire [25:0] _trialTerm_T_2 = {io_b_sig, 1'h0}; // @[DivSqrtRecFN_small.scala 362:48]
-  wire [25:0] _trialTerm_T_3 = _fractB_Z_T_1 ? _trialTerm_T_2 : 26'h0; // @[DivSqrtRecFN_small.scala 362:12]
-  wire [24:0] _trialTerm_T_5 = inReady & evenSqrt_S ? 25'h1000000 : 25'h0; // @[DivSqrtRecFN_small.scala 363:12]
-  wire [25:0] _GEN_21 = {{1'd0}, _trialTerm_T_5}; // @[DivSqrtRecFN_small.scala 362:74]
-  wire [25:0] _trialTerm_T_6 = _trialTerm_T_3 | _GEN_21; // @[DivSqrtRecFN_small.scala 362:74]
-  wire [25:0] _trialTerm_T_8 = _rem_T_4 ? 26'h2800000 : 26'h0; // @[DivSqrtRecFN_small.scala 364:12]
-  wire [25:0] _trialTerm_T_9 = _trialTerm_T_6 | _trialTerm_T_8; // @[DivSqrtRecFN_small.scala 363:74]
-  wire [23:0] _trialTerm_T_11 = _T_2 ? fractB_Z : 24'h0; // @[DivSqrtRecFN_small.scala 365:12]
-  wire [25:0] _GEN_22 = {{2'd0}, _trialTerm_T_11}; // @[DivSqrtRecFN_small.scala 364:74]
-  wire [25:0] _trialTerm_T_12 = _trialTerm_T_9 | _GEN_22; // @[DivSqrtRecFN_small.scala 364:74]
-  wire  _trialTerm_T_14 = ~sqrtOp_Z; // @[DivSqrtRecFN_small.scala 366:26]
-  wire [24:0] _trialTerm_T_17 = _T_2 & ~sqrtOp_Z ? 25'h1000000 : 25'h0; // @[DivSqrtRecFN_small.scala 366:12]
-  wire [25:0] _GEN_23 = {{1'd0}, _trialTerm_T_17}; // @[DivSqrtRecFN_small.scala 365:74]
-  wire [25:0] _trialTerm_T_18 = _trialTerm_T_12 | _GEN_23; // @[DivSqrtRecFN_small.scala 365:74]
-  wire [26:0] _trialTerm_T_21 = {sigX_Z, 1'h0}; // @[DivSqrtRecFN_small.scala 367:44]
-  wire [26:0] _trialTerm_T_22 = _T_3 ? _trialTerm_T_21 : 27'h0; // @[DivSqrtRecFN_small.scala 367:12]
-  wire [26:0] _GEN_24 = {{1'd0}, _trialTerm_T_18}; // @[DivSqrtRecFN_small.scala 366:74]
-  wire [26:0] trialTerm = _GEN_24 | _trialTerm_T_22; // @[DivSqrtRecFN_small.scala 366:74]
-  wire [27:0] _trialRem_T = {1'b0,$signed(rem)}; // @[DivSqrtRecFN_small.scala 368:24]
-  wire [27:0] _trialRem_T_1 = {1'b0,$signed(trialTerm)}; // @[DivSqrtRecFN_small.scala 368:42]
-  wire [28:0] trialRem = $signed(_trialRem_T) - $signed(_trialRem_T_1); // @[DivSqrtRecFN_small.scala 368:29]
-  wire  newBit = 29'sh0 <= $signed(trialRem); // @[DivSqrtRecFN_small.scala 369:23]
-  wire [28:0] _nextRem_Z_T = $signed(_trialRem_T) - $signed(_trialRem_T_1); // @[DivSqrtRecFN_small.scala 371:42]
-  wire [28:0] _nextRem_Z_T_1 = newBit ? _nextRem_Z_T : {{2'd0}, rem}; // @[DivSqrtRecFN_small.scala 371:24]
-  wire [25:0] nextRem_Z = _nextRem_Z_T_1[25:0]; // @[DivSqrtRecFN_small.scala 371:54]
-  wire [25:0] _sigX_Z_T_2 = {newBit, 25'h0}; // @[DivSqrtRecFN_small.scala 394:50]
-  wire [25:0] _sigX_Z_T_3 = _fractB_Z_T_1 ? _sigX_Z_T_2 : 26'h0; // @[DivSqrtRecFN_small.scala 394:16]
-  wire [24:0] _sigX_Z_T_5 = _fractB_Z_T_5 ? 25'h1000000 : 25'h0; // @[DivSqrtRecFN_small.scala 395:16]
-  wire [25:0] _GEN_30 = {{1'd0}, _sigX_Z_T_5}; // @[DivSqrtRecFN_small.scala 394:74]
-  wire [25:0] _sigX_Z_T_6 = _sigX_Z_T_3 | _GEN_30; // @[DivSqrtRecFN_small.scala 394:74]
-  wire [23:0] _sigX_Z_T_8 = {newBit, 23'h0}; // @[DivSqrtRecFN_small.scala 396:50]
-  wire [23:0] _sigX_Z_T_9 = _rem_T_4 ? _sigX_Z_T_8 : 24'h0; // @[DivSqrtRecFN_small.scala 396:16]
-  wire [25:0] _GEN_31 = {{2'd0}, _sigX_Z_T_9}; // @[DivSqrtRecFN_small.scala 395:74]
-  wire [25:0] _sigX_Z_T_10 = _sigX_Z_T_6 | _GEN_31; // @[DivSqrtRecFN_small.scala 395:74]
-  wire [25:0] _sigX_Z_T_12 = _T_2 ? sigX_Z : 26'h0; // @[DivSqrtRecFN_small.scala 397:16]
-  wire [25:0] _sigX_Z_T_13 = _sigX_Z_T_10 | _sigX_Z_T_12; // @[DivSqrtRecFN_small.scala 396:74]
-  wire [29:0] _sigX_Z_T_16 = _T_2 & newBit ? bitMask : 30'h0; // @[DivSqrtRecFN_small.scala 398:16]
-  wire [29:0] _GEN_32 = {{4'd0}, _sigX_Z_T_13}; // @[DivSqrtRecFN_small.scala 397:74]
-  wire [29:0] _sigX_Z_T_17 = _GEN_32 | _sigX_Z_T_16; // @[DivSqrtRecFN_small.scala 397:74]
-  wire [29:0] _GEN_14 = entering | _T_2 ? _sigX_Z_T_17 : {{4'd0}, sigX_Z}; // @[DivSqrtRecFN_small.scala 390:34 393:16 245:29]
-  wire [26:0] _GEN_33 = {{26'd0}, notZeroRem_Z}; // @[DivSqrtRecFN_small.scala 414:35]
-  assign io_inReady = inReady; // @[DivSqrtRecFN_small.scala 322:16]
-  assign io_rawOutValid_div = rawOutValid & _trialTerm_T_14; // @[DivSqrtRecFN_small.scala 404:40]
-  assign io_rawOutValid_sqrt = rawOutValid & sqrtOp_Z; // @[DivSqrtRecFN_small.scala 405:40]
-  assign io_roundingModeOut = roundingMode_Z; // @[DivSqrtRecFN_small.scala 406:25]
-  assign io_invalidExc = majorExc_Z & isNaN_Z; // @[DivSqrtRecFN_small.scala 407:36]
-  assign io_infiniteExc = majorExc_Z & ~isNaN_Z; // @[DivSqrtRecFN_small.scala 408:36]
-  assign io_rawOut_isNaN = isNaN_Z; // @[DivSqrtRecFN_small.scala 409:22]
-  assign io_rawOut_isInf = isInf_Z; // @[DivSqrtRecFN_small.scala 410:22]
-  assign io_rawOut_isZero = isZero_Z; // @[DivSqrtRecFN_small.scala 411:22]
-  assign io_rawOut_sign = sign_Z; // @[DivSqrtRecFN_small.scala 412:22]
-  assign io_rawOut_sExp = sExp_Z; // @[DivSqrtRecFN_small.scala 413:22]
-  assign io_rawOut_sig = _trialTerm_T_21 | _GEN_33; // @[DivSqrtRecFN_small.scala 414:35]
-  always @(posedge clock) begin
-    if (reset) begin // @[DivSqrtRecFN_small.scala 224:33]
-      cycleNum <= 5'h0; // @[DivSqrtRecFN_small.scala 224:33]
-    end else if (~idle | entering) begin // @[DivSqrtRecFN_small.scala 303:31]
-      cycleNum <= _cycleNum_T_17; // @[DivSqrtRecFN_small.scala 319:18]
-    end
-    inReady <= reset | _GEN_0; // @[DivSqrtRecFN_small.scala 225:{33,33}]
-    if (reset) begin // @[DivSqrtRecFN_small.scala 226:33]
-      rawOutValid <= 1'h0; // @[DivSqrtRecFN_small.scala 226:33]
-    end else if (~idle | entering) begin // @[DivSqrtRecFN_small.scala 303:31]
-      rawOutValid <= _rawOutValid_T_23; // @[DivSqrtRecFN_small.scala 318:21]
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      sqrtOp_Z <= io_sqrtOp; // @[DivSqrtRecFN_small.scala 327:20]
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      if (io_sqrtOp) begin // @[DivSqrtRecFN_small.scala 258:12]
-        majorExc_Z <= _majorExc_S_T_3;
-      end else begin
-        majorExc_Z <= _majorExc_S_T_16;
-      end
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      if (io_sqrtOp) begin // @[DivSqrtRecFN_small.scala 265:12]
-        isNaN_Z <= _isNaN_S_T;
-      end else begin
-        isNaN_Z <= _isNaN_S_T_2;
-      end
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      if (io_sqrtOp) begin // @[DivSqrtRecFN_small.scala 269:23]
-        isInf_Z <= io_a_isInf;
-      end else begin
-        isInf_Z <= io_a_isInf | io_b_isZero;
-      end
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      if (io_sqrtOp) begin // @[DivSqrtRecFN_small.scala 270:23]
-        isZero_Z <= io_a_isZero;
-      end else begin
-        isZero_Z <= io_a_isZero | io_b_isInf;
-      end
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      sign_Z <= sign_S; // @[DivSqrtRecFN_small.scala 332:20]
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      if (io_sqrtOp) begin // @[DivSqrtRecFN_small.scala 334:16]
-        sExp_Z <= _sExp_Z_T_1;
-      end else begin
-        sExp_Z <= sSatExpQuot_S_div;
-      end
-    end
-    if (entering | ~inReady & sqrtOp_Z) begin // @[DivSqrtRecFN_small.scala 340:46]
-      fractB_Z <= _fractB_Z_T_26; // @[DivSqrtRecFN_small.scala 341:18]
-    end
-    if (entering) begin // @[DivSqrtRecFN_small.scala 326:21]
-      roundingMode_Z <= io_roundingMode; // @[DivSqrtRecFN_small.scala 338:24]
-    end
-    if (entering | _T_2) begin // @[DivSqrtRecFN_small.scala 390:34]
-      rem_Z <= nextRem_Z; // @[DivSqrtRecFN_small.scala 392:15]
-    end
-    if (entering | _T_2) begin // @[DivSqrtRecFN_small.scala 390:34]
-      if (inReady | newBit) begin // @[DivSqrtRecFN_small.scala 380:31]
-        notZeroRem_Z <= $signed(trialRem) != 29'sh0;
-      end
-    end
-    sigX_Z <= _GEN_14[25:0];
-  end
-// Register and memory initialization
-`ifdef RANDOMIZE_GARBAGE_ASSIGN
-`define RANDOMIZE
-`endif
-`ifdef RANDOMIZE_INVALID_ASSIGN
-`define RANDOMIZE
-`endif
-`ifdef RANDOMIZE_REG_INIT
-`define RANDOMIZE
-`endif
-`ifdef RANDOMIZE_MEM_INIT
-`define RANDOMIZE
-`endif
-`ifndef RANDOM
-`define RANDOM $random
-`endif
-`ifdef RANDOMIZE_MEM_INIT
-  integer initvar;
-`endif
-`ifndef SYNTHESIS
-`ifdef FIRRTL_BEFORE_INITIAL
-`FIRRTL_BEFORE_INITIAL
-`endif
-initial begin
-  `ifdef RANDOMIZE
-    `ifdef INIT_RANDOM
-      `INIT_RANDOM
-    `endif
-    `ifndef VERILATOR
-      `ifdef RANDOMIZE_DELAY
-        #`RANDOMIZE_DELAY begin end
-      `else
-        #0.002 begin end
-      `endif
-    `endif
-`ifdef RANDOMIZE_REG_INIT
-  _RAND_0 = {1{`RANDOM}};
-  cycleNum = _RAND_0[4:0];
-  _RAND_1 = {1{`RANDOM}};
-  inReady = _RAND_1[0:0];
-  _RAND_2 = {1{`RANDOM}};
-  rawOutValid = _RAND_2[0:0];
-  _RAND_3 = {1{`RANDOM}};
-  sqrtOp_Z = _RAND_3[0:0];
-  _RAND_4 = {1{`RANDOM}};
-  majorExc_Z = _RAND_4[0:0];
-  _RAND_5 = {1{`RANDOM}};
-  isNaN_Z = _RAND_5[0:0];
-  _RAND_6 = {1{`RANDOM}};
-  isInf_Z = _RAND_6[0:0];
-  _RAND_7 = {1{`RANDOM}};
-  isZero_Z = _RAND_7[0:0];
-  _RAND_8 = {1{`RANDOM}};
-  sign_Z = _RAND_8[0:0];
-  _RAND_9 = {1{`RANDOM}};
-  sExp_Z = _RAND_9[9:0];
-  _RAND_10 = {1{`RANDOM}};
-  fractB_Z = _RAND_10[23:0];
-  _RAND_11 = {1{`RANDOM}};
-  roundingMode_Z = _RAND_11[2:0];
-  _RAND_12 = {1{`RANDOM}};
-  rem_Z = _RAND_12[25:0];
-  _RAND_13 = {1{`RANDOM}};
-  notZeroRem_Z = _RAND_13[0:0];
-  _RAND_14 = {1{`RANDOM}};
-  sigX_Z = _RAND_14[25:0];
-`endif // RANDOMIZE_REG_INIT
-  `endif // RANDOMIZE
-end // initial
-`ifdef FIRRTL_AFTER_INITIAL
-`FIRRTL_AFTER_INITIAL
-`endif
-`endif // SYNTHESIS
-endmodule
-module DivSqrtRecFMToRaw_small_e8_s24(
-  input         clock,
-  input         reset,
-  output        io_inReady,
-  input         io_inValid,
-  input         io_sqrtOp,
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [2:0]  io_roundingMode,
-  output        io_rawOutValid_div,
-  output        io_rawOutValid_sqrt,
-  output [2:0]  io_roundingModeOut,
-  output        io_invalidExc,
-  output        io_infiniteExc,
-  output        io_rawOut_isNaN,
-  output        io_rawOut_isInf,
-  output        io_rawOut_isZero,
-  output        io_rawOut_sign,
-  output [9:0]  io_rawOut_sExp,
-  output [26:0] io_rawOut_sig
-);
-  wire  divSqrtRawFN__clock; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__reset; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_inReady; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_inValid; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_sqrtOp; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_a_isNaN; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_a_isInf; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_a_isZero; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_a_sign; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [9:0] divSqrtRawFN__io_a_sExp; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [24:0] divSqrtRawFN__io_a_sig; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_b_isNaN; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_b_isInf; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_b_isZero; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_b_sign; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [9:0] divSqrtRawFN__io_b_sExp; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [24:0] divSqrtRawFN__io_b_sig; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [2:0] divSqrtRawFN__io_roundingMode; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOutValid_div; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOutValid_sqrt; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [2:0] divSqrtRawFN__io_roundingModeOut; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_invalidExc; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_infiniteExc; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOut_isNaN; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOut_isInf; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOut_isZero; // @[DivSqrtRecFN_small.scala 446:15]
-  wire  divSqrtRawFN__io_rawOut_sign; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [9:0] divSqrtRawFN__io_rawOut_sExp; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [26:0] divSqrtRawFN__io_rawOut_sig; // @[DivSqrtRecFN_small.scala 446:15]
-  wire [8:0] divSqrtRawFN_io_a_exp = io_a[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  divSqrtRawFN_io_a_isZero = divSqrtRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  divSqrtRawFN_io_a_isSpecial = divSqrtRawFN_io_a_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _divSqrtRawFN_io_a_out_sig_T = ~divSqrtRawFN_io_a_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _divSqrtRawFN_io_a_out_sig_T_1 = {1'h0,_divSqrtRawFN_io_a_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  wire [8:0] divSqrtRawFN_io_b_exp = io_b[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  divSqrtRawFN_io_b_isZero = divSqrtRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  divSqrtRawFN_io_b_isSpecial = divSqrtRawFN_io_b_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  _divSqrtRawFN_io_b_out_sig_T = ~divSqrtRawFN_io_b_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [1:0] _divSqrtRawFN_io_b_out_sig_T_1 = {1'h0,_divSqrtRawFN_io_b_out_sig_T}; // @[rawFloatFromRecFN.scala 61:32]
-  DivSqrtRawFN_small_e8_s24 divSqrtRawFN_ ( // @[DivSqrtRecFN_small.scala 446:15]
-    .clock(divSqrtRawFN__clock),
-    .reset(divSqrtRawFN__reset),
-    .io_inReady(divSqrtRawFN__io_inReady),
-    .io_inValid(divSqrtRawFN__io_inValid),
-    .io_sqrtOp(divSqrtRawFN__io_sqrtOp),
-    .io_a_isNaN(divSqrtRawFN__io_a_isNaN),
-    .io_a_isInf(divSqrtRawFN__io_a_isInf),
-    .io_a_isZero(divSqrtRawFN__io_a_isZero),
-    .io_a_sign(divSqrtRawFN__io_a_sign),
-    .io_a_sExp(divSqrtRawFN__io_a_sExp),
-    .io_a_sig(divSqrtRawFN__io_a_sig),
-    .io_b_isNaN(divSqrtRawFN__io_b_isNaN),
-    .io_b_isInf(divSqrtRawFN__io_b_isInf),
-    .io_b_isZero(divSqrtRawFN__io_b_isZero),
-    .io_b_sign(divSqrtRawFN__io_b_sign),
-    .io_b_sExp(divSqrtRawFN__io_b_sExp),
-    .io_b_sig(divSqrtRawFN__io_b_sig),
-    .io_roundingMode(divSqrtRawFN__io_roundingMode),
-    .io_rawOutValid_div(divSqrtRawFN__io_rawOutValid_div),
-    .io_rawOutValid_sqrt(divSqrtRawFN__io_rawOutValid_sqrt),
-    .io_roundingModeOut(divSqrtRawFN__io_roundingModeOut),
-    .io_invalidExc(divSqrtRawFN__io_invalidExc),
-    .io_infiniteExc(divSqrtRawFN__io_infiniteExc),
-    .io_rawOut_isNaN(divSqrtRawFN__io_rawOut_isNaN),
-    .io_rawOut_isInf(divSqrtRawFN__io_rawOut_isInf),
-    .io_rawOut_isZero(divSqrtRawFN__io_rawOut_isZero),
-    .io_rawOut_sign(divSqrtRawFN__io_rawOut_sign),
-    .io_rawOut_sExp(divSqrtRawFN__io_rawOut_sExp),
-    .io_rawOut_sig(divSqrtRawFN__io_rawOut_sig)
-  );
-  assign io_inReady = divSqrtRawFN__io_inReady; // @[DivSqrtRecFN_small.scala 448:16]
-  assign io_rawOutValid_div = divSqrtRawFN__io_rawOutValid_div; // @[DivSqrtRecFN_small.scala 455:25]
-  assign io_rawOutValid_sqrt = divSqrtRawFN__io_rawOutValid_sqrt; // @[DivSqrtRecFN_small.scala 456:25]
-  assign io_roundingModeOut = divSqrtRawFN__io_roundingModeOut; // @[DivSqrtRecFN_small.scala 457:25]
-  assign io_invalidExc = divSqrtRawFN__io_invalidExc; // @[DivSqrtRecFN_small.scala 458:25]
-  assign io_infiniteExc = divSqrtRawFN__io_infiniteExc; // @[DivSqrtRecFN_small.scala 459:25]
-  assign io_rawOut_isNaN = divSqrtRawFN__io_rawOut_isNaN; // @[DivSqrtRecFN_small.scala 460:25]
-  assign io_rawOut_isInf = divSqrtRawFN__io_rawOut_isInf; // @[DivSqrtRecFN_small.scala 460:25]
-  assign io_rawOut_isZero = divSqrtRawFN__io_rawOut_isZero; // @[DivSqrtRecFN_small.scala 460:25]
-  assign io_rawOut_sign = divSqrtRawFN__io_rawOut_sign; // @[DivSqrtRecFN_small.scala 460:25]
-  assign io_rawOut_sExp = divSqrtRawFN__io_rawOut_sExp; // @[DivSqrtRecFN_small.scala 460:25]
-  assign io_rawOut_sig = divSqrtRawFN__io_rawOut_sig; // @[DivSqrtRecFN_small.scala 460:25]
-  assign divSqrtRawFN__clock = clock;
-  assign divSqrtRawFN__reset = reset;
-  assign divSqrtRawFN__io_inValid = io_inValid; // @[DivSqrtRecFN_small.scala 449:34]
-  assign divSqrtRawFN__io_sqrtOp = io_sqrtOp; // @[DivSqrtRecFN_small.scala 450:34]
-  assign divSqrtRawFN__io_a_isNaN = divSqrtRawFN_io_a_isSpecial & divSqrtRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign divSqrtRawFN__io_a_isInf = divSqrtRawFN_io_a_isSpecial & ~divSqrtRawFN_io_a_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign divSqrtRawFN__io_a_isZero = divSqrtRawFN_io_a_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign divSqrtRawFN__io_a_sign = io_a[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign divSqrtRawFN__io_a_sExp = {1'b0,$signed(divSqrtRawFN_io_a_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign divSqrtRawFN__io_a_sig = {_divSqrtRawFN_io_a_out_sig_T_1,io_a[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign divSqrtRawFN__io_b_isNaN = divSqrtRawFN_io_b_isSpecial & divSqrtRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  assign divSqrtRawFN__io_b_isInf = divSqrtRawFN_io_b_isSpecial & ~divSqrtRawFN_io_b_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  assign divSqrtRawFN__io_b_isZero = divSqrtRawFN_io_b_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  assign divSqrtRawFN__io_b_sign = io_b[32]; // @[rawFloatFromRecFN.scala 59:25]
-  assign divSqrtRawFN__io_b_sExp = {1'b0,$signed(divSqrtRawFN_io_b_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  assign divSqrtRawFN__io_b_sig = {_divSqrtRawFN_io_b_out_sig_T_1,io_b[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  assign divSqrtRawFN__io_roundingMode = io_roundingMode; // @[DivSqrtRecFN_small.scala 453:34]
-endmodule
-module DivSqrtRecFM_small_e8_s24(
-  input         clock,
-  input         reset,
-  output        io_inReady,
-  input         io_inValid,
-  input         io_sqrtOp,
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input  [2:0]  io_roundingMode,
-  output        io_outValid_div,
-  output        io_outValid_sqrt,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  divSqrtRecFNToRaw_clock; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_reset; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_inReady; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_inValid; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_sqrtOp; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [32:0] divSqrtRecFNToRaw_io_a; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [32:0] divSqrtRecFNToRaw_io_b; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [2:0] divSqrtRecFNToRaw_io_roundingMode; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOutValid_div; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOutValid_sqrt; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [2:0] divSqrtRecFNToRaw_io_roundingModeOut; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_invalidExc; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_infiniteExc; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOut_isNaN; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOut_isInf; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOut_isZero; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  divSqrtRecFNToRaw_io_rawOut_sign; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [9:0] divSqrtRecFNToRaw_io_rawOut_sExp; // @[DivSqrtRecFN_small.scala 493:15]
-  wire [26:0] divSqrtRecFNToRaw_io_rawOut_sig; // @[DivSqrtRecFN_small.scala 493:15]
-  wire  roundRawFNToRecFN_io_invalidExc; // @[DivSqrtRecFN_small.scala 508:15]
-  wire  roundRawFNToRecFN_io_infiniteExc; // @[DivSqrtRecFN_small.scala 508:15]
-  wire  roundRawFNToRecFN_io_in_isNaN; // @[DivSqrtRecFN_small.scala 508:15]
-  wire  roundRawFNToRecFN_io_in_isInf; // @[DivSqrtRecFN_small.scala 508:15]
-  wire  roundRawFNToRecFN_io_in_isZero; // @[DivSqrtRecFN_small.scala 508:15]
-  wire  roundRawFNToRecFN_io_in_sign; // @[DivSqrtRecFN_small.scala 508:15]
-  wire [9:0] roundRawFNToRecFN_io_in_sExp; // @[DivSqrtRecFN_small.scala 508:15]
-  wire [26:0] roundRawFNToRecFN_io_in_sig; // @[DivSqrtRecFN_small.scala 508:15]
-  wire [2:0] roundRawFNToRecFN_io_roundingMode; // @[DivSqrtRecFN_small.scala 508:15]
-  wire [32:0] roundRawFNToRecFN_io_out; // @[DivSqrtRecFN_small.scala 508:15]
-  wire [4:0] roundRawFNToRecFN_io_exceptionFlags; // @[DivSqrtRecFN_small.scala 508:15]
-  DivSqrtRecFMToRaw_small_e8_s24 divSqrtRecFNToRaw ( // @[DivSqrtRecFN_small.scala 493:15]
-    .clock(divSqrtRecFNToRaw_clock),
-    .reset(divSqrtRecFNToRaw_reset),
-    .io_inReady(divSqrtRecFNToRaw_io_inReady),
-    .io_inValid(divSqrtRecFNToRaw_io_inValid),
-    .io_sqrtOp(divSqrtRecFNToRaw_io_sqrtOp),
-    .io_a(divSqrtRecFNToRaw_io_a),
-    .io_b(divSqrtRecFNToRaw_io_b),
-    .io_roundingMode(divSqrtRecFNToRaw_io_roundingMode),
-    .io_rawOutValid_div(divSqrtRecFNToRaw_io_rawOutValid_div),
-    .io_rawOutValid_sqrt(divSqrtRecFNToRaw_io_rawOutValid_sqrt),
-    .io_roundingModeOut(divSqrtRecFNToRaw_io_roundingModeOut),
-    .io_invalidExc(divSqrtRecFNToRaw_io_invalidExc),
-    .io_infiniteExc(divSqrtRecFNToRaw_io_infiniteExc),
-    .io_rawOut_isNaN(divSqrtRecFNToRaw_io_rawOut_isNaN),
-    .io_rawOut_isInf(divSqrtRecFNToRaw_io_rawOut_isInf),
-    .io_rawOut_isZero(divSqrtRecFNToRaw_io_rawOut_isZero),
-    .io_rawOut_sign(divSqrtRecFNToRaw_io_rawOut_sign),
-    .io_rawOut_sExp(divSqrtRecFNToRaw_io_rawOut_sExp),
-    .io_rawOut_sig(divSqrtRecFNToRaw_io_rawOut_sig)
-  );
-  RoundRawFNToRecFN_e8_s24 roundRawFNToRecFN ( // @[DivSqrtRecFN_small.scala 508:15]
-    .io_invalidExc(roundRawFNToRecFN_io_invalidExc),
-    .io_infiniteExc(roundRawFNToRecFN_io_infiniteExc),
-    .io_in_isNaN(roundRawFNToRecFN_io_in_isNaN),
-    .io_in_isInf(roundRawFNToRecFN_io_in_isInf),
-    .io_in_isZero(roundRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundRawFNToRecFN_io_roundingMode),
-    .io_out(roundRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_inReady = divSqrtRecFNToRaw_io_inReady; // @[DivSqrtRecFN_small.scala 495:16]
-  assign io_outValid_div = divSqrtRecFNToRaw_io_rawOutValid_div; // @[DivSqrtRecFN_small.scala 504:22]
-  assign io_outValid_sqrt = divSqrtRecFNToRaw_io_rawOutValid_sqrt; // @[DivSqrtRecFN_small.scala 505:22]
-  assign io_out = roundRawFNToRecFN_io_out; // @[DivSqrtRecFN_small.scala 514:23]
-  assign io_exceptionFlags = roundRawFNToRecFN_io_exceptionFlags; // @[DivSqrtRecFN_small.scala 515:23]
-  assign divSqrtRecFNToRaw_clock = clock;
-  assign divSqrtRecFNToRaw_reset = reset;
-  assign divSqrtRecFNToRaw_io_inValid = io_inValid; // @[DivSqrtRecFN_small.scala 496:39]
-  assign divSqrtRecFNToRaw_io_sqrtOp = io_sqrtOp; // @[DivSqrtRecFN_small.scala 497:39]
-  assign divSqrtRecFNToRaw_io_a = io_a; // @[DivSqrtRecFN_small.scala 498:39]
-  assign divSqrtRecFNToRaw_io_b = io_b; // @[DivSqrtRecFN_small.scala 499:39]
-  assign divSqrtRecFNToRaw_io_roundingMode = io_roundingMode; // @[DivSqrtRecFN_small.scala 500:39]
-  assign roundRawFNToRecFN_io_invalidExc = divSqrtRecFNToRaw_io_invalidExc; // @[DivSqrtRecFN_small.scala 509:39]
-  assign roundRawFNToRecFN_io_infiniteExc = divSqrtRecFNToRaw_io_infiniteExc; // @[DivSqrtRecFN_small.scala 510:39]
-  assign roundRawFNToRecFN_io_in_isNaN = divSqrtRecFNToRaw_io_rawOut_isNaN; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_in_isInf = divSqrtRecFNToRaw_io_rawOut_isInf; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_in_isZero = divSqrtRecFNToRaw_io_rawOut_isZero; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_in_sign = divSqrtRecFNToRaw_io_rawOut_sign; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_in_sExp = divSqrtRecFNToRaw_io_rawOut_sExp; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_in_sig = divSqrtRecFNToRaw_io_rawOut_sig; // @[DivSqrtRecFN_small.scala 511:39]
-  assign roundRawFNToRecFN_io_roundingMode = divSqrtRecFNToRaw_io_roundingModeOut; // @[DivSqrtRecFN_small.scala 512:39]
-endmodule
-module CompareRecFN(
-  input  [32:0] io_a,
-  input  [32:0] io_b,
-  input         io_signaling,
-  output        io_lt,
-  output        io_eq,
-  output        io_gt,
-  output [4:0]  io_exceptionFlags
-);
-  wire [8:0] rawA_exp = io_a[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawA_isZero = rawA_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawA_isSpecial = rawA_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawA__isNaN = rawA_isSpecial & rawA_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawA__isInf = rawA_isSpecial & ~rawA_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  rawA__sign = io_a[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawA__sExp = {1'b0,$signed(rawA_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawA_out_sig_T = ~rawA_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawA__sig = {1'h0,_rawA_out_sig_T,io_a[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire [8:0] rawB_exp = io_b[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawB_isZero = rawB_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawB_isSpecial = rawB_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawB__isNaN = rawB_isSpecial & rawB_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawB__isInf = rawB_isSpecial & ~rawB_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  rawB__sign = io_b[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawB__sExp = {1'b0,$signed(rawB_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawB_out_sig_T = ~rawB_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawB__sig = {1'h0,_rawB_out_sig_T,io_b[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  ordered = ~rawA__isNaN & ~rawB__isNaN; // @[CompareRecFN.scala 57:32]
-  wire  bothInfs = rawA__isInf & rawB__isInf; // @[CompareRecFN.scala 58:33]
-  wire  bothZeros = rawA_isZero & rawB_isZero; // @[CompareRecFN.scala 59:33]
-  wire  eqExps = $signed(rawA__sExp) == $signed(rawB__sExp); // @[CompareRecFN.scala 60:29]
-  wire  common_ltMags = $signed(rawA__sExp) < $signed(rawB__sExp) | eqExps & rawA__sig < rawB__sig; // @[CompareRecFN.scala 62:33]
-  wire  common_eqMags = eqExps & rawA__sig == rawB__sig; // @[CompareRecFN.scala 63:32]
-  wire  _ordered_lt_T_1 = ~rawB__sign; // @[CompareRecFN.scala 67:28]
-  wire  _ordered_lt_T_9 = _ordered_lt_T_1 & common_ltMags; // @[CompareRecFN.scala 70:41]
-  wire  _ordered_lt_T_10 = rawA__sign & ~common_ltMags & ~common_eqMags | _ordered_lt_T_9; // @[CompareRecFN.scala 69:74]
-  wire  _ordered_lt_T_11 = ~bothInfs & _ordered_lt_T_10; // @[CompareRecFN.scala 68:30]
-  wire  _ordered_lt_T_12 = rawA__sign & ~rawB__sign | _ordered_lt_T_11; // @[CompareRecFN.scala 67:41]
-  wire  ordered_lt = ~bothZeros & _ordered_lt_T_12; // @[CompareRecFN.scala 66:21]
-  wire  ordered_eq = bothZeros | rawA__sign == rawB__sign & (bothInfs | common_eqMags); // @[CompareRecFN.scala 72:19]
-  wire  _invalid_T_2 = rawA__isNaN & ~rawA__sig[22]; // @[common.scala 82:46]
-  wire  _invalid_T_5 = rawB__isNaN & ~rawB__sig[22]; // @[common.scala 82:46]
-  wire  _invalid_T_8 = io_signaling & ~ordered; // @[CompareRecFN.scala 76:27]
-  wire  invalid = _invalid_T_2 | _invalid_T_5 | _invalid_T_8; // @[CompareRecFN.scala 75:58]
-  assign io_lt = ordered & ordered_lt; // @[CompareRecFN.scala 78:22]
-  assign io_eq = ordered & ordered_eq; // @[CompareRecFN.scala 79:22]
-  assign io_gt = ordered & ~ordered_lt & ~ordered_eq; // @[CompareRecFN.scala 80:38]
-  assign io_exceptionFlags = {invalid,4'h0}; // @[CompareRecFN.scala 81:34]
-endmodule
-module RecFNToIN_e8_s24_i32(
-  input  [32:0] io_in,
-  input  [2:0]  io_roundingMode,
-  input         io_signedOut,
-  output [31:0] io_out,
-  output [2:0]  io_intExceptionFlags
-);
-  wire [8:0] rawIn_exp = io_in[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  rawIn_isZero = rawIn_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  rawIn_isSpecial = rawIn_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  rawIn__isNaN = rawIn_isSpecial & rawIn_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  rawIn__isInf = rawIn_isSpecial & ~rawIn_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  rawIn__sign = io_in[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] rawIn__sExp = {1'b0,$signed(rawIn_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _rawIn_out_sig_T = ~rawIn_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] rawIn__sig = {1'h0,_rawIn_out_sig_T,io_in[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  magGeOne = rawIn__sExp[8]; // @[RecFNToIN.scala 61:30]
-  wire [7:0] posExp = rawIn__sExp[7:0]; // @[RecFNToIN.scala 62:28]
-  wire  magJustBelowOne = ~magGeOne & &posExp; // @[RecFNToIN.scala 63:37]
-  wire  roundingMode_near_even = io_roundingMode == 3'h0; // @[RecFNToIN.scala 67:53]
-  wire  roundingMode_min = io_roundingMode == 3'h2; // @[RecFNToIN.scala 69:53]
-  wire  roundingMode_max = io_roundingMode == 3'h3; // @[RecFNToIN.scala 70:53]
-  wire  roundingMode_near_maxMag = io_roundingMode == 3'h4; // @[RecFNToIN.scala 71:53]
-  wire  roundingMode_odd = io_roundingMode == 3'h6; // @[RecFNToIN.scala 72:53]
-  wire [23:0] _shiftedSig_T_1 = {magGeOne,rawIn__sig[22:0]}; // @[RecFNToIN.scala 83:19]
-  wire [4:0] _shiftedSig_T_3 = magGeOne ? rawIn__sExp[4:0] : 5'h0; // @[RecFNToIN.scala 84:16]
-  wire [54:0] _GEN_2 = {{31'd0}, _shiftedSig_T_1}; // @[RecFNToIN.scala 83:49]
-  wire [54:0] shiftedSig = _GEN_2 << _shiftedSig_T_3; // @[RecFNToIN.scala 83:49]
-  wire [33:0] alignedSig = {shiftedSig[54:22],|shiftedSig[21:0]}; // @[RecFNToIN.scala 89:38]
-  wire [31:0] unroundedInt = alignedSig[33:2]; // @[RecFNToIN.scala 90:52]
-  wire  _common_inexact_T_1 = |alignedSig[1:0]; // @[RecFNToIN.scala 92:57]
-  wire  common_inexact = magGeOne ? |alignedSig[1:0] : _rawIn_out_sig_T; // @[RecFNToIN.scala 92:29]
-  wire  _roundIncr_near_even_T_8 = magJustBelowOne & _common_inexact_T_1; // @[RecFNToIN.scala 95:26]
-  wire  roundIncr_near_even = magGeOne & (&alignedSig[2:1] | &alignedSig[1:0]) | _roundIncr_near_even_T_8; // @[RecFNToIN.scala 94:78]
-  wire  roundIncr_near_maxMag = magGeOne & alignedSig[1] | magJustBelowOne; // @[RecFNToIN.scala 96:61]
-  wire  _roundIncr_T_1 = roundingMode_near_maxMag & roundIncr_near_maxMag; // @[RecFNToIN.scala 99:35]
-  wire  _roundIncr_T_2 = roundingMode_near_even & roundIncr_near_even | _roundIncr_T_1; // @[RecFNToIN.scala 98:61]
-  wire  _roundIncr_T_4 = rawIn__sign & common_inexact; // @[RecFNToIN.scala 101:26]
-  wire  _roundIncr_T_5 = (roundingMode_min | roundingMode_odd) & _roundIncr_T_4; // @[RecFNToIN.scala 100:49]
-  wire  _roundIncr_T_6 = _roundIncr_T_2 | _roundIncr_T_5; // @[RecFNToIN.scala 99:61]
-  wire  _roundIncr_T_9 = roundingMode_max & (~rawIn__sign & common_inexact); // @[RecFNToIN.scala 102:27]
-  wire  roundIncr = _roundIncr_T_6 | _roundIncr_T_9; // @[RecFNToIN.scala 101:46]
-  wire [31:0] _complUnroundedInt_T = ~unroundedInt; // @[RecFNToIN.scala 103:45]
-  wire [31:0] complUnroundedInt = rawIn__sign ? _complUnroundedInt_T : unroundedInt; // @[RecFNToIN.scala 103:32]
-  wire [31:0] _roundedInt_T_2 = complUnroundedInt + 32'h1; // @[RecFNToIN.scala 106:31]
-  wire [31:0] _roundedInt_T_3 = roundIncr ^ rawIn__sign ? _roundedInt_T_2 : complUnroundedInt; // @[RecFNToIN.scala 105:12]
-  wire  _roundedInt_T_4 = roundingMode_odd & common_inexact; // @[RecFNToIN.scala 108:31]
-  wire [31:0] _GEN_0 = {{31'd0}, _roundedInt_T_4}; // @[RecFNToIN.scala 108:11]
-  wire [31:0] roundedInt = _roundedInt_T_3 | _GEN_0; // @[RecFNToIN.scala 108:11]
-  wire  magGeOne_atOverflowEdge = posExp == 8'h1f; // @[RecFNToIN.scala 110:43]
-  wire  roundCarryBut2 = &unroundedInt[29:0] & roundIncr; // @[RecFNToIN.scala 113:61]
-  wire  _common_overflow_T_3 = |unroundedInt[30:0] | roundIncr; // @[RecFNToIN.scala 120:64]
-  wire  _common_overflow_T_4 = magGeOne_atOverflowEdge & _common_overflow_T_3; // @[RecFNToIN.scala 119:49]
-  wire  _common_overflow_T_6 = posExp == 8'h1e & roundCarryBut2; // @[RecFNToIN.scala 122:60]
-  wire  _common_overflow_T_7 = magGeOne_atOverflowEdge | _common_overflow_T_6; // @[RecFNToIN.scala 121:49]
-  wire  _common_overflow_T_8 = rawIn__sign ? _common_overflow_T_4 : _common_overflow_T_7; // @[RecFNToIN.scala 118:24]
-  wire  _common_overflow_T_10 = magGeOne_atOverflowEdge & unroundedInt[30]; // @[RecFNToIN.scala 125:50]
-  wire  _common_overflow_T_11 = _common_overflow_T_10 & roundCarryBut2; // @[RecFNToIN.scala 126:57]
-  wire  _common_overflow_T_12 = rawIn__sign | _common_overflow_T_11; // @[RecFNToIN.scala 124:32]
-  wire  _common_overflow_T_13 = io_signedOut ? _common_overflow_T_8 : _common_overflow_T_12; // @[RecFNToIN.scala 117:20]
-  wire  _common_overflow_T_14 = posExp >= 8'h20 | _common_overflow_T_13; // @[RecFNToIN.scala 116:36]
-  wire  _common_overflow_T_17 = ~io_signedOut & rawIn__sign & roundIncr; // @[RecFNToIN.scala 128:41]
-  wire  common_overflow = magGeOne ? _common_overflow_T_14 : _common_overflow_T_17; // @[RecFNToIN.scala 115:12]
-  wire  invalidExc = rawIn__isNaN | rawIn__isInf; // @[RecFNToIN.scala 133:34]
-  wire  _overflow_T = ~invalidExc; // @[RecFNToIN.scala 134:20]
-  wire  overflow = ~invalidExc & common_overflow; // @[RecFNToIN.scala 134:32]
-  wire  inexact = _overflow_T & ~common_overflow & common_inexact; // @[RecFNToIN.scala 135:52]
-  wire  excSign = ~rawIn__isNaN & rawIn__sign; // @[RecFNToIN.scala 137:32]
-  wire [31:0] _excOut_T_1 = io_signedOut == excSign ? 32'h80000000 : 32'h0; // @[RecFNToIN.scala 139:12]
-  wire [30:0] _excOut_T_3 = ~excSign ? 31'h7fffffff : 31'h0; // @[RecFNToIN.scala 143:12]
-  wire [31:0] _GEN_1 = {{1'd0}, _excOut_T_3}; // @[RecFNToIN.scala 142:11]
-  wire [31:0] excOut = _excOut_T_1 | _GEN_1; // @[RecFNToIN.scala 142:11]
-  wire [1:0] _io_intExceptionFlags_T = {invalidExc,overflow}; // @[RecFNToIN.scala 146:40]
-  assign io_out = invalidExc | common_overflow ? excOut : roundedInt; // @[RecFNToIN.scala 145:18]
-  assign io_intExceptionFlags = {_io_intExceptionFlags_T,inexact}; // @[RecFNToIN.scala 146:52]
-endmodule
-module RoundAnyRawFNToRecFN_ie6_is32_oe8_os24(
-  input         io_in_isZero,
-  input         io_in_sign,
-  input  [7:0]  io_in_sExp,
-  input  [32:0] io_in_sig,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  roundingMode_near_even = io_roundingMode == 3'h0; // @[RoundAnyRawFNToRecFN.scala 90:53]
-  wire  roundingMode_min = io_roundingMode == 3'h2; // @[RoundAnyRawFNToRecFN.scala 92:53]
-  wire  roundingMode_max = io_roundingMode == 3'h3; // @[RoundAnyRawFNToRecFN.scala 93:53]
-  wire  roundingMode_near_maxMag = io_roundingMode == 3'h4; // @[RoundAnyRawFNToRecFN.scala 94:53]
-  wire  roundingMode_odd = io_roundingMode == 3'h6; // @[RoundAnyRawFNToRecFN.scala 95:53]
-  wire  roundMagUp = roundingMode_min & io_in_sign | roundingMode_max & ~io_in_sign; // @[RoundAnyRawFNToRecFN.scala 98:42]
-  wire [8:0] _GEN_0 = {{1{io_in_sExp[7]}},io_in_sExp}; // @[RoundAnyRawFNToRecFN.scala 104:25]
-  wire [9:0] _sAdjustedExp_T = $signed(_GEN_0) + 9'shc0; // @[RoundAnyRawFNToRecFN.scala 104:25]
-  wire [9:0] sAdjustedExp = {1'b0,$signed(_sAdjustedExp_T[8:0])}; // @[RoundAnyRawFNToRecFN.scala 106:31]
-  wire  _adjustedSig_T_2 = |io_in_sig[6:0]; // @[RoundAnyRawFNToRecFN.scala 117:60]
-  wire [26:0] adjustedSig = {io_in_sig[32:7],_adjustedSig_T_2}; // @[RoundAnyRawFNToRecFN.scala 116:66]
-  wire [26:0] _roundPosBit_T = adjustedSig & 27'h2; // @[RoundAnyRawFNToRecFN.scala 164:40]
-  wire  roundPosBit = |_roundPosBit_T; // @[RoundAnyRawFNToRecFN.scala 164:56]
-  wire [26:0] _anyRoundExtra_T = adjustedSig & 27'h1; // @[RoundAnyRawFNToRecFN.scala 165:42]
-  wire  anyRoundExtra = |_anyRoundExtra_T; // @[RoundAnyRawFNToRecFN.scala 165:62]
-  wire  anyRound = roundPosBit | anyRoundExtra; // @[RoundAnyRawFNToRecFN.scala 166:36]
-  wire  _roundIncr_T_1 = (roundingMode_near_even | roundingMode_near_maxMag) & roundPosBit; // @[RoundAnyRawFNToRecFN.scala 169:67]
-  wire  _roundIncr_T_2 = roundMagUp & anyRound; // @[RoundAnyRawFNToRecFN.scala 171:29]
-  wire  roundIncr = _roundIncr_T_1 | _roundIncr_T_2; // @[RoundAnyRawFNToRecFN.scala 170:31]
-  wire [26:0] _roundedSig_T = adjustedSig | 27'h3; // @[RoundAnyRawFNToRecFN.scala 174:32]
-  wire [25:0] _roundedSig_T_2 = _roundedSig_T[26:2] + 25'h1; // @[RoundAnyRawFNToRecFN.scala 174:49]
-  wire  _roundedSig_T_4 = ~anyRoundExtra; // @[RoundAnyRawFNToRecFN.scala 176:30]
-  wire [25:0] _roundedSig_T_7 = roundingMode_near_even & roundPosBit & _roundedSig_T_4 ? 26'h1 : 26'h0; // @[RoundAnyRawFNToRecFN.scala 175:25]
-  wire [25:0] _roundedSig_T_8 = ~_roundedSig_T_7; // @[RoundAnyRawFNToRecFN.scala 175:21]
-  wire [25:0] _roundedSig_T_9 = _roundedSig_T_2 & _roundedSig_T_8; // @[RoundAnyRawFNToRecFN.scala 174:57]
-  wire [26:0] _roundedSig_T_11 = adjustedSig & 27'h7fffffc; // @[RoundAnyRawFNToRecFN.scala 180:30]
-  wire [25:0] _roundedSig_T_15 = roundingMode_odd & anyRound ? 26'h1 : 26'h0; // @[RoundAnyRawFNToRecFN.scala 181:24]
-  wire [25:0] _GEN_1 = {{1'd0}, _roundedSig_T_11[26:2]}; // @[RoundAnyRawFNToRecFN.scala 180:47]
-  wire [25:0] _roundedSig_T_16 = _GEN_1 | _roundedSig_T_15; // @[RoundAnyRawFNToRecFN.scala 180:47]
-  wire [25:0] roundedSig = roundIncr ? _roundedSig_T_9 : _roundedSig_T_16; // @[RoundAnyRawFNToRecFN.scala 173:16]
-  wire [2:0] _sRoundedExp_T_1 = {1'b0,$signed(roundedSig[25:24])}; // @[RoundAnyRawFNToRecFN.scala 185:76]
-  wire [9:0] _GEN_2 = {{7{_sRoundedExp_T_1[2]}},_sRoundedExp_T_1}; // @[RoundAnyRawFNToRecFN.scala 185:40]
-  wire [10:0] sRoundedExp = $signed(sAdjustedExp) + $signed(_GEN_2); // @[RoundAnyRawFNToRecFN.scala 185:40]
-  wire [8:0] common_expOut = sRoundedExp[8:0]; // @[RoundAnyRawFNToRecFN.scala 187:37]
-  wire [22:0] common_fractOut = roundedSig[22:0]; // @[RoundAnyRawFNToRecFN.scala 191:27]
-  wire  commonCase = ~io_in_isZero; // @[RoundAnyRawFNToRecFN.scala 237:64]
-  wire  inexact = commonCase & anyRound; // @[RoundAnyRawFNToRecFN.scala 240:43]
-  wire [8:0] _expOut_T_1 = io_in_isZero ? 9'h1c0 : 9'h0; // @[RoundAnyRawFNToRecFN.scala 253:18]
-  wire [8:0] _expOut_T_2 = ~_expOut_T_1; // @[RoundAnyRawFNToRecFN.scala 253:14]
-  wire [8:0] expOut = common_expOut & _expOut_T_2; // @[RoundAnyRawFNToRecFN.scala 252:24]
-  wire [22:0] fractOut = io_in_isZero ? 23'h0 : common_fractOut; // @[RoundAnyRawFNToRecFN.scala 280:12]
-  wire [9:0] _io_out_T = {io_in_sign,expOut}; // @[RoundAnyRawFNToRecFN.scala 286:23]
-  assign io_out = {_io_out_T,fractOut}; // @[RoundAnyRawFNToRecFN.scala 286:33]
-  assign io_exceptionFlags = {4'h0,inexact}; // @[RoundAnyRawFNToRecFN.scala 288:66]
-endmodule
-module INToRecFN_i32_e8_s24(
-  input         io_signedIn,
-  input  [31:0] io_in,
-  input  [2:0]  io_roundingMode,
-  output [32:0] io_out,
-  output [4:0]  io_exceptionFlags
-);
-  wire  roundAnyRawFNToRecFN_io_in_isZero; // @[INToRecFN.scala 60:15]
-  wire  roundAnyRawFNToRecFN_io_in_sign; // @[INToRecFN.scala 60:15]
-  wire [7:0] roundAnyRawFNToRecFN_io_in_sExp; // @[INToRecFN.scala 60:15]
-  wire [32:0] roundAnyRawFNToRecFN_io_in_sig; // @[INToRecFN.scala 60:15]
-  wire [2:0] roundAnyRawFNToRecFN_io_roundingMode; // @[INToRecFN.scala 60:15]
-  wire [32:0] roundAnyRawFNToRecFN_io_out; // @[INToRecFN.scala 60:15]
-  wire [4:0] roundAnyRawFNToRecFN_io_exceptionFlags; // @[INToRecFN.scala 60:15]
-  wire  intAsRawFloat_sign = io_signedIn & io_in[31]; // @[rawFloatFromIN.scala 51:29]
-  wire [31:0] _intAsRawFloat_absIn_T_1 = 32'h0 - io_in; // @[rawFloatFromIN.scala 52:31]
-  wire [31:0] intAsRawFloat_absIn = intAsRawFloat_sign ? _intAsRawFloat_absIn_T_1 : io_in; // @[rawFloatFromIN.scala 52:24]
-  wire [63:0] _intAsRawFloat_extAbsIn_T = {32'h0,intAsRawFloat_absIn}; // @[rawFloatFromIN.scala 53:44]
-  wire [31:0] intAsRawFloat_extAbsIn = _intAsRawFloat_extAbsIn_T[31:0]; // @[rawFloatFromIN.scala 53:53]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_32 = intAsRawFloat_extAbsIn[1] ? 5'h1e : 5'h1f; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_33 = intAsRawFloat_extAbsIn[2] ? 5'h1d :
-    _intAsRawFloat_adjustedNormDist_T_32; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_34 = intAsRawFloat_extAbsIn[3] ? 5'h1c :
-    _intAsRawFloat_adjustedNormDist_T_33; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_35 = intAsRawFloat_extAbsIn[4] ? 5'h1b :
-    _intAsRawFloat_adjustedNormDist_T_34; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_36 = intAsRawFloat_extAbsIn[5] ? 5'h1a :
-    _intAsRawFloat_adjustedNormDist_T_35; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_37 = intAsRawFloat_extAbsIn[6] ? 5'h19 :
-    _intAsRawFloat_adjustedNormDist_T_36; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_38 = intAsRawFloat_extAbsIn[7] ? 5'h18 :
-    _intAsRawFloat_adjustedNormDist_T_37; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_39 = intAsRawFloat_extAbsIn[8] ? 5'h17 :
-    _intAsRawFloat_adjustedNormDist_T_38; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_40 = intAsRawFloat_extAbsIn[9] ? 5'h16 :
-    _intAsRawFloat_adjustedNormDist_T_39; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_41 = intAsRawFloat_extAbsIn[10] ? 5'h15 :
-    _intAsRawFloat_adjustedNormDist_T_40; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_42 = intAsRawFloat_extAbsIn[11] ? 5'h14 :
-    _intAsRawFloat_adjustedNormDist_T_41; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_43 = intAsRawFloat_extAbsIn[12] ? 5'h13 :
-    _intAsRawFloat_adjustedNormDist_T_42; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_44 = intAsRawFloat_extAbsIn[13] ? 5'h12 :
-    _intAsRawFloat_adjustedNormDist_T_43; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_45 = intAsRawFloat_extAbsIn[14] ? 5'h11 :
-    _intAsRawFloat_adjustedNormDist_T_44; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_46 = intAsRawFloat_extAbsIn[15] ? 5'h10 :
-    _intAsRawFloat_adjustedNormDist_T_45; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_47 = intAsRawFloat_extAbsIn[16] ? 5'hf :
-    _intAsRawFloat_adjustedNormDist_T_46; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_48 = intAsRawFloat_extAbsIn[17] ? 5'he :
-    _intAsRawFloat_adjustedNormDist_T_47; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_49 = intAsRawFloat_extAbsIn[18] ? 5'hd :
-    _intAsRawFloat_adjustedNormDist_T_48; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_50 = intAsRawFloat_extAbsIn[19] ? 5'hc :
-    _intAsRawFloat_adjustedNormDist_T_49; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_51 = intAsRawFloat_extAbsIn[20] ? 5'hb :
-    _intAsRawFloat_adjustedNormDist_T_50; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_52 = intAsRawFloat_extAbsIn[21] ? 5'ha :
-    _intAsRawFloat_adjustedNormDist_T_51; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_53 = intAsRawFloat_extAbsIn[22] ? 5'h9 :
-    _intAsRawFloat_adjustedNormDist_T_52; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_54 = intAsRawFloat_extAbsIn[23] ? 5'h8 :
-    _intAsRawFloat_adjustedNormDist_T_53; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_55 = intAsRawFloat_extAbsIn[24] ? 5'h7 :
-    _intAsRawFloat_adjustedNormDist_T_54; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_56 = intAsRawFloat_extAbsIn[25] ? 5'h6 :
-    _intAsRawFloat_adjustedNormDist_T_55; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_57 = intAsRawFloat_extAbsIn[26] ? 5'h5 :
-    _intAsRawFloat_adjustedNormDist_T_56; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_58 = intAsRawFloat_extAbsIn[27] ? 5'h4 :
-    _intAsRawFloat_adjustedNormDist_T_57; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_59 = intAsRawFloat_extAbsIn[28] ? 5'h3 :
-    _intAsRawFloat_adjustedNormDist_T_58; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_60 = intAsRawFloat_extAbsIn[29] ? 5'h2 :
-    _intAsRawFloat_adjustedNormDist_T_59; // @[Mux.scala 47:70]
-  wire [4:0] _intAsRawFloat_adjustedNormDist_T_61 = intAsRawFloat_extAbsIn[30] ? 5'h1 :
-    _intAsRawFloat_adjustedNormDist_T_60; // @[Mux.scala 47:70]
-  wire [4:0] intAsRawFloat_adjustedNormDist = intAsRawFloat_extAbsIn[31] ? 5'h0 : _intAsRawFloat_adjustedNormDist_T_61; // @[Mux.scala 47:70]
-  wire [62:0] _GEN_0 = {{31'd0}, intAsRawFloat_extAbsIn}; // @[rawFloatFromIN.scala 56:22]
-  wire [62:0] _intAsRawFloat_sig_T = _GEN_0 << intAsRawFloat_adjustedNormDist; // @[rawFloatFromIN.scala 56:22]
-  wire [31:0] intAsRawFloat_sig = _intAsRawFloat_sig_T[31:0]; // @[rawFloatFromIN.scala 56:41]
-  wire [4:0] _intAsRawFloat_out_sExp_T_1 = ~intAsRawFloat_adjustedNormDist; // @[rawFloatFromIN.scala 64:36]
-  wire [6:0] _intAsRawFloat_out_sExp_T_2 = {2'h2,_intAsRawFloat_out_sExp_T_1}; // @[rawFloatFromIN.scala 64:33]
-  RoundAnyRawFNToRecFN_ie6_is32_oe8_os24 roundAnyRawFNToRecFN ( // @[INToRecFN.scala 60:15]
-    .io_in_isZero(roundAnyRawFNToRecFN_io_in_isZero),
-    .io_in_sign(roundAnyRawFNToRecFN_io_in_sign),
-    .io_in_sExp(roundAnyRawFNToRecFN_io_in_sExp),
-    .io_in_sig(roundAnyRawFNToRecFN_io_in_sig),
-    .io_roundingMode(roundAnyRawFNToRecFN_io_roundingMode),
-    .io_out(roundAnyRawFNToRecFN_io_out),
-    .io_exceptionFlags(roundAnyRawFNToRecFN_io_exceptionFlags)
-  );
-  assign io_out = roundAnyRawFNToRecFN_io_out; // @[INToRecFN.scala 73:23]
-  assign io_exceptionFlags = roundAnyRawFNToRecFN_io_exceptionFlags; // @[INToRecFN.scala 74:23]
-  assign roundAnyRawFNToRecFN_io_in_isZero = ~intAsRawFloat_sig[31]; // @[rawFloatFromIN.scala 62:23]
-  assign roundAnyRawFNToRecFN_io_in_sign = io_signedIn & io_in[31]; // @[rawFloatFromIN.scala 51:29]
-  assign roundAnyRawFNToRecFN_io_in_sExp = {1'b0,$signed(_intAsRawFloat_out_sExp_T_2)}; // @[rawFloatFromIN.scala 64:72]
-  assign roundAnyRawFNToRecFN_io_in_sig = {{1'd0}, intAsRawFloat_sig}; // @[rawFloatFromIN.scala 59:23 65:20]
-  assign roundAnyRawFNToRecFN_io_roundingMode = io_roundingMode; // @[INToRecFN.scala 71:44]
-endmodule
-module FPU(
-  input         clock,
-  input         reset,
-  input  [31:0] io_in_0,
-  input  [31:0] io_in_1,
-  input  [31:0] io_in_2,
-  input  [4:0]  io_aluOp,
-  input  [2:0]  io_rm,
-  input         io_div_sqrt_valid,
-  output [31:0] io_out,
-  output        io_exceptions_0,
-  output        io_exceptions_1,
-  output        io_exceptions_2,
-  output        io_exceptions_3,
-  output        io_exceptions_4,
-  output        io_div_sqrt_ready,
-  output        io_div_sqrt_valid_out
-);
-  wire [1:0] MulAddRecFN_e8_s24_io_op; // @[FPU.scala 41:20]
-  wire [32:0] MulAddRecFN_e8_s24_io_a; // @[FPU.scala 41:20]
-  wire [32:0] MulAddRecFN_e8_s24_io_b; // @[FPU.scala 41:20]
-  wire [32:0] MulAddRecFN_e8_s24_io_c; // @[FPU.scala 41:20]
-  wire [2:0] MulAddRecFN_e8_s24_io_roundingMode; // @[FPU.scala 41:20]
-  wire [32:0] MulAddRecFN_e8_s24_io_out; // @[FPU.scala 41:20]
-  wire [4:0] MulAddRecFN_e8_s24_io_exceptionFlags; // @[FPU.scala 41:20]
-  wire  AddRecFN_io_subOp; // @[FPU.scala 42:19]
-  wire [32:0] AddRecFN_io_a; // @[FPU.scala 42:19]
-  wire [32:0] AddRecFN_io_b; // @[FPU.scala 42:19]
-  wire [2:0] AddRecFN_io_roundingMode; // @[FPU.scala 42:19]
-  wire [32:0] AddRecFN_io_out; // @[FPU.scala 42:19]
-  wire [4:0] AddRecFN_io_exceptionFlags; // @[FPU.scala 42:19]
-  wire [32:0] MulRecFN_io_a; // @[FPU.scala 43:19]
-  wire [32:0] MulRecFN_io_b; // @[FPU.scala 43:19]
-  wire [2:0] MulRecFN_io_roundingMode; // @[FPU.scala 43:19]
-  wire [32:0] MulRecFN_io_out; // @[FPU.scala 43:19]
-  wire [4:0] MulRecFN_io_exceptionFlags; // @[FPU.scala 43:19]
-  wire  DivSqrtRecFM_small_e8_s24_clock; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_reset; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_io_inReady; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_io_inValid; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_io_sqrtOp; // @[FPU.scala 44:19]
-  wire [32:0] DivSqrtRecFM_small_e8_s24_io_a; // @[FPU.scala 44:19]
-  wire [32:0] DivSqrtRecFM_small_e8_s24_io_b; // @[FPU.scala 44:19]
-  wire [2:0] DivSqrtRecFM_small_e8_s24_io_roundingMode; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_io_outValid_div; // @[FPU.scala 44:19]
-  wire  DivSqrtRecFM_small_e8_s24_io_outValid_sqrt; // @[FPU.scala 44:19]
-  wire [32:0] DivSqrtRecFM_small_e8_s24_io_out; // @[FPU.scala 44:19]
-  wire [4:0] DivSqrtRecFM_small_e8_s24_io_exceptionFlags; // @[FPU.scala 44:19]
-  wire [32:0] CompareRecFN_io_a; // @[FPU.scala 45:19]
-  wire [32:0] CompareRecFN_io_b; // @[FPU.scala 45:19]
-  wire  CompareRecFN_io_signaling; // @[FPU.scala 45:19]
-  wire  CompareRecFN_io_lt; // @[FPU.scala 45:19]
-  wire  CompareRecFN_io_eq; // @[FPU.scala 45:19]
-  wire  CompareRecFN_io_gt; // @[FPU.scala 45:19]
-  wire [4:0] CompareRecFN_io_exceptionFlags; // @[FPU.scala 45:19]
-  wire [32:0] RecFNToIN_e8_s24_i32_io_in; // @[FPU.scala 46:22]
-  wire [2:0] RecFNToIN_e8_s24_i32_io_roundingMode; // @[FPU.scala 46:22]
-  wire  RecFNToIN_e8_s24_i32_io_signedOut; // @[FPU.scala 46:22]
-  wire [31:0] RecFNToIN_e8_s24_i32_io_out; // @[FPU.scala 46:22]
-  wire [2:0] RecFNToIN_e8_s24_i32_io_intExceptionFlags; // @[FPU.scala 46:22]
-  wire  INToRecFN_i32_e8_s24_io_signedIn; // @[FPU.scala 47:22]
-  wire [31:0] INToRecFN_i32_e8_s24_io_in; // @[FPU.scala 47:22]
-  wire [2:0] INToRecFN_i32_e8_s24_io_roundingMode; // @[FPU.scala 47:22]
-  wire [32:0] INToRecFN_i32_e8_s24_io_out; // @[FPU.scala 47:22]
-  wire [4:0] INToRecFN_i32_e8_s24_io_exceptionFlags; // @[FPU.scala 47:22]
-  wire [7:0] raw_in_expIn = io_in_0[30:23]; // @[rawFloatFromFN.scala 45:19]
-  wire [22:0] raw_in_fractIn = io_in_0[22:0]; // @[rawFloatFromFN.scala 46:21]
-  wire  raw_in_isZeroExpIn = raw_in_expIn == 8'h0; // @[rawFloatFromFN.scala 48:30]
-  wire  raw_in_isZeroFractIn = raw_in_fractIn == 23'h0; // @[rawFloatFromFN.scala 49:34]
-  wire [4:0] _raw_in_normDist_T_23 = raw_in_fractIn[1] ? 5'h15 : 5'h16; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_24 = raw_in_fractIn[2] ? 5'h14 : _raw_in_normDist_T_23; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_25 = raw_in_fractIn[3] ? 5'h13 : _raw_in_normDist_T_24; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_26 = raw_in_fractIn[4] ? 5'h12 : _raw_in_normDist_T_25; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_27 = raw_in_fractIn[5] ? 5'h11 : _raw_in_normDist_T_26; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_28 = raw_in_fractIn[6] ? 5'h10 : _raw_in_normDist_T_27; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_29 = raw_in_fractIn[7] ? 5'hf : _raw_in_normDist_T_28; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_30 = raw_in_fractIn[8] ? 5'he : _raw_in_normDist_T_29; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_31 = raw_in_fractIn[9] ? 5'hd : _raw_in_normDist_T_30; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_32 = raw_in_fractIn[10] ? 5'hc : _raw_in_normDist_T_31; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_33 = raw_in_fractIn[11] ? 5'hb : _raw_in_normDist_T_32; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_34 = raw_in_fractIn[12] ? 5'ha : _raw_in_normDist_T_33; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_35 = raw_in_fractIn[13] ? 5'h9 : _raw_in_normDist_T_34; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_36 = raw_in_fractIn[14] ? 5'h8 : _raw_in_normDist_T_35; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_37 = raw_in_fractIn[15] ? 5'h7 : _raw_in_normDist_T_36; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_38 = raw_in_fractIn[16] ? 5'h6 : _raw_in_normDist_T_37; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_39 = raw_in_fractIn[17] ? 5'h5 : _raw_in_normDist_T_38; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_40 = raw_in_fractIn[18] ? 5'h4 : _raw_in_normDist_T_39; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_41 = raw_in_fractIn[19] ? 5'h3 : _raw_in_normDist_T_40; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_42 = raw_in_fractIn[20] ? 5'h2 : _raw_in_normDist_T_41; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_43 = raw_in_fractIn[21] ? 5'h1 : _raw_in_normDist_T_42; // @[Mux.scala 47:70]
-  wire [4:0] raw_in_normDist = raw_in_fractIn[22] ? 5'h0 : _raw_in_normDist_T_43; // @[Mux.scala 47:70]
-  wire [8:0] _GEN_0 = {{4'd0}, raw_in_normDist}; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _raw_in_adjustedExp_T = _GEN_0 ^ 9'h1ff; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _raw_in_adjustedExp_T_1 = raw_in_isZeroExpIn ? _raw_in_adjustedExp_T : {{1'd0}, raw_in_expIn}; // @[rawFloatFromFN.scala 54:10]
-  wire [1:0] _raw_in_adjustedExp_T_2 = raw_in_isZeroExpIn ? 2'h2 : 2'h1; // @[rawFloatFromFN.scala 58:14]
-  wire [7:0] _GEN_1 = {{6'd0}, _raw_in_adjustedExp_T_2}; // @[rawFloatFromFN.scala 58:9]
-  wire [7:0] _raw_in_adjustedExp_T_3 = 8'h80 | _GEN_1; // @[rawFloatFromFN.scala 58:9]
-  wire [8:0] _GEN_2 = {{1'd0}, _raw_in_adjustedExp_T_3}; // @[rawFloatFromFN.scala 57:9]
-  wire [8:0] raw_in_adjustedExp = _raw_in_adjustedExp_T_1 + _GEN_2; // @[rawFloatFromFN.scala 57:9]
-  wire  raw_in_isSpecial = raw_in_adjustedExp[8:7] == 2'h3; // @[rawFloatFromFN.scala 61:57]
-  wire  raw_in_out_isNaN = raw_in_isSpecial & ~raw_in_isZeroFractIn; // @[rawFloatFromFN.scala 64:28]
-  wire [7:0] raw_in_expIn_1 = io_in_1[30:23]; // @[rawFloatFromFN.scala 45:19]
-  wire [22:0] raw_in_fractIn_1 = io_in_1[22:0]; // @[rawFloatFromFN.scala 46:21]
-  wire  raw_in_isZeroExpIn_1 = raw_in_expIn_1 == 8'h0; // @[rawFloatFromFN.scala 48:30]
-  wire  raw_in_isZeroFractIn_1 = raw_in_fractIn_1 == 23'h0; // @[rawFloatFromFN.scala 49:34]
-  wire [4:0] _raw_in_normDist_T_67 = raw_in_fractIn_1[1] ? 5'h15 : 5'h16; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_68 = raw_in_fractIn_1[2] ? 5'h14 : _raw_in_normDist_T_67; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_69 = raw_in_fractIn_1[3] ? 5'h13 : _raw_in_normDist_T_68; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_70 = raw_in_fractIn_1[4] ? 5'h12 : _raw_in_normDist_T_69; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_71 = raw_in_fractIn_1[5] ? 5'h11 : _raw_in_normDist_T_70; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_72 = raw_in_fractIn_1[6] ? 5'h10 : _raw_in_normDist_T_71; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_73 = raw_in_fractIn_1[7] ? 5'hf : _raw_in_normDist_T_72; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_74 = raw_in_fractIn_1[8] ? 5'he : _raw_in_normDist_T_73; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_75 = raw_in_fractIn_1[9] ? 5'hd : _raw_in_normDist_T_74; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_76 = raw_in_fractIn_1[10] ? 5'hc : _raw_in_normDist_T_75; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_77 = raw_in_fractIn_1[11] ? 5'hb : _raw_in_normDist_T_76; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_78 = raw_in_fractIn_1[12] ? 5'ha : _raw_in_normDist_T_77; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_79 = raw_in_fractIn_1[13] ? 5'h9 : _raw_in_normDist_T_78; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_80 = raw_in_fractIn_1[14] ? 5'h8 : _raw_in_normDist_T_79; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_81 = raw_in_fractIn_1[15] ? 5'h7 : _raw_in_normDist_T_80; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_82 = raw_in_fractIn_1[16] ? 5'h6 : _raw_in_normDist_T_81; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_83 = raw_in_fractIn_1[17] ? 5'h5 : _raw_in_normDist_T_82; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_84 = raw_in_fractIn_1[18] ? 5'h4 : _raw_in_normDist_T_83; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_85 = raw_in_fractIn_1[19] ? 5'h3 : _raw_in_normDist_T_84; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_86 = raw_in_fractIn_1[20] ? 5'h2 : _raw_in_normDist_T_85; // @[Mux.scala 47:70]
-  wire [4:0] _raw_in_normDist_T_87 = raw_in_fractIn_1[21] ? 5'h1 : _raw_in_normDist_T_86; // @[Mux.scala 47:70]
-  wire [4:0] raw_in_normDist_1 = raw_in_fractIn_1[22] ? 5'h0 : _raw_in_normDist_T_87; // @[Mux.scala 47:70]
-  wire [8:0] _GEN_3 = {{4'd0}, raw_in_normDist_1}; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _raw_in_adjustedExp_T_5 = _GEN_3 ^ 9'h1ff; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _raw_in_adjustedExp_T_6 = raw_in_isZeroExpIn_1 ? _raw_in_adjustedExp_T_5 : {{1'd0}, raw_in_expIn_1}; // @[rawFloatFromFN.scala 54:10]
-  wire [1:0] _raw_in_adjustedExp_T_7 = raw_in_isZeroExpIn_1 ? 2'h2 : 2'h1; // @[rawFloatFromFN.scala 58:14]
-  wire [7:0] _GEN_4 = {{6'd0}, _raw_in_adjustedExp_T_7}; // @[rawFloatFromFN.scala 58:9]
-  wire [7:0] _raw_in_adjustedExp_T_8 = 8'h80 | _GEN_4; // @[rawFloatFromFN.scala 58:9]
-  wire [8:0] _GEN_5 = {{1'd0}, _raw_in_adjustedExp_T_8}; // @[rawFloatFromFN.scala 57:9]
-  wire [8:0] raw_in_adjustedExp_1 = _raw_in_adjustedExp_T_6 + _GEN_5; // @[rawFloatFromFN.scala 57:9]
-  wire  raw_in_isSpecial_1 = raw_in_adjustedExp_1[8:7] == 2'h3; // @[rawFloatFromFN.scala 61:57]
-  wire  raw_in_out_1_isNaN = raw_in_isSpecial_1 & ~raw_in_isZeroFractIn_1; // @[rawFloatFromFN.scala 64:28]
-  wire [32:0] _op_out_WIRE_0 = MulAddRecFN_e8_s24_io_out; // @[FPU.scala 51:{23,23}]
-  wire [8:0] op_out_rawIn_exp = _op_out_WIRE_0[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  op_out_rawIn_isZero = op_out_rawIn_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  op_out_rawIn_isSpecial = op_out_rawIn_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  op_out_rawIn__isNaN = op_out_rawIn_isSpecial & op_out_rawIn_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  op_out_rawIn__isInf = op_out_rawIn_isSpecial & ~op_out_rawIn_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  op_out_rawIn__sign = _op_out_WIRE_0[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] op_out_rawIn__sExp = {1'b0,$signed(op_out_rawIn_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _op_out_rawIn_out_sig_T = ~op_out_rawIn_isZero; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] op_out_rawIn__sig = {1'h0,_op_out_rawIn_out_sig_T,_op_out_WIRE_0[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  op_out_isSubnormal = $signed(op_out_rawIn__sExp) < 10'sh82; // @[fNFromRecFN.scala 51:38]
-  wire [4:0] op_out_denormShiftDist = 5'h1 - op_out_rawIn__sExp[4:0]; // @[fNFromRecFN.scala 52:35]
-  wire [23:0] _op_out_denormFract_T_1 = op_out_rawIn__sig[24:1] >> op_out_denormShiftDist; // @[fNFromRecFN.scala 53:42]
-  wire [22:0] op_out_denormFract = _op_out_denormFract_T_1[22:0]; // @[fNFromRecFN.scala 53:60]
-  wire [7:0] _op_out_expOut_T_2 = op_out_rawIn__sExp[7:0] - 8'h81; // @[fNFromRecFN.scala 58:45]
-  wire [7:0] _op_out_expOut_T_3 = op_out_isSubnormal ? 8'h0 : _op_out_expOut_T_2; // @[fNFromRecFN.scala 56:16]
-  wire  _op_out_expOut_T_4 = op_out_rawIn__isNaN | op_out_rawIn__isInf; // @[fNFromRecFN.scala 60:44]
-  wire [7:0] _op_out_expOut_T_6 = _op_out_expOut_T_4 ? 8'hff : 8'h0; // @[Bitwise.scala 77:12]
-  wire [7:0] op_out_expOut = _op_out_expOut_T_3 | _op_out_expOut_T_6; // @[fNFromRecFN.scala 60:15]
-  wire [22:0] _op_out_fractOut_T_1 = op_out_rawIn__isInf ? 23'h0 : op_out_rawIn__sig[22:0]; // @[fNFromRecFN.scala 64:20]
-  wire [22:0] op_out_fractOut = op_out_isSubnormal ? op_out_denormFract : _op_out_fractOut_T_1; // @[fNFromRecFN.scala 62:16]
-  wire [31:0] op_out_0 = {op_out_rawIn__sign,op_out_expOut,op_out_fractOut}; // @[Cat.scala 33:92]
-  wire [32:0] _op_out_WIRE_1 = AddRecFN_io_out; // @[FPU.scala 51:{23,23}]
-  wire [8:0] op_out_rawIn_exp_1 = _op_out_WIRE_1[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  op_out_rawIn_isZero_1 = op_out_rawIn_exp_1[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  op_out_rawIn_isSpecial_1 = op_out_rawIn_exp_1[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  op_out_rawIn_1_isNaN = op_out_rawIn_isSpecial_1 & op_out_rawIn_exp_1[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  op_out_rawIn_1_isInf = op_out_rawIn_isSpecial_1 & ~op_out_rawIn_exp_1[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  op_out_rawIn_1_sign = _op_out_WIRE_1[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] op_out_rawIn_1_sExp = {1'b0,$signed(op_out_rawIn_exp_1)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _op_out_rawIn_out_sig_T_4 = ~op_out_rawIn_isZero_1; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] op_out_rawIn_1_sig = {1'h0,_op_out_rawIn_out_sig_T_4,_op_out_WIRE_1[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  op_out_isSubnormal_1 = $signed(op_out_rawIn_1_sExp) < 10'sh82; // @[fNFromRecFN.scala 51:38]
-  wire [4:0] op_out_denormShiftDist_1 = 5'h1 - op_out_rawIn_1_sExp[4:0]; // @[fNFromRecFN.scala 52:35]
-  wire [23:0] _op_out_denormFract_T_3 = op_out_rawIn_1_sig[24:1] >> op_out_denormShiftDist_1; // @[fNFromRecFN.scala 53:42]
-  wire [22:0] op_out_denormFract_1 = _op_out_denormFract_T_3[22:0]; // @[fNFromRecFN.scala 53:60]
-  wire [7:0] _op_out_expOut_T_9 = op_out_rawIn_1_sExp[7:0] - 8'h81; // @[fNFromRecFN.scala 58:45]
-  wire [7:0] _op_out_expOut_T_10 = op_out_isSubnormal_1 ? 8'h0 : _op_out_expOut_T_9; // @[fNFromRecFN.scala 56:16]
-  wire  _op_out_expOut_T_11 = op_out_rawIn_1_isNaN | op_out_rawIn_1_isInf; // @[fNFromRecFN.scala 60:44]
-  wire [7:0] _op_out_expOut_T_13 = _op_out_expOut_T_11 ? 8'hff : 8'h0; // @[Bitwise.scala 77:12]
-  wire [7:0] op_out_expOut_1 = _op_out_expOut_T_10 | _op_out_expOut_T_13; // @[fNFromRecFN.scala 60:15]
-  wire [22:0] _op_out_fractOut_T_3 = op_out_rawIn_1_isInf ? 23'h0 : op_out_rawIn_1_sig[22:0]; // @[fNFromRecFN.scala 64:20]
-  wire [22:0] op_out_fractOut_1 = op_out_isSubnormal_1 ? op_out_denormFract_1 : _op_out_fractOut_T_3; // @[fNFromRecFN.scala 62:16]
-  wire [31:0] op_out_1 = {op_out_rawIn_1_sign,op_out_expOut_1,op_out_fractOut_1}; // @[Cat.scala 33:92]
-  wire [32:0] _op_out_WIRE_2 = MulRecFN_io_out; // @[FPU.scala 51:{23,23}]
-  wire [8:0] op_out_rawIn_exp_2 = _op_out_WIRE_2[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  op_out_rawIn_isZero_2 = op_out_rawIn_exp_2[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  op_out_rawIn_isSpecial_2 = op_out_rawIn_exp_2[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  op_out_rawIn_2_isNaN = op_out_rawIn_isSpecial_2 & op_out_rawIn_exp_2[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  op_out_rawIn_2_isInf = op_out_rawIn_isSpecial_2 & ~op_out_rawIn_exp_2[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  op_out_rawIn_2_sign = _op_out_WIRE_2[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] op_out_rawIn_2_sExp = {1'b0,$signed(op_out_rawIn_exp_2)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _op_out_rawIn_out_sig_T_8 = ~op_out_rawIn_isZero_2; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] op_out_rawIn_2_sig = {1'h0,_op_out_rawIn_out_sig_T_8,_op_out_WIRE_2[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  op_out_isSubnormal_2 = $signed(op_out_rawIn_2_sExp) < 10'sh82; // @[fNFromRecFN.scala 51:38]
-  wire [4:0] op_out_denormShiftDist_2 = 5'h1 - op_out_rawIn_2_sExp[4:0]; // @[fNFromRecFN.scala 52:35]
-  wire [23:0] _op_out_denormFract_T_5 = op_out_rawIn_2_sig[24:1] >> op_out_denormShiftDist_2; // @[fNFromRecFN.scala 53:42]
-  wire [22:0] op_out_denormFract_2 = _op_out_denormFract_T_5[22:0]; // @[fNFromRecFN.scala 53:60]
-  wire [7:0] _op_out_expOut_T_16 = op_out_rawIn_2_sExp[7:0] - 8'h81; // @[fNFromRecFN.scala 58:45]
-  wire [7:0] _op_out_expOut_T_17 = op_out_isSubnormal_2 ? 8'h0 : _op_out_expOut_T_16; // @[fNFromRecFN.scala 56:16]
-  wire  _op_out_expOut_T_18 = op_out_rawIn_2_isNaN | op_out_rawIn_2_isInf; // @[fNFromRecFN.scala 60:44]
-  wire [7:0] _op_out_expOut_T_20 = _op_out_expOut_T_18 ? 8'hff : 8'h0; // @[Bitwise.scala 77:12]
-  wire [7:0] op_out_expOut_2 = _op_out_expOut_T_17 | _op_out_expOut_T_20; // @[fNFromRecFN.scala 60:15]
-  wire [22:0] _op_out_fractOut_T_5 = op_out_rawIn_2_isInf ? 23'h0 : op_out_rawIn_2_sig[22:0]; // @[fNFromRecFN.scala 64:20]
-  wire [22:0] op_out_fractOut_2 = op_out_isSubnormal_2 ? op_out_denormFract_2 : _op_out_fractOut_T_5; // @[fNFromRecFN.scala 62:16]
-  wire [31:0] op_out_2 = {op_out_rawIn_2_sign,op_out_expOut_2,op_out_fractOut_2}; // @[Cat.scala 33:92]
-  wire [32:0] _op_out_WIRE_3 = DivSqrtRecFM_small_e8_s24_io_out; // @[FPU.scala 51:{23,23}]
-  wire [8:0] op_out_rawIn_exp_3 = _op_out_WIRE_3[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  op_out_rawIn_isZero_3 = op_out_rawIn_exp_3[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  op_out_rawIn_isSpecial_3 = op_out_rawIn_exp_3[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  op_out_rawIn_3_isNaN = op_out_rawIn_isSpecial_3 & op_out_rawIn_exp_3[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  op_out_rawIn_3_isInf = op_out_rawIn_isSpecial_3 & ~op_out_rawIn_exp_3[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  op_out_rawIn_3_sign = _op_out_WIRE_3[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] op_out_rawIn_3_sExp = {1'b0,$signed(op_out_rawIn_exp_3)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _op_out_rawIn_out_sig_T_12 = ~op_out_rawIn_isZero_3; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] op_out_rawIn_3_sig = {1'h0,_op_out_rawIn_out_sig_T_12,_op_out_WIRE_3[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  op_out_isSubnormal_3 = $signed(op_out_rawIn_3_sExp) < 10'sh82; // @[fNFromRecFN.scala 51:38]
-  wire [4:0] op_out_denormShiftDist_3 = 5'h1 - op_out_rawIn_3_sExp[4:0]; // @[fNFromRecFN.scala 52:35]
-  wire [23:0] _op_out_denormFract_T_7 = op_out_rawIn_3_sig[24:1] >> op_out_denormShiftDist_3; // @[fNFromRecFN.scala 53:42]
-  wire [22:0] op_out_denormFract_3 = _op_out_denormFract_T_7[22:0]; // @[fNFromRecFN.scala 53:60]
-  wire [7:0] _op_out_expOut_T_23 = op_out_rawIn_3_sExp[7:0] - 8'h81; // @[fNFromRecFN.scala 58:45]
-  wire [7:0] _op_out_expOut_T_24 = op_out_isSubnormal_3 ? 8'h0 : _op_out_expOut_T_23; // @[fNFromRecFN.scala 56:16]
-  wire  _op_out_expOut_T_25 = op_out_rawIn_3_isNaN | op_out_rawIn_3_isInf; // @[fNFromRecFN.scala 60:44]
-  wire [7:0] _op_out_expOut_T_27 = _op_out_expOut_T_25 ? 8'hff : 8'h0; // @[Bitwise.scala 77:12]
-  wire [7:0] op_out_expOut_3 = _op_out_expOut_T_24 | _op_out_expOut_T_27; // @[fNFromRecFN.scala 60:15]
-  wire [22:0] _op_out_fractOut_T_7 = op_out_rawIn_3_isInf ? 23'h0 : op_out_rawIn_3_sig[22:0]; // @[fNFromRecFN.scala 64:20]
-  wire [22:0] op_out_fractOut_3 = op_out_isSubnormal_3 ? op_out_denormFract_3 : _op_out_fractOut_T_7; // @[fNFromRecFN.scala 62:16]
-  wire [31:0] op_out_3 = {op_out_rawIn_3_sign,op_out_expOut_3,op_out_fractOut_3}; // @[Cat.scala 33:92]
-  wire [32:0] _op_out_WIRE_4 = INToRecFN_i32_e8_s24_io_out; // @[FPU.scala 51:{23,23}]
-  wire [8:0] op_out_rawIn_exp_4 = _op_out_WIRE_4[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  op_out_rawIn_isZero_4 = op_out_rawIn_exp_4[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  op_out_rawIn_isSpecial_4 = op_out_rawIn_exp_4[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  op_out_rawIn_4_isNaN = op_out_rawIn_isSpecial_4 & op_out_rawIn_exp_4[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  op_out_rawIn_4_isInf = op_out_rawIn_isSpecial_4 & ~op_out_rawIn_exp_4[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  op_out_rawIn_4_sign = _op_out_WIRE_4[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] op_out_rawIn_4_sExp = {1'b0,$signed(op_out_rawIn_exp_4)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _op_out_rawIn_out_sig_T_16 = ~op_out_rawIn_isZero_4; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] op_out_rawIn_4_sig = {1'h0,_op_out_rawIn_out_sig_T_16,_op_out_WIRE_4[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  op_out_isSubnormal_4 = $signed(op_out_rawIn_4_sExp) < 10'sh82; // @[fNFromRecFN.scala 51:38]
-  wire [4:0] op_out_denormShiftDist_4 = 5'h1 - op_out_rawIn_4_sExp[4:0]; // @[fNFromRecFN.scala 52:35]
-  wire [23:0] _op_out_denormFract_T_9 = op_out_rawIn_4_sig[24:1] >> op_out_denormShiftDist_4; // @[fNFromRecFN.scala 53:42]
-  wire [22:0] op_out_denormFract_4 = _op_out_denormFract_T_9[22:0]; // @[fNFromRecFN.scala 53:60]
-  wire [7:0] _op_out_expOut_T_30 = op_out_rawIn_4_sExp[7:0] - 8'h81; // @[fNFromRecFN.scala 58:45]
-  wire [7:0] _op_out_expOut_T_31 = op_out_isSubnormal_4 ? 8'h0 : _op_out_expOut_T_30; // @[fNFromRecFN.scala 56:16]
-  wire  _op_out_expOut_T_32 = op_out_rawIn_4_isNaN | op_out_rawIn_4_isInf; // @[fNFromRecFN.scala 60:44]
-  wire [7:0] _op_out_expOut_T_34 = _op_out_expOut_T_32 ? 8'hff : 8'h0; // @[Bitwise.scala 77:12]
-  wire [7:0] op_out_expOut_4 = _op_out_expOut_T_31 | _op_out_expOut_T_34; // @[fNFromRecFN.scala 60:15]
-  wire [22:0] _op_out_fractOut_T_9 = op_out_rawIn_4_isInf ? 23'h0 : op_out_rawIn_4_sig[22:0]; // @[fNFromRecFN.scala 64:20]
-  wire [22:0] op_out_fractOut_4 = op_out_isSubnormal_4 ? op_out_denormFract_4 : _op_out_fractOut_T_9; // @[fNFromRecFN.scala 62:16]
-  wire [31:0] op_out_4 = {op_out_rawIn_4_sign,op_out_expOut_4,op_out_fractOut_4}; // @[Cat.scala 33:92]
-  wire  rawIn_sign = io_in_2[31]; // @[rawFloatFromFN.scala 44:18]
-  wire [7:0] rawIn_expIn = io_in_2[30:23]; // @[rawFloatFromFN.scala 45:19]
-  wire [22:0] rawIn_fractIn = io_in_2[22:0]; // @[rawFloatFromFN.scala 46:21]
-  wire  rawIn_isZeroExpIn = rawIn_expIn == 8'h0; // @[rawFloatFromFN.scala 48:30]
-  wire  rawIn_isZeroFractIn = rawIn_fractIn == 23'h0; // @[rawFloatFromFN.scala 49:34]
-  wire [4:0] _rawIn_normDist_T_23 = rawIn_fractIn[1] ? 5'h15 : 5'h16; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_24 = rawIn_fractIn[2] ? 5'h14 : _rawIn_normDist_T_23; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_25 = rawIn_fractIn[3] ? 5'h13 : _rawIn_normDist_T_24; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_26 = rawIn_fractIn[4] ? 5'h12 : _rawIn_normDist_T_25; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_27 = rawIn_fractIn[5] ? 5'h11 : _rawIn_normDist_T_26; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_28 = rawIn_fractIn[6] ? 5'h10 : _rawIn_normDist_T_27; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_29 = rawIn_fractIn[7] ? 5'hf : _rawIn_normDist_T_28; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_30 = rawIn_fractIn[8] ? 5'he : _rawIn_normDist_T_29; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_31 = rawIn_fractIn[9] ? 5'hd : _rawIn_normDist_T_30; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_32 = rawIn_fractIn[10] ? 5'hc : _rawIn_normDist_T_31; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_33 = rawIn_fractIn[11] ? 5'hb : _rawIn_normDist_T_32; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_34 = rawIn_fractIn[12] ? 5'ha : _rawIn_normDist_T_33; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_35 = rawIn_fractIn[13] ? 5'h9 : _rawIn_normDist_T_34; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_36 = rawIn_fractIn[14] ? 5'h8 : _rawIn_normDist_T_35; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_37 = rawIn_fractIn[15] ? 5'h7 : _rawIn_normDist_T_36; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_38 = rawIn_fractIn[16] ? 5'h6 : _rawIn_normDist_T_37; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_39 = rawIn_fractIn[17] ? 5'h5 : _rawIn_normDist_T_38; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_40 = rawIn_fractIn[18] ? 5'h4 : _rawIn_normDist_T_39; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_41 = rawIn_fractIn[19] ? 5'h3 : _rawIn_normDist_T_40; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_42 = rawIn_fractIn[20] ? 5'h2 : _rawIn_normDist_T_41; // @[Mux.scala 47:70]
-  wire [4:0] _rawIn_normDist_T_43 = rawIn_fractIn[21] ? 5'h1 : _rawIn_normDist_T_42; // @[Mux.scala 47:70]
-  wire [4:0] rawIn_normDist = rawIn_fractIn[22] ? 5'h0 : _rawIn_normDist_T_43; // @[Mux.scala 47:70]
-  wire [53:0] _GEN_58 = {{31'd0}, rawIn_fractIn}; // @[rawFloatFromFN.scala 52:33]
-  wire [53:0] _rawIn_subnormFract_T = _GEN_58 << rawIn_normDist; // @[rawFloatFromFN.scala 52:33]
-  wire [22:0] rawIn_subnormFract = {_rawIn_subnormFract_T[21:0], 1'h0}; // @[rawFloatFromFN.scala 52:64]
-  wire [8:0] _GEN_6 = {{4'd0}, rawIn_normDist}; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _rawIn_adjustedExp_T = _GEN_6 ^ 9'h1ff; // @[rawFloatFromFN.scala 55:18]
-  wire [8:0] _rawIn_adjustedExp_T_1 = rawIn_isZeroExpIn ? _rawIn_adjustedExp_T : {{1'd0}, rawIn_expIn}; // @[rawFloatFromFN.scala 54:10]
-  wire [1:0] _rawIn_adjustedExp_T_2 = rawIn_isZeroExpIn ? 2'h2 : 2'h1; // @[rawFloatFromFN.scala 58:14]
-  wire [7:0] _GEN_7 = {{6'd0}, _rawIn_adjustedExp_T_2}; // @[rawFloatFromFN.scala 58:9]
-  wire [7:0] _rawIn_adjustedExp_T_3 = 8'h80 | _GEN_7; // @[rawFloatFromFN.scala 58:9]
-  wire [8:0] _GEN_8 = {{1'd0}, _rawIn_adjustedExp_T_3}; // @[rawFloatFromFN.scala 57:9]
-  wire [8:0] rawIn_adjustedExp = _rawIn_adjustedExp_T_1 + _GEN_8; // @[rawFloatFromFN.scala 57:9]
-  wire  rawIn_isZero = rawIn_isZeroExpIn & rawIn_isZeroFractIn; // @[rawFloatFromFN.scala 60:30]
-  wire  rawIn_isSpecial = rawIn_adjustedExp[8:7] == 2'h3; // @[rawFloatFromFN.scala 61:57]
-  wire  rawIn__isNaN = rawIn_isSpecial & ~rawIn_isZeroFractIn; // @[rawFloatFromFN.scala 64:28]
-  wire [9:0] rawIn__sExp = {1'b0,$signed(rawIn_adjustedExp)}; // @[rawFloatFromFN.scala 68:42]
-  wire  _rawIn_out_sig_T = ~rawIn_isZero; // @[rawFloatFromFN.scala 70:19]
-  wire [22:0] _rawIn_out_sig_T_2 = rawIn_isZeroExpIn ? rawIn_subnormFract : rawIn_fractIn; // @[rawFloatFromFN.scala 70:33]
-  wire [24:0] rawIn__sig = {1'h0,_rawIn_out_sig_T,_rawIn_out_sig_T_2}; // @[rawFloatFromFN.scala 70:27]
-  wire [2:0] _T_1 = rawIn_isZero ? 3'h0 : rawIn__sExp[8:6]; // @[recFNFromFN.scala 48:15]
-  wire [2:0] _GEN_9 = {{2'd0}, rawIn__isNaN}; // @[recFNFromFN.scala 48:76]
-  wire [2:0] _T_3 = _T_1 | _GEN_9; // @[recFNFromFN.scala 48:76]
-  wire [9:0] _T_6 = {rawIn_sign,_T_3,rawIn__sExp[5:0]}; // @[recFNFromFN.scala 49:45]
-  wire [1:0] _T_12 = 5'h3 == io_aluOp ? 2'h2 : {{1'd0}, 5'h2 == io_aluOp}; // @[Mux.scala 81:58]
-  wire  _T_15 = io_aluOp == 5'h6; // @[FPU.scala 65:25]
-  wire  _T_17 = io_aluOp == 5'h13; // @[FPU.scala 68:44]
-  wire  _T_18 = io_aluOp == 5'h14; // @[FPU.scala 68:44]
-  wire  rawIn_sign_1 = io_in_0[31]; // @[rawFloatFromFN.scala 44:18]
-  wire [53:0] _GEN_59 = {{31'd0}, raw_in_fractIn}; // @[rawFloatFromFN.scala 52:33]
-  wire [53:0] _rawIn_subnormFract_T_2 = _GEN_59 << raw_in_normDist; // @[rawFloatFromFN.scala 52:33]
-  wire [22:0] rawIn_subnormFract_1 = {_rawIn_subnormFract_T_2[21:0], 1'h0}; // @[rawFloatFromFN.scala 52:64]
-  wire  rawIn_isZero_1 = raw_in_isZeroExpIn & raw_in_isZeroFractIn; // @[rawFloatFromFN.scala 60:30]
-  wire [9:0] rawIn_1_sExp = {1'b0,$signed(raw_in_adjustedExp)}; // @[rawFloatFromFN.scala 68:42]
-  wire  _rawIn_out_sig_T_4 = ~rawIn_isZero_1; // @[rawFloatFromFN.scala 70:19]
-  wire [22:0] _rawIn_out_sig_T_6 = raw_in_isZeroExpIn ? rawIn_subnormFract_1 : raw_in_fractIn; // @[rawFloatFromFN.scala 70:33]
-  wire [24:0] rawIn_1_sig = {1'h0,_rawIn_out_sig_T_4,_rawIn_out_sig_T_6}; // @[rawFloatFromFN.scala 70:27]
-  wire [2:0] _T_21 = rawIn_isZero_1 ? 3'h0 : rawIn_1_sExp[8:6]; // @[recFNFromFN.scala 48:15]
-  wire [2:0] _GEN_13 = {{2'd0}, raw_in_out_isNaN}; // @[recFNFromFN.scala 48:76]
-  wire [2:0] _T_23 = _T_21 | _GEN_13; // @[recFNFromFN.scala 48:76]
-  wire [9:0] _T_26 = {rawIn_sign_1,_T_23,rawIn_1_sExp[5:0]}; // @[recFNFromFN.scala 49:45]
-  wire [32:0] _T_28 = {rawIn_sign_1,_T_23,rawIn_1_sExp[5:0],rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  wire  _T_29 = io_aluOp == 5'hf; // @[FPU.scala 70:32]
-  wire  _T_30 = io_aluOp == 5'h16; // @[FPU.scala 71:31]
-  wire  _io_div_sqrt_valid_out_T = DivSqrtRecFM_small_e8_s24_io_outValid_div |
-    DivSqrtRecFM_small_e8_s24_io_outValid_sqrt; // @[FPU.scala 73:45]
-  wire  rawIn_sign_3 = io_in_1[31]; // @[rawFloatFromFN.scala 44:18]
-  wire [53:0] _GEN_61 = {{31'd0}, raw_in_fractIn_1}; // @[rawFloatFromFN.scala 52:33]
-  wire [53:0] _rawIn_subnormFract_T_6 = _GEN_61 << raw_in_normDist_1; // @[rawFloatFromFN.scala 52:33]
-  wire [22:0] rawIn_subnormFract_3 = {_rawIn_subnormFract_T_6[21:0], 1'h0}; // @[rawFloatFromFN.scala 52:64]
-  wire  rawIn_isZero_3 = raw_in_isZeroExpIn_1 & raw_in_isZeroFractIn_1; // @[rawFloatFromFN.scala 60:30]
-  wire [9:0] rawIn_3_sExp = {1'b0,$signed(raw_in_adjustedExp_1)}; // @[rawFloatFromFN.scala 68:42]
-  wire  _rawIn_out_sig_T_12 = ~rawIn_isZero_3; // @[rawFloatFromFN.scala 70:19]
-  wire [22:0] _rawIn_out_sig_T_14 = raw_in_isZeroExpIn_1 ? rawIn_subnormFract_3 : raw_in_fractIn_1; // @[rawFloatFromFN.scala 70:33]
-  wire [24:0] rawIn_3_sig = {1'h0,_rawIn_out_sig_T_12,_rawIn_out_sig_T_14}; // @[rawFloatFromFN.scala 70:27]
-  wire [2:0] _T_41 = rawIn_isZero_3 ? 3'h0 : rawIn_3_sExp[8:6]; // @[recFNFromFN.scala 48:15]
-  wire [2:0] _GEN_21 = {{2'd0}, raw_in_out_1_isNaN}; // @[recFNFromFN.scala 48:76]
-  wire [2:0] _T_43 = _T_41 | _GEN_21; // @[recFNFromFN.scala 48:76]
-  wire [9:0] _T_46 = {rawIn_sign_3,_T_43,rawIn_3_sExp[5:0]}; // @[recFNFromFN.scala 49:45]
-  wire  _io_out_T_6 = io_aluOp == 5'h1 | io_aluOp == 5'h2 | io_aluOp == 5'h3 | io_aluOp == 5'h4; // @[FPU.scala 111:46]
-  wire  _io_out_T_9 = io_aluOp == 5'h5 | _T_15; // @[FPU.scala 111:46]
-  wire  _io_out_T_10 = io_aluOp == 5'h7; // @[FPU.scala 111:28]
-  wire  _io_out_T_11 = io_aluOp == 5'ha; // @[FPU.scala 113:20]
-  wire  _io_out_T_14 = ~rawIn_sign_3; // @[FPU.scala 16:5]
-  wire  _io_out_T_17 = rawIn_sign_1 ^ rawIn_sign_3; // @[FPU.scala 17:13]
-  wire [31:0] _io_out_T_19 = {rawIn_sign_3,io_in_0[30:0]}; // @[FPU.scala 19:33]
-  wire [31:0] _io_out_T_21 = {_io_out_T_14,io_in_0[30:0]}; // @[FPU.scala 19:33]
-  wire [31:0] _io_out_T_23 = {_io_out_T_17,io_in_0[30:0]}; // @[FPU.scala 19:33]
-  wire  _io_out_T_30 = io_aluOp == 5'hb; // @[FPU.scala 113:20]
-  wire  _io_out_T_49 = io_aluOp == 5'hc; // @[FPU.scala 113:20]
-  wire  _io_out_T_68 = io_aluOp == 5'hd; // @[FPU.scala 115:20]
-  wire [31:0] _io_out_T_70 = CompareRecFN_io_eq | CompareRecFN_io_lt ? io_in_0 : io_in_1; // @[FPU.scala 116:10]
-  wire  _io_out_T_71 = raw_in_out_isNaN & raw_in_out_1_isNaN; // @[FPU.scala 117:26]
-  wire  _io_out_T_74 = io_in_0 == 32'h80000000 | io_in_1 == 32'h80000000; // @[FPU.scala 121:56]
-  wire  _io_out_T_77 = io_in_0 == 32'h0 | io_in_1 == 32'h0; // @[FPU.scala 122:56]
-  wire  _io_out_T_78 = _io_out_T_74 & _io_out_T_77; // @[FPU.scala 123:20]
-  wire [31:0] _io_out_T_79 = _io_out_T_78 ? 32'h80000000 : _io_out_T_70; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_80 = raw_in_out_1_isNaN ? io_in_0 : _io_out_T_79; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_81 = raw_in_out_isNaN ? io_in_1 : _io_out_T_80; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_82 = _io_out_T_71 ? 32'h7fc00000 : _io_out_T_81; // @[Mux.scala 101:16]
-  wire  _io_out_T_83 = io_aluOp == 5'he; // @[FPU.scala 115:20]
-  wire [31:0] _io_out_T_85 = CompareRecFN_io_eq | CompareRecFN_io_gt ? io_in_0 : io_in_1; // @[FPU.scala 116:10]
-  wire [31:0] _io_out_T_94 = _io_out_T_78 ? 32'h0 : _io_out_T_85; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_95 = raw_in_out_1_isNaN ? io_in_0 : _io_out_T_94; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_96 = raw_in_out_isNaN ? io_in_1 : _io_out_T_95; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_97 = _io_out_T_71 ? 32'h7fc00000 : _io_out_T_96; // @[Mux.scala 101:16]
-  wire  _io_out_T_99 = io_aluOp == 5'h10; // @[FPU.scala 127:20]
-  wire  _io_out_T_100 = io_aluOp == 5'h11; // @[FPU.scala 129:20]
-  wire  _io_out_T_101 = io_aluOp == 5'h18; // @[FPU.scala 129:20]
-  wire  _io_out_T_102 = ~CompareRecFN_io_gt; // @[FPU.scala 130:31]
-  wire  _io_out_T_103 = io_aluOp == 5'h12; // @[FPU.scala 131:20]
-  wire  _io_out_T_105 = raw_in_out_isNaN | raw_in_out_1_isNaN ? 1'h0 : CompareRecFN_io_eq; // @[FPU.scala 131:45]
-  wire  _io_out_T_108 = raw_in_out_isNaN | raw_in_out_1_isNaN ? 1'h0 : CompareRecFN_io_lt; // @[FPU.scala 131:45]
-  wire  _io_out_T_111 = raw_in_out_isNaN | raw_in_out_1_isNaN ? 1'h0 : _io_out_T_102; // @[FPU.scala 131:45]
-  wire  _io_out_T_112 = io_aluOp == 5'h15; // @[FPU.scala 132:25]
-  wire [8:0] io_out_rawIn_exp = _T_28[31:23]; // @[rawFloatFromRecFN.scala 51:21]
-  wire  io_out_rawIn_isZero_1 = io_out_rawIn_exp[8:6] == 3'h0; // @[rawFloatFromRecFN.scala 52:53]
-  wire  io_out_rawIn_isSpecial_1 = io_out_rawIn_exp[8:7] == 2'h3; // @[rawFloatFromRecFN.scala 53:53]
-  wire  io_out_rawIn_1_isNaN = io_out_rawIn_isSpecial_1 & io_out_rawIn_exp[6]; // @[rawFloatFromRecFN.scala 56:33]
-  wire  io_out_rawIn_1_isInf = io_out_rawIn_isSpecial_1 & ~io_out_rawIn_exp[6]; // @[rawFloatFromRecFN.scala 57:33]
-  wire  io_out_rawIn_1_sign = _T_28[32]; // @[rawFloatFromRecFN.scala 59:25]
-  wire [9:0] io_out_rawIn_1_sExp = {1'b0,$signed(io_out_rawIn_exp)}; // @[rawFloatFromRecFN.scala 60:27]
-  wire  _io_out_rawIn_out_sig_T_4 = ~io_out_rawIn_isZero_1; // @[rawFloatFromRecFN.scala 61:35]
-  wire [24:0] io_out_rawIn_1_sig = {1'h0,_io_out_rawIn_out_sig_T_4,_T_28[22:0]}; // @[rawFloatFromRecFN.scala 61:44]
-  wire  io_out_isSigNaN = io_out_rawIn_1_isNaN & ~io_out_rawIn_1_sig[22]; // @[common.scala 82:46]
-  wire  io_out_isFiniteNonzero = ~io_out_rawIn_1_isNaN & ~io_out_rawIn_1_isInf & _io_out_rawIn_out_sig_T_4; // @[classifyRecFN.scala 50:68]
-  wire  io_out_isSubnormal = $signed(io_out_rawIn_1_sExp) < 10'sh82; // @[classifyRecFN.scala 51:44]
-  wire  _io_out_T_123 = io_out_rawIn_1_isNaN & ~io_out_isSigNaN; // @[classifyRecFN.scala 54:22]
-  wire  _io_out_T_125 = ~io_out_rawIn_1_sign; // @[classifyRecFN.scala 56:10]
-  wire  _io_out_T_126 = ~io_out_rawIn_1_sign & io_out_rawIn_1_isInf; // @[classifyRecFN.scala 56:23]
-  wire  _io_out_T_129 = _io_out_T_125 & io_out_isFiniteNonzero; // @[classifyRecFN.scala 57:23]
-  wire  _io_out_T_130 = ~io_out_isSubnormal; // @[classifyRecFN.scala 57:45]
-  wire  _io_out_T_131 = _io_out_T_125 & io_out_isFiniteNonzero & ~io_out_isSubnormal; // @[classifyRecFN.scala 57:42]
-  wire  _io_out_T_135 = _io_out_T_129 & io_out_isSubnormal; // @[classifyRecFN.scala 58:42]
-  wire  _io_out_T_138 = _io_out_T_125 & io_out_rawIn_isZero_1; // @[classifyRecFN.scala 59:23]
-  wire  _io_out_T_140 = io_out_rawIn_1_sign & io_out_rawIn_isZero_1; // @[classifyRecFN.scala 60:23]
-  wire  _io_out_T_142 = io_out_rawIn_1_sign & io_out_isFiniteNonzero; // @[classifyRecFN.scala 61:23]
-  wire  _io_out_T_143 = io_out_rawIn_1_sign & io_out_isFiniteNonzero & io_out_isSubnormal; // @[classifyRecFN.scala 61:42]
-  wire  _io_out_T_147 = _io_out_T_142 & _io_out_T_130; // @[classifyRecFN.scala 62:42]
-  wire  _io_out_T_149 = io_out_rawIn_1_sign & io_out_rawIn_1_isInf; // @[classifyRecFN.scala 63:23]
-  wire [9:0] _io_out_T_150 = {_io_out_T_123,io_out_isSigNaN,_io_out_T_126,_io_out_T_131,_io_out_T_135,_io_out_T_138,
-    _io_out_T_140,_io_out_T_143,_io_out_T_147,_io_out_T_149}; // @[classifyRecFN.scala 62:60]
-  wire  _io_out_T_152 = io_aluOp == 5'h17; // @[FPU.scala 137:20]
-  wire [31:0] _io_out_T_154 = _io_div_sqrt_valid_out_T ? op_out_3 : 32'h0; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_155 = _io_out_T_152 ? op_out_4 : _io_out_T_154; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_156 = _T_30 ? op_out_4 : _io_out_T_155; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_157 = _io_out_T_112 ? {{22'd0}, _io_out_T_150} : _io_out_T_156; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_158 = _T_18 ? {{31'd0}, _io_out_T_111} : _io_out_T_157; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_159 = _T_17 ? {{31'd0}, _io_out_T_108} : _io_out_T_158; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_160 = _io_out_T_103 ? {{31'd0}, _io_out_T_105} : _io_out_T_159; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_161 = _io_out_T_101 ? io_in_0 : _io_out_T_160; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_162 = _io_out_T_100 ? io_in_0 : _io_out_T_161; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_163 = _io_out_T_99 ? RecFNToIN_e8_s24_i32_io_out : _io_out_T_162; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_164 = _T_29 ? RecFNToIN_e8_s24_i32_io_out : _io_out_T_163; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_165 = _io_out_T_83 ? _io_out_T_97 : _io_out_T_164; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_166 = _io_out_T_68 ? _io_out_T_82 : _io_out_T_165; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_167 = _io_out_T_49 ? _io_out_T_23 : _io_out_T_166; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_168 = _io_out_T_30 ? _io_out_T_21 : _io_out_T_167; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_169 = _io_out_T_11 ? _io_out_T_19 : _io_out_T_168; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_170 = _io_out_T_10 ? op_out_2 : _io_out_T_169; // @[Mux.scala 101:16]
-  wire [31:0] _io_out_T_171 = _io_out_T_9 ? op_out_1 : _io_out_T_170; // @[Mux.scala 101:16]
-  wire  _T_140 = _io_out_T_68 | _io_out_T_83 | _io_out_T_103 | _T_17 | _T_18; // @[FPU.scala 147:46]
-  wire  _T_143 = _T_30 | _io_out_T_152; // @[FPU.scala 147:46]
-  wire  _T_147 = RecFNToIN_e8_s24_i32_io_intExceptionFlags[2] | RecFNToIN_e8_s24_i32_io_intExceptionFlags[1]; // @[FPU.scala 150:36]
-  wire [4:0] _T_152 = {_T_147,1'h0,1'h0,1'h0,RecFNToIN_e8_s24_i32_io_intExceptionFlags[0]}; // @[FPU.scala 150:88]
-  wire [4:0] _T_163 = _io_div_sqrt_valid_out_T ? DivSqrtRecFM_small_e8_s24_io_exceptionFlags : 5'h0; // @[Mux.scala 101:16]
-  wire [4:0] _T_164 = _io_out_T_99 ? _T_152 : _T_163; // @[Mux.scala 101:16]
-  wire [4:0] _T_165 = _T_29 ? _T_152 : _T_164; // @[Mux.scala 101:16]
-  wire [4:0] _T_166 = _T_143 ? INToRecFN_i32_e8_s24_io_exceptionFlags : _T_165; // @[Mux.scala 101:16]
-  wire [4:0] _T_167 = _T_140 ? CompareRecFN_io_exceptionFlags : _T_166; // @[Mux.scala 101:16]
-  wire [4:0] _T_168 = _io_out_T_10 ? MulRecFN_io_exceptionFlags : _T_167; // @[Mux.scala 101:16]
-  wire [4:0] _T_169 = _io_out_T_9 ? AddRecFN_io_exceptionFlags : _T_168; // @[Mux.scala 101:16]
-  wire [4:0] _T_170 = _io_out_T_6 ? MulAddRecFN_e8_s24_io_exceptionFlags : _T_169; // @[Mux.scala 101:16]
-  MulAddRecFN_e8_s24 MulAddRecFN_e8_s24 ( // @[FPU.scala 41:20]
-    .io_op(MulAddRecFN_e8_s24_io_op),
-    .io_a(MulAddRecFN_e8_s24_io_a),
-    .io_b(MulAddRecFN_e8_s24_io_b),
-    .io_c(MulAddRecFN_e8_s24_io_c),
-    .io_roundingMode(MulAddRecFN_e8_s24_io_roundingMode),
-    .io_out(MulAddRecFN_e8_s24_io_out),
-    .io_exceptionFlags(MulAddRecFN_e8_s24_io_exceptionFlags)
-  );
-  AddRecFN AddRecFN ( // @[FPU.scala 42:19]
-    .io_subOp(AddRecFN_io_subOp),
-    .io_a(AddRecFN_io_a),
-    .io_b(AddRecFN_io_b),
-    .io_roundingMode(AddRecFN_io_roundingMode),
-    .io_out(AddRecFN_io_out),
-    .io_exceptionFlags(AddRecFN_io_exceptionFlags)
-  );
-  MulRecFN MulRecFN ( // @[FPU.scala 43:19]
-    .io_a(MulRecFN_io_a),
-    .io_b(MulRecFN_io_b),
-    .io_roundingMode(MulRecFN_io_roundingMode),
-    .io_out(MulRecFN_io_out),
-    .io_exceptionFlags(MulRecFN_io_exceptionFlags)
-  );
-  DivSqrtRecFM_small_e8_s24 DivSqrtRecFM_small_e8_s24 ( // @[FPU.scala 44:19]
-    .clock(DivSqrtRecFM_small_e8_s24_clock),
-    .reset(DivSqrtRecFM_small_e8_s24_reset),
-    .io_inReady(DivSqrtRecFM_small_e8_s24_io_inReady),
-    .io_inValid(DivSqrtRecFM_small_e8_s24_io_inValid),
-    .io_sqrtOp(DivSqrtRecFM_small_e8_s24_io_sqrtOp),
-    .io_a(DivSqrtRecFM_small_e8_s24_io_a),
-    .io_b(DivSqrtRecFM_small_e8_s24_io_b),
-    .io_roundingMode(DivSqrtRecFM_small_e8_s24_io_roundingMode),
-    .io_outValid_div(DivSqrtRecFM_small_e8_s24_io_outValid_div),
-    .io_outValid_sqrt(DivSqrtRecFM_small_e8_s24_io_outValid_sqrt),
-    .io_out(DivSqrtRecFM_small_e8_s24_io_out),
-    .io_exceptionFlags(DivSqrtRecFM_small_e8_s24_io_exceptionFlags)
-  );
-  CompareRecFN CompareRecFN ( // @[FPU.scala 45:19]
-    .io_a(CompareRecFN_io_a),
-    .io_b(CompareRecFN_io_b),
-    .io_signaling(CompareRecFN_io_signaling),
-    .io_lt(CompareRecFN_io_lt),
-    .io_eq(CompareRecFN_io_eq),
-    .io_gt(CompareRecFN_io_gt),
-    .io_exceptionFlags(CompareRecFN_io_exceptionFlags)
-  );
-  RecFNToIN_e8_s24_i32 RecFNToIN_e8_s24_i32 ( // @[FPU.scala 46:22]
-    .io_in(RecFNToIN_e8_s24_i32_io_in),
-    .io_roundingMode(RecFNToIN_e8_s24_i32_io_roundingMode),
-    .io_signedOut(RecFNToIN_e8_s24_i32_io_signedOut),
-    .io_out(RecFNToIN_e8_s24_i32_io_out),
-    .io_intExceptionFlags(RecFNToIN_e8_s24_i32_io_intExceptionFlags)
-  );
-  INToRecFN_i32_e8_s24 INToRecFN_i32_e8_s24 ( // @[FPU.scala 47:22]
-    .io_signedIn(INToRecFN_i32_e8_s24_io_signedIn),
-    .io_in(INToRecFN_i32_e8_s24_io_in),
-    .io_roundingMode(INToRecFN_i32_e8_s24_io_roundingMode),
-    .io_out(INToRecFN_i32_e8_s24_io_out),
-    .io_exceptionFlags(INToRecFN_i32_e8_s24_io_exceptionFlags)
-  );
-  assign io_out = _io_out_T_6 ? op_out_0 : _io_out_T_171; // @[Mux.scala 101:16]
-  assign io_exceptions_0 = _T_170[0]; // @[FPU.scala 152:79]
-  assign io_exceptions_1 = _T_170[1]; // @[FPU.scala 152:79]
-  assign io_exceptions_2 = _T_170[2]; // @[FPU.scala 152:79]
-  assign io_exceptions_3 = _T_170[3]; // @[FPU.scala 152:79]
-  assign io_exceptions_4 = _T_170[4]; // @[FPU.scala 152:79]
-  assign io_div_sqrt_ready = DivSqrtRecFM_small_e8_s24_io_inReady; // @[FPU.scala 105:21]
-  assign io_div_sqrt_valid_out = DivSqrtRecFM_small_e8_s24_io_outValid_div | DivSqrtRecFM_small_e8_s24_io_outValid_sqrt; // @[FPU.scala 73:45]
-  assign MulAddRecFN_e8_s24_io_op = 5'h4 == io_aluOp ? 2'h3 : _T_12; // @[Mux.scala 81:58]
-  assign MulAddRecFN_e8_s24_io_a = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign MulAddRecFN_e8_s24_io_b = {_T_46,rawIn_3_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign MulAddRecFN_e8_s24_io_c = {_T_6,rawIn__sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign MulAddRecFN_e8_s24_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-  assign AddRecFN_io_subOp = io_aluOp == 5'h6; // @[FPU.scala 65:25]
-  assign AddRecFN_io_a = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign AddRecFN_io_b = {_T_46,rawIn_3_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign AddRecFN_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-  assign MulRecFN_io_a = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign MulRecFN_io_b = {_T_46,rawIn_3_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign MulRecFN_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-  assign DivSqrtRecFM_small_e8_s24_clock = clock;
-  assign DivSqrtRecFM_small_e8_s24_reset = reset;
-  assign DivSqrtRecFM_small_e8_s24_io_inValid = io_div_sqrt_valid; // @[FPU.scala 66:15]
-  assign DivSqrtRecFM_small_e8_s24_io_sqrtOp = io_aluOp == 5'h9; // @[FPU.scala 67:26]
-  assign DivSqrtRecFM_small_e8_s24_io_a = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign DivSqrtRecFM_small_e8_s24_io_b = {_T_46,rawIn_3_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign DivSqrtRecFM_small_e8_s24_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-  assign CompareRecFN_io_a = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign CompareRecFN_io_b = {_T_46,rawIn_3_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign CompareRecFN_io_signaling = io_aluOp == 5'h13 | io_aluOp == 5'h14; // @[FPU.scala 68:63]
-  assign RecFNToIN_e8_s24_i32_io_in = {_T_26,rawIn_1_sig[22:0]}; // @[recFNFromFN.scala 50:41]
-  assign RecFNToIN_e8_s24_i32_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-  assign RecFNToIN_e8_s24_i32_io_signedOut = io_aluOp == 5'hf; // @[FPU.scala 70:32]
-  assign INToRecFN_i32_e8_s24_io_signedIn = io_aluOp == 5'h16; // @[FPU.scala 71:31]
-  assign INToRecFN_i32_e8_s24_io_in = io_in_0; // @[FPU.scala 72:13]
-  assign INToRecFN_i32_e8_s24_io_roundingMode = io_rm; // @[FPU.scala 102:26]
-endmodule
 module Execute(
   input         clock,
   input         reset,
@@ -5697,9 +2525,7 @@ module Execute(
   input  [63:0] io_mem_result,
   input  [63:0] io_wb_result,
   input         io_ex_mem_regWrite_0,
-  input         io_ex_mem_regWrite_1,
   input         io_mem_wb_regWrite_0,
-  input         io_mem_wb_regWrite_1,
   input  [31:0] io_id_ex_ins,
   input  [31:0] io_ex_mem_ins,
   input  [31:0] io_mem_wb_ins,
@@ -5713,18 +2539,6 @@ module Execute(
   output [63:0] io_ALUresult,
   output        io_stall,
   output [63:0] io_rs1_rdata,
-  input         io_f_read_0,
-  input         io_f_read_1,
-  input         io_f_read_2,
-  input  [63:0] io_readData3,
-  input  [31:0] io_fcsr_o_data,
-  input         io_is_f_i,
-  output        io_is_f_o,
-  output        io_exceptions_0,
-  output        io_exceptions_1,
-  output        io_exceptions_2,
-  output        io_exceptions_3,
-  output        io_exceptions_4,
   input  [63:0] io_amo_memData,
   input  [63:0] io_amo_src2,
   input  [4:0]  io_amo_op_code,
@@ -5737,7 +2551,6 @@ module Execute(
   reg [31:0] _RAND_3;
   reg [31:0] _RAND_4;
   reg [31:0] _RAND_5;
-  reg [31:0] _RAND_6;
 `endif // RANDOMIZE_REG_INIT
   wire [63:0] alu_io_input1; // @[Execute.scala 57:19]
   wire [63:0] alu_io_input2; // @[Execute.scala 57:19]
@@ -5757,16 +2570,9 @@ module Execute(
   wire [4:0] ForwardingUnit_io_reg_rs1; // @[Execute.scala 66:18]
   wire [4:0] ForwardingUnit_io_reg_rs2; // @[Execute.scala 66:18]
   wire  ForwardingUnit_io_ex_regWrite_0; // @[Execute.scala 66:18]
-  wire  ForwardingUnit_io_ex_regWrite_1; // @[Execute.scala 66:18]
   wire  ForwardingUnit_io_mem_regWrite_0; // @[Execute.scala 66:18]
-  wire  ForwardingUnit_io_mem_regWrite_1; // @[Execute.scala 66:18]
   wire [1:0] ForwardingUnit_io_forwardA; // @[Execute.scala 66:18]
   wire [1:0] ForwardingUnit_io_forwardB; // @[Execute.scala 66:18]
-  wire  ForwardingUnit_io_f_read_0; // @[Execute.scala 66:18]
-  wire  ForwardingUnit_io_f_read_1; // @[Execute.scala 66:18]
-  wire  ForwardingUnit_io_f_read_2; // @[Execute.scala 66:18]
-  wire [4:0] ForwardingUnit_io_reg_rs3; // @[Execute.scala 66:18]
-  wire [1:0] ForwardingUnit_io_forwardC; // @[Execute.scala 66:18]
   wire  mdu_clock; // @[Execute.scala 132:32]
   wire  mdu_reset; // @[Execute.scala 132:32]
   wire [63:0] mdu_io_src_a; // @[Execute.scala 132:32]
@@ -5776,22 +2582,6 @@ module Execute(
   wire  mdu_io_ready; // @[Execute.scala 132:32]
   wire  mdu_io_output_valid; // @[Execute.scala 132:32]
   wire [63:0] mdu_io_output_bits; // @[Execute.scala 132:32]
-  wire  FPU_clock; // @[Execute.scala 178:41]
-  wire  FPU_reset; // @[Execute.scala 178:41]
-  wire [31:0] FPU_io_in_0; // @[Execute.scala 178:41]
-  wire [31:0] FPU_io_in_1; // @[Execute.scala 178:41]
-  wire [31:0] FPU_io_in_2; // @[Execute.scala 178:41]
-  wire [4:0] FPU_io_aluOp; // @[Execute.scala 178:41]
-  wire [2:0] FPU_io_rm; // @[Execute.scala 178:41]
-  wire  FPU_io_div_sqrt_valid; // @[Execute.scala 178:41]
-  wire [31:0] FPU_io_out; // @[Execute.scala 178:41]
-  wire  FPU_io_exceptions_0; // @[Execute.scala 178:41]
-  wire  FPU_io_exceptions_1; // @[Execute.scala 178:41]
-  wire  FPU_io_exceptions_2; // @[Execute.scala 178:41]
-  wire  FPU_io_exceptions_3; // @[Execute.scala 178:41]
-  wire  FPU_io_exceptions_4; // @[Execute.scala 178:41]
-  wire  FPU_io_div_sqrt_ready; // @[Execute.scala 178:41]
-  wire  FPU_io_div_sqrt_valid_out; // @[Execute.scala 178:41]
   wire  _inputMux1_T = ForwardingUnit_io_forwardA == 2'h0; // @[Execute.scala 84:20]
   wire  _inputMux1_T_1 = ForwardingUnit_io_forwardA == 2'h1; // @[Execute.scala 85:20]
   wire  _inputMux1_T_2 = ForwardingUnit_io_forwardA == 2'h2; // @[Execute.scala 86:20]
@@ -5804,9 +2594,6 @@ module Execute(
   wire [63:0] _inputMux2_T_3 = _inputMux2_T_2 ? io_wb_result : 64'h0; // @[Mux.scala 101:16]
   wire [63:0] _inputMux2_T_4 = _inputMux2_T_1 ? io_mem_result : _inputMux2_T_3; // @[Mux.scala 101:16]
   wire [63:0] inputMux2 = _inputMux2_T ? io_readData2 : _inputMux2_T_4; // @[Mux.scala 101:16]
-  wire [63:0] _inputMux3_T_1 = 2'h0 == ForwardingUnit_io_forwardC ? io_readData3 : 64'h0; // @[Mux.scala 81:58]
-  wire [63:0] _inputMux3_T_3 = 2'h1 == ForwardingUnit_io_forwardC ? io_mem_result : _inputMux3_T_1; // @[Mux.scala 81:58]
-  wire [63:0] inputMux3 = 2'h2 == ForwardingUnit_io_forwardC ? io_wb_result : _inputMux3_T_3; // @[Mux.scala 81:58]
   wire  _aluIn1_T_1 = io_isAMO | io_isLR | io_isSC; // @[Execute.scala 109:28]
   wire  _aluIn1_T_2 = io_ctl_aluSrc1 == 2'h1; // @[Execute.scala 110:23]
   wire  _aluIn1_T_3 = io_ctl_aluSrc1 == 2'h2; // @[Execute.scala 111:23]
@@ -5823,86 +2610,21 @@ module Execute(
   reg [6:0] counter; // @[Execute.scala 138:38]
   wire [6:0] max_count = io_id_ex_ins[3] ? 7'h20 : 7'h40; // @[Execute.scala 139:35]
   wire [3:0] _mdu_io_op_T_1 = {io_id_ex_ins[3],io_func3}; // @[Cat.scala 33:92]
-  wire  _T_5 = io_func7 == 7'h1; // @[Execute.scala 145:19]
-  wire  _T_13 = io_func7 == 7'h1 & (io_func3 == 3'h0 | io_func3 == 3'h1 | io_func3 == 3'h2 | io_func3 == 3'h3); // @[Execute.scala 145:27]
-  wire  _T_22 = io_func3 == 3'h7; // @[Execute.scala 151:115]
-  wire  _T_24 = _T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7); // @[Execute.scala 151:42]
-  wire  _GEN_1 = _T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | _T_13; // @[Execute.scala 151:124 152:24]
-  wire  _GEN_2 = _T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | div_en; // @[Execute.scala 151:124 153:18 136:38]
-  wire [6:0] _GEN_6 = _T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) ?
+  wire  _T_4 = io_func7 == 7'h1; // @[Execute.scala 145:19]
+  wire  _T_12 = io_func7 == 7'h1 & (io_func3 == 3'h0 | io_func3 == 3'h1 | io_func3 == 3'h2 | io_func3 == 3'h3); // @[Execute.scala 145:27]
+  wire  _T_23 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7); // @[Execute.scala 151:42]
+  wire  _GEN_1 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | _T_12; // @[Execute.scala 151:124 152:24]
+  wire  _GEN_2 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | div_en; // @[Execute.scala 151:124 153:18 136:38]
+  wire [6:0] _GEN_6 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) ?
     io_func7 : {{1'd0}, f7_reg}; // @[Execute.scala 151:124 157:18 137:38]
-  wire  _T_25 = counter < max_count; // @[Execute.scala 162:25]
+  wire  _T_24 = counter < max_count; // @[Execute.scala 162:25]
   wire [6:0] _counter_T_1 = counter + 7'h1; // @[Execute.scala 166:36]
   wire  _GEN_11 = counter < max_count & _GEN_1; // @[Execute.scala 162:41 168:26]
   wire  _GEN_12 = counter < max_count & _GEN_2; // @[Execute.scala 162:41 169:26]
-  wire [31:0] _f_mono_cycle_inst_T = io_id_ex_ins & 32'h7f; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_1 = 32'h43 == _f_mono_cycle_inst_T; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_3 = 32'h47 == _f_mono_cycle_inst_T; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_5 = 32'h4b == _f_mono_cycle_inst_T; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_7 = 32'h4f == _f_mono_cycle_inst_T; // @[Execute.scala 203:12]
-  wire [31:0] _f_mono_cycle_inst_T_8 = io_id_ex_ins & 32'hfe00007f; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_9 = 32'h53 == _f_mono_cycle_inst_T_8; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_11 = 32'h8000053 == _f_mono_cycle_inst_T_8; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_13 = 32'h10000053 == _f_mono_cycle_inst_T_8; // @[Execute.scala 203:12]
-  wire [31:0] _f_mono_cycle_inst_T_14 = io_id_ex_ins & 32'hfe00707f; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_15 = 32'h20000053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_17 = 32'h20001053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_19 = 32'h20002053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_21 = 32'h28000053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_23 = 32'h28001053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire [31:0] _f_mono_cycle_inst_T_24 = io_id_ex_ins & 32'hfff0007f; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_25 = 32'hc0000053 == _f_mono_cycle_inst_T_24; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_27 = 32'hc0100053 == _f_mono_cycle_inst_T_24; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_29 = 32'he0000053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_31 = 32'ha0002053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_33 = 32'ha0001053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_35 = 32'ha0000053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_37 = 32'he0001053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_39 = 32'hd0000053 == _f_mono_cycle_inst_T_24; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_41 = 32'hd0100053 == _f_mono_cycle_inst_T_24; // @[Execute.scala 203:12]
-  wire  _f_mono_cycle_inst_T_43 = 32'hf0000053 == _f_mono_cycle_inst_T_14; // @[Execute.scala 203:12]
-  wire  f_mono_cycle_inst = _f_mono_cycle_inst_T_1 | _f_mono_cycle_inst_T_3 | _f_mono_cycle_inst_T_5 |
-    _f_mono_cycle_inst_T_7 | _f_mono_cycle_inst_T_9 | _f_mono_cycle_inst_T_11 | _f_mono_cycle_inst_T_13 |
-    _f_mono_cycle_inst_T_15 | _f_mono_cycle_inst_T_17 | _f_mono_cycle_inst_T_19 | _f_mono_cycle_inst_T_21 |
-    _f_mono_cycle_inst_T_23 | _f_mono_cycle_inst_T_25 | _f_mono_cycle_inst_T_27 | _f_mono_cycle_inst_T_29 |
-    _f_mono_cycle_inst_T_31 | _f_mono_cycle_inst_T_33 | _f_mono_cycle_inst_T_35 | _f_mono_cycle_inst_T_37 |
-    _f_mono_cycle_inst_T_39 | _f_mono_cycle_inst_T_41 | _f_mono_cycle_inst_T_43; // @[Execute.scala 205:17]
-  wire  _f_multi_cycle_inst_T_1 = 32'h18000053 == _f_mono_cycle_inst_T_8; // @[Execute.scala 208:12]
-  wire  _f_multi_cycle_inst_T_3 = 32'h58000053 == _f_mono_cycle_inst_T_8; // @[Execute.scala 208:12]
-  wire  f_multi_cycle_inst = _f_multi_cycle_inst_T_1 | _f_multi_cycle_inst_T_3; // @[Execute.scala 209:14]
-  wire  f_stall = io_func7 == 7'hc | io_func7 == 7'h2c | ~FPU_io_div_sqrt_ready; // @[Execute.scala 210:88]
-  wire [4:0] _T_80 = _f_mono_cycle_inst_T_43 ? 5'h18 : 5'h0; // @[Mux.scala 101:16]
-  wire [4:0] _T_81 = _f_mono_cycle_inst_T_41 ? 5'h17 : _T_80; // @[Mux.scala 101:16]
-  wire [4:0] _T_82 = _f_mono_cycle_inst_T_39 ? 5'h16 : _T_81; // @[Mux.scala 101:16]
-  wire [4:0] _T_83 = _f_mono_cycle_inst_T_37 ? 5'h15 : _T_82; // @[Mux.scala 101:16]
-  wire [4:0] _T_84 = _f_mono_cycle_inst_T_35 ? 5'h14 : _T_83; // @[Mux.scala 101:16]
-  wire [4:0] _T_85 = _f_mono_cycle_inst_T_33 ? 5'h13 : _T_84; // @[Mux.scala 101:16]
-  wire [4:0] _T_86 = _f_mono_cycle_inst_T_31 ? 5'h12 : _T_85; // @[Mux.scala 101:16]
-  wire [4:0] _T_87 = _f_mono_cycle_inst_T_29 ? 5'h11 : _T_86; // @[Mux.scala 101:16]
-  wire [4:0] _T_88 = _f_mono_cycle_inst_T_27 ? 5'h10 : _T_87; // @[Mux.scala 101:16]
-  wire [4:0] _T_89 = _f_mono_cycle_inst_T_25 ? 5'hf : _T_88; // @[Mux.scala 101:16]
-  wire [4:0] _T_90 = _f_mono_cycle_inst_T_23 ? 5'he : _T_89; // @[Mux.scala 101:16]
-  wire [4:0] _T_91 = _f_mono_cycle_inst_T_21 ? 5'hd : _T_90; // @[Mux.scala 101:16]
-  wire [4:0] _T_92 = _f_mono_cycle_inst_T_19 ? 5'hc : _T_91; // @[Mux.scala 101:16]
-  wire [4:0] _T_93 = _f_mono_cycle_inst_T_17 ? 5'hb : _T_92; // @[Mux.scala 101:16]
-  wire [4:0] _T_94 = _f_mono_cycle_inst_T_15 ? 5'ha : _T_93; // @[Mux.scala 101:16]
-  wire [4:0] _T_95 = _f_multi_cycle_inst_T_3 ? 5'h9 : _T_94; // @[Mux.scala 101:16]
-  wire [4:0] _T_96 = _f_multi_cycle_inst_T_1 ? 5'h8 : _T_95; // @[Mux.scala 101:16]
-  wire [4:0] _T_97 = _f_mono_cycle_inst_T_13 ? 5'h7 : _T_96; // @[Mux.scala 101:16]
-  wire [4:0] _T_98 = _f_mono_cycle_inst_T_11 ? 5'h6 : _T_97; // @[Mux.scala 101:16]
-  wire [4:0] _T_99 = _f_mono_cycle_inst_T_9 ? 5'h5 : _T_98; // @[Mux.scala 101:16]
-  wire [4:0] _T_100 = _f_mono_cycle_inst_T_7 ? 5'h4 : _T_99; // @[Mux.scala 101:16]
-  wire [4:0] _T_101 = _f_mono_cycle_inst_T_5 ? 5'h3 : _T_100; // @[Mux.scala 101:16]
-  wire [4:0] _T_102 = _f_mono_cycle_inst_T_3 ? 5'h2 : _T_101; // @[Mux.scala 101:16]
-  reg  io_is_f_o_REG; // @[Execute.scala 250:45]
   wire  _io_ALUresult_T_2 = div_en & f7_reg == 6'h1 & mdu_io_ready; // @[Execute.scala 255:41]
   wire [63:0] _io_ALUresult_T_3 = mdu_io_output_valid ? mdu_io_output_bits : 64'h0; // @[Execute.scala 255:68]
-  wire  _io_ALUresult_T_5 = _T_5 & mdu_io_ready; // @[Execute.scala 256:25]
-  wire [62:0] _io_ALUresult_T_7 = {31'h0,FPU_io_out}; // @[Cat.scala 33:92]
-  wire [63:0] _io_ALUresult_T_9 = FPU_io_div_sqrt_valid_out ? {{1'd0}, _io_ALUresult_T_7} : alu_io_result; // @[Mux.scala 101:16]
-  wire [63:0] _io_ALUresult_T_10 = f_mono_cycle_inst ? {{1'd0}, _io_ALUresult_T_7} : _io_ALUresult_T_9; // @[Mux.scala 101:16]
-  wire [63:0] _io_ALUresult_T_11 = _io_ALUresult_T_5 ? _io_ALUresult_T_3 : _io_ALUresult_T_10; // @[Mux.scala 101:16]
-  wire  _io_stall_T_13 = _T_24 | div_en & _T_25; // @[Execute.scala 268:7]
+  wire  _io_ALUresult_T_5 = _T_4 & mdu_io_ready; // @[Execute.scala 256:25]
+  wire [63:0] _io_ALUresult_T_7 = _io_ALUresult_T_5 ? _io_ALUresult_T_3 : alu_io_result; // @[Mux.scala 101:16]
   wire [6:0] _GEN_19 = reset ? 7'h0 : _GEN_6; // @[Execute.scala 137:{38,38}]
   ALU alu ( // @[Execute.scala 57:19]
     .io_input1(alu_io_input1),
@@ -5929,16 +2651,9 @@ module Execute(
     .io_reg_rs1(ForwardingUnit_io_reg_rs1),
     .io_reg_rs2(ForwardingUnit_io_reg_rs2),
     .io_ex_regWrite_0(ForwardingUnit_io_ex_regWrite_0),
-    .io_ex_regWrite_1(ForwardingUnit_io_ex_regWrite_1),
     .io_mem_regWrite_0(ForwardingUnit_io_mem_regWrite_0),
-    .io_mem_regWrite_1(ForwardingUnit_io_mem_regWrite_1),
     .io_forwardA(ForwardingUnit_io_forwardA),
-    .io_forwardB(ForwardingUnit_io_forwardB),
-    .io_f_read_0(ForwardingUnit_io_f_read_0),
-    .io_f_read_1(ForwardingUnit_io_f_read_1),
-    .io_f_read_2(ForwardingUnit_io_f_read_2),
-    .io_reg_rs3(ForwardingUnit_io_reg_rs3),
-    .io_forwardC(ForwardingUnit_io_forwardC)
+    .io_forwardB(ForwardingUnit_io_forwardB)
   );
   MDU mdu ( // @[Execute.scala 132:32]
     .clock(mdu_clock),
@@ -5951,34 +2666,10 @@ module Execute(
     .io_output_valid(mdu_io_output_valid),
     .io_output_bits(mdu_io_output_bits)
   );
-  FPU FPU ( // @[Execute.scala 178:41]
-    .clock(FPU_clock),
-    .reset(FPU_reset),
-    .io_in_0(FPU_io_in_0),
-    .io_in_1(FPU_io_in_1),
-    .io_in_2(FPU_io_in_2),
-    .io_aluOp(FPU_io_aluOp),
-    .io_rm(FPU_io_rm),
-    .io_div_sqrt_valid(FPU_io_div_sqrt_valid),
-    .io_out(FPU_io_out),
-    .io_exceptions_0(FPU_io_exceptions_0),
-    .io_exceptions_1(FPU_io_exceptions_1),
-    .io_exceptions_2(FPU_io_exceptions_2),
-    .io_exceptions_3(FPU_io_exceptions_3),
-    .io_exceptions_4(FPU_io_exceptions_4),
-    .io_div_sqrt_ready(FPU_io_div_sqrt_ready),
-    .io_div_sqrt_valid_out(FPU_io_div_sqrt_valid_out)
-  );
   assign io_writeData = _inputMux2_T ? io_readData2 : _inputMux2_T_4; // @[Mux.scala 101:16]
-  assign io_ALUresult = _io_ALUresult_T_2 ? _io_ALUresult_T_3 : _io_ALUresult_T_11; // @[Mux.scala 101:16]
-  assign io_stall = _io_stall_T_13 | f_stall; // @[Execute.scala 270:5]
+  assign io_ALUresult = _io_ALUresult_T_2 ? _io_ALUresult_T_3 : _io_ALUresult_T_7; // @[Mux.scala 101:16]
+  assign io_stall = _T_23 | div_en & _T_24; // @[Execute.scala 268:7]
   assign io_rs1_rdata = _inputMux1_T ? io_readData1 : _inputMux1_T_4; // @[Mux.scala 101:16]
-  assign io_is_f_o = io_is_f_i | io_is_f_o_REG; // @[Execute.scala 250:36]
-  assign io_exceptions_0 = FPU_io_exceptions_0; // @[Execute.scala 249:23]
-  assign io_exceptions_1 = FPU_io_exceptions_1; // @[Execute.scala 249:23]
-  assign io_exceptions_2 = FPU_io_exceptions_2; // @[Execute.scala 249:23]
-  assign io_exceptions_3 = FPU_io_exceptions_3; // @[Execute.scala 249:23]
-  assign io_exceptions_4 = FPU_io_exceptions_4; // @[Execute.scala 249:23]
   assign io_amo_result = amoAlu_io_result; // @[Execute.scala 64:17]
   assign alu_io_input1 = _aluIn1_T_1 ? inputMux1 : _aluIn1_T_5; // @[Mux.scala 101:16]
   assign alu_io_input2 = _aluIn1_T_1 ? 64'h0 : _aluIn2_T_2; // @[Execute.scala 117:19]
@@ -5995,31 +2686,17 @@ module Execute(
   assign ForwardingUnit_io_reg_rs1 = io_id_ex_ins[19:15]; // @[Execute.scala 74:29]
   assign ForwardingUnit_io_reg_rs2 = io_id_ex_ins[24:20]; // @[Execute.scala 75:29]
   assign ForwardingUnit_io_ex_regWrite_0 = io_ex_mem_regWrite_0; // @[Execute.scala 70:18]
-  assign ForwardingUnit_io_ex_regWrite_1 = io_ex_mem_regWrite_1; // @[Execute.scala 70:18]
   assign ForwardingUnit_io_mem_regWrite_0 = io_mem_wb_regWrite_0; // @[Execute.scala 71:19]
-  assign ForwardingUnit_io_mem_regWrite_1 = io_mem_wb_regWrite_1; // @[Execute.scala 71:19]
-  assign ForwardingUnit_io_f_read_0 = io_f_read_0; // @[Execute.scala 77:19]
-  assign ForwardingUnit_io_f_read_1 = io_f_read_1; // @[Execute.scala 77:19]
-  assign ForwardingUnit_io_f_read_2 = io_f_read_2; // @[Execute.scala 77:19]
-  assign ForwardingUnit_io_reg_rs3 = io_id_ex_ins[31:27]; // @[Execute.scala 78:35]
   assign mdu_clock = clock;
   assign mdu_reset = reset;
   assign mdu_io_src_a = div_en ? src_a_reg : aluIn1; // @[Execute.scala 161:21 141:22]
   assign mdu_io_src_b = div_en ? src_b_reg : aluIn2; // @[Execute.scala 161:21 142:22]
   assign mdu_io_op = div_en ? op_reg : _mdu_io_op_T_1; // @[Execute.scala 161:21 143:22]
   assign mdu_io_valid = div_en ? _GEN_11 : _GEN_1; // @[Execute.scala 161:21]
-  assign FPU_clock = clock;
-  assign FPU_reset = reset;
-  assign FPU_io_in_0 = inputMux1[31:0]; // @[Execute.scala 218:36]
-  assign FPU_io_in_1 = inputMux2[31:0]; // @[Execute.scala 218:36]
-  assign FPU_io_in_2 = inputMux3[31:0]; // @[Execute.scala 218:36]
-  assign FPU_io_aluOp = _f_mono_cycle_inst_T_1 ? 5'h1 : _T_102; // @[Mux.scala 101:16]
-  assign FPU_io_rm = _T_22 ? io_fcsr_o_data[7:5] : io_func3; // @[Execute.scala 212:22]
-  assign FPU_io_div_sqrt_valid = f_multi_cycle_inst; // @[Execute.scala 248:28]
   always @(posedge clock) begin
     if (reset) begin // @[Execute.scala 133:38]
       src_a_reg <= 64'h0; // @[Execute.scala 133:38]
-    end else if (_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
+    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
       if (_aluIn1_T_1) begin // @[Mux.scala 101:16]
         if (_inputMux1_T) begin // @[Mux.scala 101:16]
           src_a_reg <= io_readData1;
@@ -6034,7 +2711,7 @@ module Execute(
     end
     if (reset) begin // @[Execute.scala 134:38]
       src_b_reg <= 64'h0; // @[Execute.scala 134:38]
-    end else if (_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
+    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
       if (_aluIn1_T_1) begin // @[Execute.scala 117:19]
         src_b_reg <= 64'h0;
       end else if (io_ctl_aluSrc) begin // @[Execute.scala 120:8]
@@ -6045,7 +2722,7 @@ module Execute(
     end
     if (reset) begin // @[Execute.scala 135:38]
       op_reg <= 4'h0; // @[Execute.scala 135:38]
-    end else if (_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
+    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
       op_reg <= _mdu_io_op_T_1; // @[Execute.scala 156:18]
     end
     if (reset) begin // @[Execute.scala 136:38]
@@ -6065,7 +2742,6 @@ module Execute(
         counter <= 7'h0; // @[Execute.scala 173:21]
       end
     end
-    io_is_f_o_REG <= io_func7 == 7'hc | io_func7 == 7'h2c | ~FPU_io_div_sqrt_ready; // @[Execute.scala 210:88]
   end
 // Register and memory initialization
 `ifdef RANDOMIZE_GARBAGE_ASSIGN
@@ -6115,8 +2791,6 @@ initial begin
   f7_reg = _RAND_4[5:0];
   _RAND_5 = {1{`RANDOM}};
   counter = _RAND_5[6:0];
-  _RAND_6 = {1{`RANDOM}};
-  io_is_f_o_REG = _RAND_6[0:0];
 `endif // RANDOMIZE_REG_INIT
   `endif // RANDOMIZE
 end // initial
@@ -6982,24 +3656,24 @@ module Core(
   reg [31:0] _RAND_21;
   reg [31:0] _RAND_22;
   reg [31:0] _RAND_23;
-  reg [31:0] _RAND_24;
-  reg [31:0] _RAND_25;
+  reg [63:0] _RAND_24;
+  reg [63:0] _RAND_25;
   reg [31:0] _RAND_26;
   reg [31:0] _RAND_27;
   reg [31:0] _RAND_28;
   reg [31:0] _RAND_29;
   reg [31:0] _RAND_30;
-  reg [63:0] _RAND_31;
-  reg [63:0] _RAND_32;
+  reg [31:0] _RAND_31;
+  reg [31:0] _RAND_32;
   reg [31:0] _RAND_33;
   reg [31:0] _RAND_34;
   reg [31:0] _RAND_35;
   reg [31:0] _RAND_36;
   reg [31:0] _RAND_37;
   reg [31:0] _RAND_38;
-  reg [31:0] _RAND_39;
+  reg [63:0] _RAND_39;
   reg [31:0] _RAND_40;
-  reg [31:0] _RAND_41;
+  reg [63:0] _RAND_41;
   reg [31:0] _RAND_42;
   reg [31:0] _RAND_43;
   reg [31:0] _RAND_44;
@@ -7007,53 +3681,28 @@ module Core(
   reg [31:0] _RAND_46;
   reg [31:0] _RAND_47;
   reg [31:0] _RAND_48;
-  reg [31:0] _RAND_49;
+  reg [63:0] _RAND_49;
   reg [31:0] _RAND_50;
   reg [31:0] _RAND_51;
   reg [31:0] _RAND_52;
   reg [31:0] _RAND_53;
   reg [31:0] _RAND_54;
-  reg [63:0] _RAND_55;
+  reg [31:0] _RAND_55;
   reg [31:0] _RAND_56;
-  reg [63:0] _RAND_57;
+  reg [31:0] _RAND_57;
   reg [31:0] _RAND_58;
   reg [31:0] _RAND_59;
   reg [31:0] _RAND_60;
   reg [31:0] _RAND_61;
   reg [31:0] _RAND_62;
   reg [31:0] _RAND_63;
-  reg [31:0] _RAND_64;
-  reg [31:0] _RAND_65;
-  reg [31:0] _RAND_66;
-  reg [31:0] _RAND_67;
+  reg [63:0] _RAND_64;
+  reg [63:0] _RAND_65;
+  reg [63:0] _RAND_66;
+  reg [63:0] _RAND_67;
   reg [31:0] _RAND_68;
   reg [31:0] _RAND_69;
-  reg [31:0] _RAND_70;
-  reg [31:0] _RAND_71;
-  reg [31:0] _RAND_72;
-  reg [31:0] _RAND_73;
-  reg [63:0] _RAND_74;
-  reg [31:0] _RAND_75;
-  reg [31:0] _RAND_76;
-  reg [31:0] _RAND_77;
-  reg [31:0] _RAND_78;
-  reg [31:0] _RAND_79;
-  reg [31:0] _RAND_80;
-  reg [31:0] _RAND_81;
-  reg [31:0] _RAND_82;
-  reg [31:0] _RAND_83;
-  reg [31:0] _RAND_84;
-  reg [31:0] _RAND_85;
-  reg [31:0] _RAND_86;
-  reg [31:0] _RAND_87;
-  reg [31:0] _RAND_88;
-  reg [63:0] _RAND_89;
-  reg [63:0] _RAND_90;
-  reg [63:0] _RAND_91;
-  reg [63:0] _RAND_92;
-  reg [31:0] _RAND_93;
-  reg [31:0] _RAND_94;
-  reg [63:0] _RAND_95;
+  reg [63:0] _RAND_70;
 `endif // RANDOMIZE_REG_INIT
   wire  InstructionFetch_clock; // @[Core.scala 125:18]
   wire  InstructionFetch_reset; // @[Core.scala 125:18]
@@ -7073,7 +3722,6 @@ module Core(
   wire [4:0] InstructionDecode_io_writeReg; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_pcAddress; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_writeEnable_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_ctl_writeEnable_1; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ex_mem_mem_read; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_id_ex_rd; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_ex_mem_rd; // @[Core.scala 126:18]
@@ -7101,7 +3749,6 @@ module Core(
   wire  InstructionDecode_io_ctl_aluSrc; // @[Core.scala 126:18]
   wire [1:0] InstructionDecode_io_ctl_memToReg; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_regWrite_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_ctl_regWrite_1; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_memRead; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_memWrite; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_branch; // @[Core.scala 126:18]
@@ -7117,35 +3764,6 @@ module Core(
   wire  InstructionDecode_io_csr_i_instr_retired; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_csr_o_data; // @[Core.scala 126:18]
   wire  InstructionDecode_io_is_csr; // @[Core.scala 126:18]
-  wire [31:0] InstructionDecode_io_fcsr_o_data; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_reg_0_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_reg_1_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_reg_1_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_reg_2_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_reg_2_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_0_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_0_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_0_2; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_0_3; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_0_4; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_1_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_1_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_1_2; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_1_3; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_1_4; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_2_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_2_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_2_2; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_2_3; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_except_2_4; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_is_f_in_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_is_f_in_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_is_f_in_2; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_0; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_1; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_f_read_2; // @[Core.scala 126:18]
-  wire [63:0] InstructionDecode_io_readData3; // @[Core.scala 126:18]
-  wire  InstructionDecode_io_is_f; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_raddr_0; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_raddr_1; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_raddr_2; // @[Core.scala 126:18]
@@ -7170,9 +3788,7 @@ module Core(
   wire [63:0] Execute_io_mem_result; // @[Core.scala 127:18]
   wire [63:0] Execute_io_wb_result; // @[Core.scala 127:18]
   wire  Execute_io_ex_mem_regWrite_0; // @[Core.scala 127:18]
-  wire  Execute_io_ex_mem_regWrite_1; // @[Core.scala 127:18]
   wire  Execute_io_mem_wb_regWrite_0; // @[Core.scala 127:18]
-  wire  Execute_io_mem_wb_regWrite_1; // @[Core.scala 127:18]
   wire [31:0] Execute_io_id_ex_ins; // @[Core.scala 127:18]
   wire [31:0] Execute_io_ex_mem_ins; // @[Core.scala 127:18]
   wire [31:0] Execute_io_mem_wb_ins; // @[Core.scala 127:18]
@@ -7186,18 +3802,6 @@ module Core(
   wire [63:0] Execute_io_ALUresult; // @[Core.scala 127:18]
   wire  Execute_io_stall; // @[Core.scala 127:18]
   wire [63:0] Execute_io_rs1_rdata; // @[Core.scala 127:18]
-  wire  Execute_io_f_read_0; // @[Core.scala 127:18]
-  wire  Execute_io_f_read_1; // @[Core.scala 127:18]
-  wire  Execute_io_f_read_2; // @[Core.scala 127:18]
-  wire [63:0] Execute_io_readData3; // @[Core.scala 127:18]
-  wire [31:0] Execute_io_fcsr_o_data; // @[Core.scala 127:18]
-  wire  Execute_io_is_f_i; // @[Core.scala 127:18]
-  wire  Execute_io_is_f_o; // @[Core.scala 127:18]
-  wire  Execute_io_exceptions_0; // @[Core.scala 127:18]
-  wire  Execute_io_exceptions_1; // @[Core.scala 127:18]
-  wire  Execute_io_exceptions_2; // @[Core.scala 127:18]
-  wire  Execute_io_exceptions_3; // @[Core.scala 127:18]
-  wire  Execute_io_exceptions_4; // @[Core.scala 127:18]
   wire [63:0] Execute_io_amo_memData; // @[Core.scala 127:18]
   wire [63:0] Execute_io_amo_src2; // @[Core.scala 127:18]
   wire [4:0] Execute_io_amo_op_code; // @[Core.scala 127:18]
@@ -7267,18 +3871,11 @@ module Core(
   reg [1:0] id_reg_ctl_aluSrc1; // @[Core.scala 50:35]
   reg [1:0] id_reg_ctl_memToReg; // @[Core.scala 51:36]
   reg  id_reg_ctl_regWrite_0; // @[Core.scala 52:36]
-  reg  id_reg_ctl_regWrite_1; // @[Core.scala 52:36]
   reg  id_reg_ctl_memRead; // @[Core.scala 53:35]
   reg  id_reg_ctl_memWrite; // @[Core.scala 54:36]
   reg [1:0] id_reg_ctl_aluOp; // @[Core.scala 56:33]
   reg  id_reg_is_csr; // @[Core.scala 58:46]
   reg [31:0] id_reg_csr_data; // @[Core.scala 59:48]
-  reg  id_reg_f_read_0; // @[Core.scala 61:38]
-  reg  id_reg_f_read_1; // @[Core.scala 61:38]
-  reg  id_reg_f_read_2; // @[Core.scala 61:38]
-  reg [31:0] id_reg_rd3; // @[Core.scala 62:39]
-  reg [31:0] id_reg_fcsr_o_data; // @[Core.scala 63:47]
-  reg  id_reg_is_f; // @[Core.scala 64:40]
   reg  id_reg_isAMO; // @[Core.scala 67:29]
   reg  id_reg_isLR; // @[Core.scala 68:29]
   reg  id_reg_isSC; // @[Core.scala 69:29]
@@ -7289,20 +3886,11 @@ module Core(
   reg [31:0] ex_reg_ins; // @[Core.scala 78:27]
   reg [1:0] ex_reg_ctl_memToReg; // @[Core.scala 79:36]
   reg  ex_reg_ctl_regWrite_0; // @[Core.scala 80:36]
-  reg  ex_reg_ctl_regWrite_1; // @[Core.scala 80:36]
   reg  ex_reg_ctl_memRead; // @[Core.scala 81:35]
   reg  ex_reg_ctl_memWrite; // @[Core.scala 82:36]
   reg [31:0] ex_reg_pc; // @[Core.scala 84:26]
   reg  ex_reg_is_csr; // @[Core.scala 85:46]
   reg [31:0] ex_reg_csr_data; // @[Core.scala 86:48]
-  reg  ex_reg_f_read_0; // @[Core.scala 88:38]
-  reg  ex_reg_f_read_1; // @[Core.scala 88:38]
-  reg  ex_reg_f_except_0; // @[Core.scala 89:44]
-  reg  ex_reg_f_except_1; // @[Core.scala 89:44]
-  reg  ex_reg_f_except_2; // @[Core.scala 89:44]
-  reg  ex_reg_f_except_3; // @[Core.scala 89:44]
-  reg  ex_reg_f_except_4; // @[Core.scala 89:44]
-  reg  ex_reg_is_f; // @[Core.scala 90:40]
   reg  ex_reg_isAMO; // @[Core.scala 93:30]
   reg  ex_reg_isLR; // @[Core.scala 94:30]
   reg  ex_reg_isSC; // @[Core.scala 95:30]
@@ -7313,18 +3901,9 @@ module Core(
   reg [4:0] mem_reg_wra; // @[Core.scala 103:28]
   reg [1:0] mem_reg_ctl_memToReg; // @[Core.scala 104:37]
   reg  mem_reg_ctl_regWrite_0; // @[Core.scala 105:37]
-  reg  mem_reg_ctl_regWrite_1; // @[Core.scala 105:37]
   reg [31:0] mem_reg_pc; // @[Core.scala 106:27]
   reg  mem_reg_is_csr; // @[Core.scala 107:47]
   reg [31:0] mem_reg_csr_data; // @[Core.scala 108:49]
-  reg  mem_reg_f_read_0; // @[Core.scala 110:39]
-  reg  mem_reg_f_read_1; // @[Core.scala 110:39]
-  reg  mem_reg_f_except_0; // @[Core.scala 111:45]
-  reg  mem_reg_f_except_1; // @[Core.scala 111:45]
-  reg  mem_reg_f_except_2; // @[Core.scala 111:45]
-  reg  mem_reg_f_except_3; // @[Core.scala 111:45]
-  reg  mem_reg_f_except_4; // @[Core.scala 111:45]
-  reg  mem_reg_is_f; // @[Core.scala 112:41]
   reg  amo_read_done; // @[Core.scala 120:30]
   reg [63:0] amo_old_value; // @[Core.scala 121:30]
   reg  sc_issued; // @[Core.scala 122:26]
@@ -7350,17 +3929,17 @@ module Core(
   wire  _T_46 = ex_reg_ctl_memWrite & ~ex_reg_isSC & ~ex_reg_isAMO; // @[Core.scala 378:65]
   wire  _MEM_io_readEnable_T_1 = ex_reg_isAMO & ~amo_read_done; // @[Core.scala 383:60]
   wire  _MEM_io_writeEnable_T_4 = ex_reg_isAMO & amo_read_done; // @[Core.scala 386:97]
-  wire  _GEN_49 = _T_45 ? 1'h0 : amo_read_done; // @[Core.scala 421:29 422:19 120:30]
-  wire  _GEN_50 = _MEM_io_writeEnable_T_4 & io_dmemRsp_valid ? 1'h0 : _GEN_49; // @[Core.scala 417:65 419:19]
-  wire  _GEN_52 = _MEM_io_readEnable_T_1 & io_dmemRsp_valid | _GEN_50; // @[Core.scala 413:60 415:19]
-  wire  _GEN_54 = ex_reg_isSC & _T_12 | sc_issued; // @[Core.scala 428:38 429:16 122:26]
+  wire  _GEN_46 = _T_45 ? 1'h0 : amo_read_done; // @[Core.scala 421:29 422:19 120:30]
+  wire  _GEN_47 = _MEM_io_writeEnable_T_4 & io_dmemRsp_valid ? 1'h0 : _GEN_46; // @[Core.scala 417:65 419:19]
+  wire  _GEN_49 = _MEM_io_readEnable_T_1 & io_dmemRsp_valid | _GEN_47; // @[Core.scala 413:60 415:19]
+  wire  _GEN_51 = ex_reg_isSC & _T_12 | sc_issued; // @[Core.scala 428:38 429:16 122:26]
   reg  sc_matched; // @[Core.scala 440:27]
-  wire  _GEN_56 = sc_success | sc_matched; // @[Core.scala 441:50 442:16 440:27]
-  wire  sc_result = _GEN_56 ? 1'h0 : 1'h1; // @[Core.scala 451:22]
+  wire  _GEN_53 = sc_success | sc_matched; // @[Core.scala 441:50 442:16 440:27]
+  wire  sc_result = _GEN_53 ? 1'h0 : 1'h1; // @[Core.scala 451:22]
   wire [31:0] _wb_data_T_1 = mem_reg_pc + 32'h4; // @[Core.scala 490:27]
   wire [31:0] _wb_data_T_3 = mem_reg_pc + 32'h2; // @[Core.scala 493:27]
-  wire [63:0] _GEN_71 = mem_reg_ctl_memToReg == 2'h3 ? {{32'd0}, _wb_data_T_3} : mem_reg_result; // @[Core.scala 492:44 493:13 496:13]
-  wire [63:0] _GEN_73 = mem_reg_ctl_memToReg == 2'h2 ? {{32'd0}, _wb_data_T_1} : _GEN_71; // @[Core.scala 489:44 490:13]
+  wire [63:0] _GEN_67 = mem_reg_ctl_memToReg == 2'h3 ? {{32'd0}, _wb_data_T_3} : mem_reg_result; // @[Core.scala 492:44 493:13 496:13]
+  wire [63:0] _GEN_69 = mem_reg_ctl_memToReg == 2'h2 ? {{32'd0}, _wb_data_T_1} : _GEN_67; // @[Core.scala 489:44 490:13]
   wire  _instruction_retired_T = mem_reg_ins != 32'h0; // @[Core.scala 530:42]
   reg [4:0] io_rvfi_uint5_0_REG; // @[Tracer.scala 112:14]
   reg [4:0] io_rvfi_uint5_0_REG_1; // @[Tracer.scala 114:14]
@@ -7382,8 +3961,7 @@ module Core(
   reg  REG_9; // @[Tracer.scala 112:14]
   reg  REG_10; // @[Tracer.scala 112:14]
   reg [63:0] REG_11; // @[Tracer.scala 112:14]
-  wire [63:0] wb_data = mem_reg_ctl_memToReg == 2'h1 ? mem_reg_rd : _GEN_73; // @[Core.scala 486:38 487:13]
-  wire [63:0] _GEN_0 = reset ? 64'h0 : InstructionDecode_io_readData3; // @[Core.scala 271:20 62:{39,39}]
+  wire [63:0] wb_data = mem_reg_ctl_memToReg == 2'h1 ? mem_reg_rd : _GEN_69; // @[Core.scala 486:38 487:13]
   InstructionFetch InstructionFetch ( // @[Core.scala 125:18]
     .clock(InstructionFetch_clock),
     .reset(InstructionFetch_reset),
@@ -7405,7 +3983,6 @@ module Core(
     .io_writeReg(InstructionDecode_io_writeReg),
     .io_pcAddress(InstructionDecode_io_pcAddress),
     .io_ctl_writeEnable_0(InstructionDecode_io_ctl_writeEnable_0),
-    .io_ctl_writeEnable_1(InstructionDecode_io_ctl_writeEnable_1),
     .io_ex_mem_mem_read(InstructionDecode_io_ex_mem_mem_read),
     .io_id_ex_rd(InstructionDecode_io_id_ex_rd),
     .io_ex_mem_rd(InstructionDecode_io_ex_mem_rd),
@@ -7433,7 +4010,6 @@ module Core(
     .io_ctl_aluSrc(InstructionDecode_io_ctl_aluSrc),
     .io_ctl_memToReg(InstructionDecode_io_ctl_memToReg),
     .io_ctl_regWrite_0(InstructionDecode_io_ctl_regWrite_0),
-    .io_ctl_regWrite_1(InstructionDecode_io_ctl_regWrite_1),
     .io_ctl_memRead(InstructionDecode_io_ctl_memRead),
     .io_ctl_memWrite(InstructionDecode_io_ctl_memWrite),
     .io_ctl_branch(InstructionDecode_io_ctl_branch),
@@ -7449,35 +4025,6 @@ module Core(
     .io_csr_i_instr_retired(InstructionDecode_io_csr_i_instr_retired),
     .io_csr_o_data(InstructionDecode_io_csr_o_data),
     .io_is_csr(InstructionDecode_io_is_csr),
-    .io_fcsr_o_data(InstructionDecode_io_fcsr_o_data),
-    .io_f_read_reg_0_0(InstructionDecode_io_f_read_reg_0_0),
-    .io_f_read_reg_1_0(InstructionDecode_io_f_read_reg_1_0),
-    .io_f_read_reg_1_1(InstructionDecode_io_f_read_reg_1_1),
-    .io_f_read_reg_2_0(InstructionDecode_io_f_read_reg_2_0),
-    .io_f_read_reg_2_1(InstructionDecode_io_f_read_reg_2_1),
-    .io_f_except_0_0(InstructionDecode_io_f_except_0_0),
-    .io_f_except_0_1(InstructionDecode_io_f_except_0_1),
-    .io_f_except_0_2(InstructionDecode_io_f_except_0_2),
-    .io_f_except_0_3(InstructionDecode_io_f_except_0_3),
-    .io_f_except_0_4(InstructionDecode_io_f_except_0_4),
-    .io_f_except_1_0(InstructionDecode_io_f_except_1_0),
-    .io_f_except_1_1(InstructionDecode_io_f_except_1_1),
-    .io_f_except_1_2(InstructionDecode_io_f_except_1_2),
-    .io_f_except_1_3(InstructionDecode_io_f_except_1_3),
-    .io_f_except_1_4(InstructionDecode_io_f_except_1_4),
-    .io_f_except_2_0(InstructionDecode_io_f_except_2_0),
-    .io_f_except_2_1(InstructionDecode_io_f_except_2_1),
-    .io_f_except_2_2(InstructionDecode_io_f_except_2_2),
-    .io_f_except_2_3(InstructionDecode_io_f_except_2_3),
-    .io_f_except_2_4(InstructionDecode_io_f_except_2_4),
-    .io_is_f_in_0(InstructionDecode_io_is_f_in_0),
-    .io_is_f_in_1(InstructionDecode_io_is_f_in_1),
-    .io_is_f_in_2(InstructionDecode_io_is_f_in_2),
-    .io_f_read_0(InstructionDecode_io_f_read_0),
-    .io_f_read_1(InstructionDecode_io_f_read_1),
-    .io_f_read_2(InstructionDecode_io_f_read_2),
-    .io_readData3(InstructionDecode_io_readData3),
-    .io_is_f(InstructionDecode_io_is_f),
     .io_raddr_0(InstructionDecode_io_raddr_0),
     .io_raddr_1(InstructionDecode_io_raddr_1),
     .io_raddr_2(InstructionDecode_io_raddr_2),
@@ -7504,9 +4051,7 @@ module Core(
     .io_mem_result(Execute_io_mem_result),
     .io_wb_result(Execute_io_wb_result),
     .io_ex_mem_regWrite_0(Execute_io_ex_mem_regWrite_0),
-    .io_ex_mem_regWrite_1(Execute_io_ex_mem_regWrite_1),
     .io_mem_wb_regWrite_0(Execute_io_mem_wb_regWrite_0),
-    .io_mem_wb_regWrite_1(Execute_io_mem_wb_regWrite_1),
     .io_id_ex_ins(Execute_io_id_ex_ins),
     .io_ex_mem_ins(Execute_io_ex_mem_ins),
     .io_mem_wb_ins(Execute_io_mem_wb_ins),
@@ -7520,18 +4065,6 @@ module Core(
     .io_ALUresult(Execute_io_ALUresult),
     .io_stall(Execute_io_stall),
     .io_rs1_rdata(Execute_io_rs1_rdata),
-    .io_f_read_0(Execute_io_f_read_0),
-    .io_f_read_1(Execute_io_f_read_1),
-    .io_f_read_2(Execute_io_f_read_2),
-    .io_readData3(Execute_io_readData3),
-    .io_fcsr_o_data(Execute_io_fcsr_o_data),
-    .io_is_f_i(Execute_io_is_f_i),
-    .io_is_f_o(Execute_io_is_f_o),
-    .io_exceptions_0(Execute_io_exceptions_0),
-    .io_exceptions_1(Execute_io_exceptions_1),
-    .io_exceptions_2(Execute_io_exceptions_2),
-    .io_exceptions_3(Execute_io_exceptions_3),
-    .io_exceptions_4(Execute_io_exceptions_4),
     .io_amo_memData(Execute_io_amo_memData),
     .io_amo_src2(Execute_io_amo_src2),
     .io_amo_op_code(Execute_io_amo_op_code),
@@ -7635,7 +4168,6 @@ module Core(
   assign InstructionDecode_io_writeReg = mem_reg_wra; // @[Core.scala 486:38 488:13]
   assign InstructionDecode_io_pcAddress = if_reg_pc; // @[Core.scala 251:16]
   assign InstructionDecode_io_ctl_writeEnable_0 = mem_reg_ctl_regWrite_0; // @[Core.scala 506:22]
-  assign InstructionDecode_io_ctl_writeEnable_1 = mem_reg_ctl_regWrite_1; // @[Core.scala 506:22]
   assign InstructionDecode_io_ex_mem_mem_read = ex_reg_ctl_memRead; // @[Core.scala 329:22]
   assign InstructionDecode_io_id_ex_rd = id_reg_ins[11:7]; // @[Core.scala 333:28]
   assign InstructionDecode_io_ex_mem_rd = ex_reg_ins[11:7]; // @[Core.scala 335:29]
@@ -7656,29 +4188,6 @@ module Core(
   assign InstructionDecode_io_dmem_data = io_dmemRsp_bits_dataResponse; // @[Core.scala 511:16]
   assign InstructionDecode_io_csr_i_instr_retired = mem_reg_ins != 32'h0 & ~InstructionDecode_io_ifid_flush & ~(
     MEM_io_stall | Execute_io_stall) & (mem_reg_ctl_memToReg == 2'h0 | io_dmemRsp_valid); // @[Core.scala 530:111]
-  assign InstructionDecode_io_f_read_reg_0_0 = id_reg_f_read_0; // @[Core.scala 275:31]
-  assign InstructionDecode_io_f_read_reg_1_0 = ex_reg_f_read_0; // @[Core.scala 276:31]
-  assign InstructionDecode_io_f_read_reg_1_1 = ex_reg_f_read_1; // @[Core.scala 276:31]
-  assign InstructionDecode_io_f_read_reg_2_0 = mem_reg_f_read_0; // @[Core.scala 277:31]
-  assign InstructionDecode_io_f_read_reg_2_1 = mem_reg_f_read_1; // @[Core.scala 277:31]
-  assign InstructionDecode_io_f_except_0_0 = Execute_io_exceptions_0; // @[Core.scala 364:24]
-  assign InstructionDecode_io_f_except_0_1 = Execute_io_exceptions_1; // @[Core.scala 364:24]
-  assign InstructionDecode_io_f_except_0_2 = Execute_io_exceptions_2; // @[Core.scala 364:24]
-  assign InstructionDecode_io_f_except_0_3 = Execute_io_exceptions_3; // @[Core.scala 364:24]
-  assign InstructionDecode_io_f_except_0_4 = Execute_io_exceptions_4; // @[Core.scala 364:24]
-  assign InstructionDecode_io_f_except_1_0 = ex_reg_f_except_0; // @[Core.scala 474:24]
-  assign InstructionDecode_io_f_except_1_1 = ex_reg_f_except_1; // @[Core.scala 474:24]
-  assign InstructionDecode_io_f_except_1_2 = ex_reg_f_except_2; // @[Core.scala 474:24]
-  assign InstructionDecode_io_f_except_1_3 = ex_reg_f_except_3; // @[Core.scala 474:24]
-  assign InstructionDecode_io_f_except_1_4 = ex_reg_f_except_4; // @[Core.scala 474:24]
-  assign InstructionDecode_io_f_except_2_0 = mem_reg_f_except_0; // @[Core.scala 515:24]
-  assign InstructionDecode_io_f_except_2_1 = mem_reg_f_except_1; // @[Core.scala 515:24]
-  assign InstructionDecode_io_f_except_2_2 = mem_reg_f_except_2; // @[Core.scala 515:24]
-  assign InstructionDecode_io_f_except_2_3 = mem_reg_f_except_3; // @[Core.scala 515:24]
-  assign InstructionDecode_io_f_except_2_4 = mem_reg_f_except_4; // @[Core.scala 515:24]
-  assign InstructionDecode_io_is_f_in_0 = Execute_io_is_f_o; // @[Core.scala 521:33]
-  assign InstructionDecode_io_is_f_in_1 = ex_reg_is_f; // @[Core.scala 521:33]
-  assign InstructionDecode_io_is_f_in_2 = mem_reg_is_f; // @[Core.scala 521:33]
   assign InstructionDecode_io_ex_is_amo = id_reg_isAMO; // @[Core.scala 406:17]
   assign InstructionDecode_io_mem_is_amo = ex_reg_isAMO; // @[Core.scala 407:17]
   assign InstructionDecode_io_addr_ex = Execute_io_ALUresult[31:0]; // @[Core.scala 409:15]
@@ -7695,9 +4204,7 @@ module Core(
   assign Execute_io_mem_result = ex_reg_result; // @[Core.scala 401:17]
   assign Execute_io_wb_result = wb_data; // @[Core.scala 503:16]
   assign Execute_io_ex_mem_regWrite_0 = ex_reg_ctl_regWrite_0; // @[Core.scala 477:22]
-  assign Execute_io_ex_mem_regWrite_1 = ex_reg_ctl_regWrite_1; // @[Core.scala 477:22]
   assign Execute_io_mem_wb_regWrite_0 = mem_reg_ctl_regWrite_0; // @[Core.scala 504:22]
-  assign Execute_io_mem_wb_regWrite_1 = mem_reg_ctl_regWrite_1; // @[Core.scala 504:22]
   assign Execute_io_id_ex_ins = id_reg_ins; // @[Core.scala 330:16]
   assign Execute_io_ex_mem_ins = ex_reg_ins; // @[Core.scala 331:17]
   assign Execute_io_mem_wb_ins = mem_reg_ins; // @[Core.scala 332:17]
@@ -7707,12 +4214,6 @@ module Core(
   assign Execute_io_isAMO = id_reg_isAMO; // @[Core.scala 289:12]
   assign Execute_io_isLR = id_reg_isLR; // @[Core.scala 290:11]
   assign Execute_io_isSC = id_reg_isSC; // @[Core.scala 291:11]
-  assign Execute_io_f_read_0 = id_reg_f_read_0; // @[Core.scala 358:19]
-  assign Execute_io_f_read_1 = id_reg_f_read_1; // @[Core.scala 358:19]
-  assign Execute_io_f_read_2 = id_reg_f_read_2; // @[Core.scala 358:19]
-  assign Execute_io_readData3 = {{32'd0}, id_reg_rd3}; // @[Core.scala 359:22]
-  assign Execute_io_fcsr_o_data = id_reg_fcsr_o_data; // @[Core.scala 360:24]
-  assign Execute_io_is_f_i = id_reg_is_f; // @[Core.scala 361:19]
   assign Execute_io_amo_memData = amo_old_value; // @[Core.scala 304:18]
   assign Execute_io_amo_src2 = ex_reg_wd; // @[Core.scala 305:18]
   assign Execute_io_amo_op_code = ex_reg_amoOp; // @[Core.scala 306:18]
@@ -7831,13 +4332,6 @@ module Core(
         id_reg_ctl_regWrite_0 <= InstructionDecode_io_ctl_regWrite_0; // @[Core.scala 232:25]
       end
     end
-    if (reset) begin // @[Core.scala 52:36]
-      id_reg_ctl_regWrite_1 <= 1'h0; // @[Core.scala 52:36]
-    end else if (!(Execute_io_stall | MEM_io_stall)) begin // @[Core.scala 351:33]
-      if (_T_12 & _T_14) begin // @[Core.scala 221:36]
-        id_reg_ctl_regWrite_1 <= InstructionDecode_io_ctl_regWrite_1; // @[Core.scala 232:25]
-      end
-    end
     if (reset) begin // @[Core.scala 53:35]
       id_reg_ctl_memRead <= 1'h0; // @[Core.scala 53:35]
     end else if (_T_12 & _T_14) begin // @[Core.scala 221:36]
@@ -7862,20 +4356,6 @@ module Core(
       id_reg_csr_data <= 32'h0; // @[Core.scala 59:48]
     end else if (_T_12 & _T_14) begin // @[Core.scala 221:36]
       id_reg_csr_data <= InstructionDecode_io_csr_o_data; // @[Core.scala 241:27]
-    end
-    id_reg_f_read_0 <= InstructionDecode_io_f_read_0; // @[Core.scala 270:23]
-    id_reg_f_read_1 <= InstructionDecode_io_f_read_1; // @[Core.scala 270:23]
-    id_reg_f_read_2 <= InstructionDecode_io_f_read_2; // @[Core.scala 270:23]
-    id_reg_rd3 <= _GEN_0[31:0]; // @[Core.scala 271:20 62:{39,39}]
-    if (reset) begin // @[Core.scala 63:47]
-      id_reg_fcsr_o_data <= 32'h0; // @[Core.scala 63:47]
-    end else begin
-      id_reg_fcsr_o_data <= InstructionDecode_io_fcsr_o_data; // @[Core.scala 272:28]
-    end
-    if (reset) begin // @[Core.scala 64:40]
-      id_reg_is_f <= 1'h0; // @[Core.scala 64:40]
-    end else begin
-      id_reg_is_f <= InstructionDecode_io_is_f; // @[Core.scala 273:21]
     end
     if (reset) begin // @[Core.scala 67:29]
       id_reg_isAMO <= 1'h0; // @[Core.scala 67:29]
@@ -7927,11 +4407,6 @@ module Core(
     end else if (_T_26) begin // @[Core.scala 308:36]
       ex_reg_ctl_regWrite_0 <= id_reg_ctl_regWrite_0; // @[Core.scala 313:25]
     end
-    if (reset) begin // @[Core.scala 80:36]
-      ex_reg_ctl_regWrite_1 <= 1'h0; // @[Core.scala 80:36]
-    end else if (_T_26) begin // @[Core.scala 308:36]
-      ex_reg_ctl_regWrite_1 <= id_reg_ctl_regWrite_1; // @[Core.scala 313:25]
-    end
     if (reset) begin // @[Core.scala 81:35]
       ex_reg_ctl_memRead <= 1'h0; // @[Core.scala 81:35]
     end else if (_T_26) begin // @[Core.scala 308:36]
@@ -7956,38 +4431,6 @@ module Core(
       ex_reg_csr_data <= 32'h0; // @[Core.scala 86:48]
     end else if (_T_26) begin // @[Core.scala 308:36]
       ex_reg_csr_data <= id_reg_csr_data; // @[Core.scala 316:27]
-    end
-    ex_reg_f_read_0 <= id_reg_f_read_0; // @[Core.scala 357:23]
-    ex_reg_f_read_1 <= id_reg_f_read_1; // @[Core.scala 357:23]
-    if (reset) begin // @[Core.scala 89:44]
-      ex_reg_f_except_0 <= 1'h0; // @[Core.scala 89:44]
-    end else begin
-      ex_reg_f_except_0 <= Execute_io_exceptions_0; // @[Core.scala 362:25]
-    end
-    if (reset) begin // @[Core.scala 89:44]
-      ex_reg_f_except_1 <= 1'h0; // @[Core.scala 89:44]
-    end else begin
-      ex_reg_f_except_1 <= Execute_io_exceptions_1; // @[Core.scala 362:25]
-    end
-    if (reset) begin // @[Core.scala 89:44]
-      ex_reg_f_except_2 <= 1'h0; // @[Core.scala 89:44]
-    end else begin
-      ex_reg_f_except_2 <= Execute_io_exceptions_2; // @[Core.scala 362:25]
-    end
-    if (reset) begin // @[Core.scala 89:44]
-      ex_reg_f_except_3 <= 1'h0; // @[Core.scala 89:44]
-    end else begin
-      ex_reg_f_except_3 <= Execute_io_exceptions_3; // @[Core.scala 362:25]
-    end
-    if (reset) begin // @[Core.scala 89:44]
-      ex_reg_f_except_4 <= 1'h0; // @[Core.scala 89:44]
-    end else begin
-      ex_reg_f_except_4 <= Execute_io_exceptions_4; // @[Core.scala 362:25]
-    end
-    if (reset) begin // @[Core.scala 90:40]
-      ex_reg_is_f <= 1'h0; // @[Core.scala 90:40]
-    end else begin
-      ex_reg_is_f <= Execute_io_is_f_o; // @[Core.scala 363:21]
     end
     if (reset) begin // @[Core.scala 93:30]
       ex_reg_isAMO <= 1'h0; // @[Core.scala 93:30]
@@ -8047,11 +4490,6 @@ module Core(
     end else if (_T_12) begin // @[Core.scala 453:23]
       mem_reg_ctl_regWrite_0 <= ex_reg_ctl_regWrite_0; // @[Core.scala 456:26]
     end
-    if (reset) begin // @[Core.scala 105:37]
-      mem_reg_ctl_regWrite_1 <= 1'h0; // @[Core.scala 105:37]
-    end else if (_T_12) begin // @[Core.scala 453:23]
-      mem_reg_ctl_regWrite_1 <= ex_reg_ctl_regWrite_1; // @[Core.scala 456:26]
-    end
     if (reset) begin // @[Core.scala 106:27]
       mem_reg_pc <= 32'h0; // @[Core.scala 106:27]
     end else if (_T_12) begin // @[Core.scala 453:23]
@@ -8067,42 +4505,10 @@ module Core(
     end else if (_T_12) begin // @[Core.scala 453:23]
       mem_reg_csr_data <= ex_reg_csr_data; // @[Core.scala 463:28]
     end
-    mem_reg_f_read_0 <= ex_reg_f_read_0; // @[Core.scala 471:24]
-    mem_reg_f_read_1 <= ex_reg_f_read_1; // @[Core.scala 471:24]
-    if (reset) begin // @[Core.scala 111:45]
-      mem_reg_f_except_0 <= 1'h0; // @[Core.scala 111:45]
-    end else begin
-      mem_reg_f_except_0 <= ex_reg_f_except_0; // @[Core.scala 472:26]
-    end
-    if (reset) begin // @[Core.scala 111:45]
-      mem_reg_f_except_1 <= 1'h0; // @[Core.scala 111:45]
-    end else begin
-      mem_reg_f_except_1 <= ex_reg_f_except_1; // @[Core.scala 472:26]
-    end
-    if (reset) begin // @[Core.scala 111:45]
-      mem_reg_f_except_2 <= 1'h0; // @[Core.scala 111:45]
-    end else begin
-      mem_reg_f_except_2 <= ex_reg_f_except_2; // @[Core.scala 472:26]
-    end
-    if (reset) begin // @[Core.scala 111:45]
-      mem_reg_f_except_3 <= 1'h0; // @[Core.scala 111:45]
-    end else begin
-      mem_reg_f_except_3 <= ex_reg_f_except_3; // @[Core.scala 472:26]
-    end
-    if (reset) begin // @[Core.scala 111:45]
-      mem_reg_f_except_4 <= 1'h0; // @[Core.scala 111:45]
-    end else begin
-      mem_reg_f_except_4 <= ex_reg_f_except_4; // @[Core.scala 472:26]
-    end
-    if (reset) begin // @[Core.scala 112:41]
-      mem_reg_is_f <= 1'h0; // @[Core.scala 112:41]
-    end else begin
-      mem_reg_is_f <= ex_reg_is_f; // @[Core.scala 473:22]
-    end
     if (reset) begin // @[Core.scala 120:30]
       amo_read_done <= 1'h0; // @[Core.scala 120:30]
     end else begin
-      amo_read_done <= _GEN_52;
+      amo_read_done <= _GEN_49;
     end
     if (reset) begin // @[Core.scala 121:30]
       amo_old_value <= 64'h0; // @[Core.scala 121:30]
@@ -8114,14 +4520,14 @@ module Core(
     end else if (_T_26) begin // @[Core.scala 434:36]
       sc_issued <= 1'h0; // @[Core.scala 435:17]
     end else begin
-      sc_issued <= _GEN_54;
+      sc_issued <= _GEN_51;
     end
     if (reset) begin // @[Core.scala 440:27]
       sc_matched <= 1'h0; // @[Core.scala 440:27]
     end else if (_T_12) begin // @[Core.scala 444:23]
       sc_matched <= 1'h0; // @[Core.scala 445:16]
     end else begin
-      sc_matched <= _GEN_56;
+      sc_matched <= _GEN_53;
     end
     io_rvfi_uint5_0_REG <= InstructionDecode_io_raddr_0; // @[Tracer.scala 112:14]
     io_rvfi_uint5_0_REG_1 <= io_rvfi_uint5_0_REG; // @[Tracer.scala 114:14]
@@ -8210,167 +4616,117 @@ initial begin
   _RAND_14 = {1{`RANDOM}};
   id_reg_ctl_regWrite_0 = _RAND_14[0:0];
   _RAND_15 = {1{`RANDOM}};
-  id_reg_ctl_regWrite_1 = _RAND_15[0:0];
+  id_reg_ctl_memRead = _RAND_15[0:0];
   _RAND_16 = {1{`RANDOM}};
-  id_reg_ctl_memRead = _RAND_16[0:0];
+  id_reg_ctl_memWrite = _RAND_16[0:0];
   _RAND_17 = {1{`RANDOM}};
-  id_reg_ctl_memWrite = _RAND_17[0:0];
+  id_reg_ctl_aluOp = _RAND_17[1:0];
   _RAND_18 = {1{`RANDOM}};
-  id_reg_ctl_aluOp = _RAND_18[1:0];
+  id_reg_is_csr = _RAND_18[0:0];
   _RAND_19 = {1{`RANDOM}};
-  id_reg_is_csr = _RAND_19[0:0];
+  id_reg_csr_data = _RAND_19[31:0];
   _RAND_20 = {1{`RANDOM}};
-  id_reg_csr_data = _RAND_20[31:0];
+  id_reg_isAMO = _RAND_20[0:0];
   _RAND_21 = {1{`RANDOM}};
-  id_reg_f_read_0 = _RAND_21[0:0];
+  id_reg_isLR = _RAND_21[0:0];
   _RAND_22 = {1{`RANDOM}};
-  id_reg_f_read_1 = _RAND_22[0:0];
+  id_reg_isSC = _RAND_22[0:0];
   _RAND_23 = {1{`RANDOM}};
-  id_reg_f_read_2 = _RAND_23[0:0];
-  _RAND_24 = {1{`RANDOM}};
-  id_reg_rd3 = _RAND_24[31:0];
-  _RAND_25 = {1{`RANDOM}};
-  id_reg_fcsr_o_data = _RAND_25[31:0];
+  id_reg_amoOp = _RAND_23[4:0];
+  _RAND_24 = {2{`RANDOM}};
+  ex_reg_result = _RAND_24[63:0];
+  _RAND_25 = {2{`RANDOM}};
+  ex_reg_wd = _RAND_25[63:0];
   _RAND_26 = {1{`RANDOM}};
-  id_reg_is_f = _RAND_26[0:0];
+  ex_reg_wra = _RAND_26[4:0];
   _RAND_27 = {1{`RANDOM}};
-  id_reg_isAMO = _RAND_27[0:0];
+  ex_reg_ins = _RAND_27[31:0];
   _RAND_28 = {1{`RANDOM}};
-  id_reg_isLR = _RAND_28[0:0];
+  ex_reg_ctl_memToReg = _RAND_28[1:0];
   _RAND_29 = {1{`RANDOM}};
-  id_reg_isSC = _RAND_29[0:0];
+  ex_reg_ctl_regWrite_0 = _RAND_29[0:0];
   _RAND_30 = {1{`RANDOM}};
-  id_reg_amoOp = _RAND_30[4:0];
-  _RAND_31 = {2{`RANDOM}};
-  ex_reg_result = _RAND_31[63:0];
-  _RAND_32 = {2{`RANDOM}};
-  ex_reg_wd = _RAND_32[63:0];
+  ex_reg_ctl_memRead = _RAND_30[0:0];
+  _RAND_31 = {1{`RANDOM}};
+  ex_reg_ctl_memWrite = _RAND_31[0:0];
+  _RAND_32 = {1{`RANDOM}};
+  ex_reg_pc = _RAND_32[31:0];
   _RAND_33 = {1{`RANDOM}};
-  ex_reg_wra = _RAND_33[4:0];
+  ex_reg_is_csr = _RAND_33[0:0];
   _RAND_34 = {1{`RANDOM}};
-  ex_reg_ins = _RAND_34[31:0];
+  ex_reg_csr_data = _RAND_34[31:0];
   _RAND_35 = {1{`RANDOM}};
-  ex_reg_ctl_memToReg = _RAND_35[1:0];
+  ex_reg_isAMO = _RAND_35[0:0];
   _RAND_36 = {1{`RANDOM}};
-  ex_reg_ctl_regWrite_0 = _RAND_36[0:0];
+  ex_reg_isLR = _RAND_36[0:0];
   _RAND_37 = {1{`RANDOM}};
-  ex_reg_ctl_regWrite_1 = _RAND_37[0:0];
+  ex_reg_isSC = _RAND_37[0:0];
   _RAND_38 = {1{`RANDOM}};
-  ex_reg_ctl_memRead = _RAND_38[0:0];
-  _RAND_39 = {1{`RANDOM}};
-  ex_reg_ctl_memWrite = _RAND_39[0:0];
+  ex_reg_amoOp = _RAND_38[4:0];
+  _RAND_39 = {2{`RANDOM}};
+  mem_reg_rd = _RAND_39[63:0];
   _RAND_40 = {1{`RANDOM}};
-  ex_reg_pc = _RAND_40[31:0];
-  _RAND_41 = {1{`RANDOM}};
-  ex_reg_is_csr = _RAND_41[0:0];
+  mem_reg_ins = _RAND_40[31:0];
+  _RAND_41 = {2{`RANDOM}};
+  mem_reg_result = _RAND_41[63:0];
   _RAND_42 = {1{`RANDOM}};
-  ex_reg_csr_data = _RAND_42[31:0];
+  mem_reg_wra = _RAND_42[4:0];
   _RAND_43 = {1{`RANDOM}};
-  ex_reg_f_read_0 = _RAND_43[0:0];
+  mem_reg_ctl_memToReg = _RAND_43[1:0];
   _RAND_44 = {1{`RANDOM}};
-  ex_reg_f_read_1 = _RAND_44[0:0];
+  mem_reg_ctl_regWrite_0 = _RAND_44[0:0];
   _RAND_45 = {1{`RANDOM}};
-  ex_reg_f_except_0 = _RAND_45[0:0];
+  mem_reg_pc = _RAND_45[31:0];
   _RAND_46 = {1{`RANDOM}};
-  ex_reg_f_except_1 = _RAND_46[0:0];
+  mem_reg_is_csr = _RAND_46[0:0];
   _RAND_47 = {1{`RANDOM}};
-  ex_reg_f_except_2 = _RAND_47[0:0];
+  mem_reg_csr_data = _RAND_47[31:0];
   _RAND_48 = {1{`RANDOM}};
-  ex_reg_f_except_3 = _RAND_48[0:0];
-  _RAND_49 = {1{`RANDOM}};
-  ex_reg_f_except_4 = _RAND_49[0:0];
+  amo_read_done = _RAND_48[0:0];
+  _RAND_49 = {2{`RANDOM}};
+  amo_old_value = _RAND_49[63:0];
   _RAND_50 = {1{`RANDOM}};
-  ex_reg_is_f = _RAND_50[0:0];
+  sc_issued = _RAND_50[0:0];
   _RAND_51 = {1{`RANDOM}};
-  ex_reg_isAMO = _RAND_51[0:0];
+  sc_matched = _RAND_51[0:0];
   _RAND_52 = {1{`RANDOM}};
-  ex_reg_isLR = _RAND_52[0:0];
+  io_rvfi_uint5_0_REG = _RAND_52[4:0];
   _RAND_53 = {1{`RANDOM}};
-  ex_reg_isSC = _RAND_53[0:0];
+  io_rvfi_uint5_0_REG_1 = _RAND_53[4:0];
   _RAND_54 = {1{`RANDOM}};
-  ex_reg_amoOp = _RAND_54[4:0];
-  _RAND_55 = {2{`RANDOM}};
-  mem_reg_rd = _RAND_55[63:0];
+  io_rvfi_uint5_0_REG_2 = _RAND_54[4:0];
+  _RAND_55 = {1{`RANDOM}};
+  io_rvfi_uint5_1_REG = _RAND_55[4:0];
   _RAND_56 = {1{`RANDOM}};
-  mem_reg_ins = _RAND_56[31:0];
-  _RAND_57 = {2{`RANDOM}};
-  mem_reg_result = _RAND_57[63:0];
+  io_rvfi_uint5_1_REG_1 = _RAND_56[4:0];
+  _RAND_57 = {1{`RANDOM}};
+  io_rvfi_uint5_1_REG_2 = _RAND_57[4:0];
   _RAND_58 = {1{`RANDOM}};
-  mem_reg_wra = _RAND_58[4:0];
+  io_rvfi_uint8_REG = _RAND_58[7:0];
   _RAND_59 = {1{`RANDOM}};
-  mem_reg_ctl_memToReg = _RAND_59[1:0];
+  REG = _RAND_59[31:0];
   _RAND_60 = {1{`RANDOM}};
-  mem_reg_ctl_regWrite_0 = _RAND_60[0:0];
+  REG_1 = _RAND_60[31:0];
   _RAND_61 = {1{`RANDOM}};
-  mem_reg_ctl_regWrite_1 = _RAND_61[0:0];
+  REG_2 = _RAND_61[31:0];
   _RAND_62 = {1{`RANDOM}};
-  mem_reg_pc = _RAND_62[31:0];
+  REG_3 = _RAND_62[31:0];
   _RAND_63 = {1{`RANDOM}};
-  mem_reg_is_csr = _RAND_63[0:0];
-  _RAND_64 = {1{`RANDOM}};
-  mem_reg_csr_data = _RAND_64[31:0];
-  _RAND_65 = {1{`RANDOM}};
-  mem_reg_f_read_0 = _RAND_65[0:0];
-  _RAND_66 = {1{`RANDOM}};
-  mem_reg_f_read_1 = _RAND_66[0:0];
-  _RAND_67 = {1{`RANDOM}};
-  mem_reg_f_except_0 = _RAND_67[0:0];
+  REG_4 = _RAND_63[0:0];
+  _RAND_64 = {2{`RANDOM}};
+  REG_5 = _RAND_64[63:0];
+  _RAND_65 = {2{`RANDOM}};
+  REG_6 = _RAND_65[63:0];
+  _RAND_66 = {2{`RANDOM}};
+  REG_7 = _RAND_66[63:0];
+  _RAND_67 = {2{`RANDOM}};
+  REG_8 = _RAND_67[63:0];
   _RAND_68 = {1{`RANDOM}};
-  mem_reg_f_except_1 = _RAND_68[0:0];
+  REG_9 = _RAND_68[0:0];
   _RAND_69 = {1{`RANDOM}};
-  mem_reg_f_except_2 = _RAND_69[0:0];
-  _RAND_70 = {1{`RANDOM}};
-  mem_reg_f_except_3 = _RAND_70[0:0];
-  _RAND_71 = {1{`RANDOM}};
-  mem_reg_f_except_4 = _RAND_71[0:0];
-  _RAND_72 = {1{`RANDOM}};
-  mem_reg_is_f = _RAND_72[0:0];
-  _RAND_73 = {1{`RANDOM}};
-  amo_read_done = _RAND_73[0:0];
-  _RAND_74 = {2{`RANDOM}};
-  amo_old_value = _RAND_74[63:0];
-  _RAND_75 = {1{`RANDOM}};
-  sc_issued = _RAND_75[0:0];
-  _RAND_76 = {1{`RANDOM}};
-  sc_matched = _RAND_76[0:0];
-  _RAND_77 = {1{`RANDOM}};
-  io_rvfi_uint5_0_REG = _RAND_77[4:0];
-  _RAND_78 = {1{`RANDOM}};
-  io_rvfi_uint5_0_REG_1 = _RAND_78[4:0];
-  _RAND_79 = {1{`RANDOM}};
-  io_rvfi_uint5_0_REG_2 = _RAND_79[4:0];
-  _RAND_80 = {1{`RANDOM}};
-  io_rvfi_uint5_1_REG = _RAND_80[4:0];
-  _RAND_81 = {1{`RANDOM}};
-  io_rvfi_uint5_1_REG_1 = _RAND_81[4:0];
-  _RAND_82 = {1{`RANDOM}};
-  io_rvfi_uint5_1_REG_2 = _RAND_82[4:0];
-  _RAND_83 = {1{`RANDOM}};
-  io_rvfi_uint8_REG = _RAND_83[7:0];
-  _RAND_84 = {1{`RANDOM}};
-  REG = _RAND_84[31:0];
-  _RAND_85 = {1{`RANDOM}};
-  REG_1 = _RAND_85[31:0];
-  _RAND_86 = {1{`RANDOM}};
-  REG_2 = _RAND_86[31:0];
-  _RAND_87 = {1{`RANDOM}};
-  REG_3 = _RAND_87[31:0];
-  _RAND_88 = {1{`RANDOM}};
-  REG_4 = _RAND_88[0:0];
-  _RAND_89 = {2{`RANDOM}};
-  REG_5 = _RAND_89[63:0];
-  _RAND_90 = {2{`RANDOM}};
-  REG_6 = _RAND_90[63:0];
-  _RAND_91 = {2{`RANDOM}};
-  REG_7 = _RAND_91[63:0];
-  _RAND_92 = {2{`RANDOM}};
-  REG_8 = _RAND_92[63:0];
-  _RAND_93 = {1{`RANDOM}};
-  REG_9 = _RAND_93[0:0];
-  _RAND_94 = {1{`RANDOM}};
-  REG_10 = _RAND_94[0:0];
-  _RAND_95 = {2{`RANDOM}};
-  REG_11 = _RAND_95[63:0];
+  REG_10 = _RAND_69[0:0];
+  _RAND_70 = {2{`RANDOM}};
+  REG_11 = _RAND_70[63:0];
 `endif // RANDOMIZE_REG_INIT
   `endif // RANDOMIZE
 end // initial

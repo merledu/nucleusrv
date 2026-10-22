@@ -9,7 +9,7 @@ CC = $(CROSS_COMPILE)gcc
 OBJCOPY = $(CROSS_COMPILE)objcopy
 OBJDUMP = $(CROSS_COMPILE)objdump
 
-CFLAGS = -march=rv64gc -mabi=lp64d -O2 -ffreestanding -nostdlib -fno-jump-tables
+CFLAGS = -march=rv64imc_zicsr -mabi=lp64 -O2 -ffreestanding -nostdlib -fno-jump-tables
 LDFLAGS = -T link.ld -nostdlib
 
 OBJS = start.o pong.o
