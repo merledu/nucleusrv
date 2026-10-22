@@ -5,9 +5,41 @@ RV64 core, on Zybo Z7-10 with HDMI output and external Pmod push buttons.
 
 Branch: `nrv64-ping-pong`, created from `rv64gc/dev` (XLEN = 64).
 
-Status:
+Status: IMPLEMENTED (first cut) — pending on-board bring-up.
 - STEP 1 DONE — RV64 `Top.v` generates cleanly; memory bus widths confirmed.
-- STEP 2 DESIGNED (below) — not yet implemented.
+- STEP 2 DONE — framebuffer/UART added via Chisel + custom `fb_dmem.v`; regenerates
+  cleanly; lints clean; Vivado build scripted. Needs board testing (memory read
+  timing is the main risk, as on RV32).
+
+## How to build and run
+
+```
+# 1. Build the software (two hex images of the same program):
+export PATH=/tools/riscv/riscv64-elf-*/bin:$PATH
+cd sw/pong && make           # -> pong_imem.hex (32-bit), pong_dmem.hex (64-bit)
+cp pong_imem.hex pong_dmem.hex ../../fpga/
+
+# 2. (Only if Chisel changed) regenerate the core Verilog:
+cd ../.. && sbt "runMain nucleusrv.components.NRVDriver \
+   --imem pong_imem.hex --dmem pong_dmem.hex --target-dir generated_rv64"
+cp generated_rv64/Top.v generated_rv64/sram.v generated_rv64/sram_top.v fpga/
+# (fpga/sram.v must keep RAM_DEPTH=8192 bound - see note in file)
+
+# 3. Build the bitstream (Zybo Z7-10):
+vivado -mode batch -source fpga/create_project_rv64.tcl
+#   -> nrv64_pong/nrv64_pong.runs/impl_1/zybo_nrv_top.bit
+
+# 4. Flash it; wire Pmod JE buttons (V12 up, W16 down, to 3.3V). Game auto-starts.
+```
+
+Files produced on this branch:
+- `fpga/fb_dmem.v` (custom 64-bit dmem: SRAM + 4-bank framebuffer + UART)
+- `fpga/Top.v` (regenerated RV64 core, exposes `io_fb_*`/`io_uart_*`/`io_clk_pixel`)
+- `fpga/zybo_nrv_top.v`, `hdmi_tx.v`, `tmds_encoder.v`, `clk_wiz_0.v`, `sram*.v`, `.xdc`
+- `fpga/pong_imem.hex`, `fpga/pong_dmem.hex`, `fpga/create_project_rv64.tcl`
+- `src/main/scala/components/{SRamTop,Top}.scala` (withFB path + port threading)
+- `src/main/resources/fb_dmem.v` (Chisel blackbox resource)
+- `sw/pong/*` (game), `tools/makehex64.py` (64-bit hex)
 
 ---
 

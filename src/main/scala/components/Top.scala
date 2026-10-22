@@ -8,6 +8,14 @@ class Top(programFile:Option[String], dataFile:Option[String], dataFile1:Option[
 
   val io = IO(new Bundle() {
     val pin = Output(UInt(32.W))
+    // Pong display + input (connected to the dmem framebuffer/UART)
+    val clk_pixel     = Input(Clock())
+    val fb_read_addr  = Input(UInt(16.W))
+    val fb_pixel_data = Output(UInt(16.W))
+    val uart_rx_byte  = Input(UInt(8.W))
+    val uart_rx_dv    = Input(Bool())
+    val uart_tx_byte  = Output(UInt(8.W))
+    val uart_tx_dv    = Output(Bool())
     val rvfi = new TracerO
   })
 
@@ -16,7 +24,8 @@ class Top(programFile:Option[String], dataFile:Option[String], dataFile1:Option[
   val core: Core = Module(new Core())
   core.io.stall := false.B
 
-  val dmem = Module(new SRamTop(programFile = dataFile, programFile1 = dataFile1, XLEN = config.XLEN))
+  val dmem = Module(new SRamTop(programFile = dataFile, programFile1 = dataFile1,
+                                XLEN = config.XLEN, withFB = true))
   val imem = Module(new SRamTop(programFile = programFile, programFile1 = None, XLEN = 32))
 
   /*  Imem Interceonnections  */
@@ -27,6 +36,15 @@ class Top(programFile:Option[String], dataFile:Option[String], dataFile1:Option[
   /*  Dmem Interconnections  */
   core.io.dmemRsp <> dmem.io.rsp
   dmem.io.req <> core.io.dmemReq
+
+  /*  Framebuffer + UART threading to the top-level ports  */
+  dmem.io.clk_pixel.get    := io.clk_pixel
+  dmem.io.fb_read_addr.get := io.fb_read_addr
+  io.fb_pixel_data         := dmem.io.fb_pixel_data.get
+  dmem.io.uart_rx_byte.get := io.uart_rx_byte
+  dmem.io.uart_rx_dv.get   := io.uart_rx_dv
+  io.uart_tx_byte          := dmem.io.uart_tx_byte.get
+  io.uart_tx_dv            := dmem.io.uart_tx_dv.get
 
   io.pin := core.io.pin
 
