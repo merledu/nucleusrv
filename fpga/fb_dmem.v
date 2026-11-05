@@ -1,17 +1,21 @@
 // ============================================================================
-// File: fpga/fb_dmem.v
+// File: fpga/fb_dmem.v  (v3 - standard single-edge BRAM for code/data)
 // Custom 64-bit data memory for the RV64 NucleusRV Pong system.
 //   - 32 KB code/data SRAM (64-bit words)      word 0x0000-0x0FFF
 //   - 256x192 RGB565 framebuffer (4 px/64-bit)  word 0x2000-0x4FFF
 //   - UART MMIO (button input + tx)             word 0x8000
-// Replaces the dmem's two generic 32-bit sram banks. Matches sram.v timing
-// (inputs registered on posedge, read on negedge) so the SRamTop FSM is happy.
+// The code/data SRAM is a textbook rising-edge synchronous BRAM (write and
+// registered read on posedge clk_i), which Vivado and Verilator implement
+// identically. The old sram.v used posedge input registers + a NEGEDGE
+// read/write with a sim-only #DELAY, which made a load immediately following a
+// store to the same address read stale data on real hardware. Framebuffer and
+// UART logic are unchanged.
 // ============================================================================
 /* verilator lint_off WIDTH */
 `timescale 1ns / 1ps
 
 module fb_dmem #(
-    parameter IFILE_IN = ""
+    parameter IFILE_IN = ""          // 64-bit code/data image (makehex64)
 )(
     input  wire        clk_i,
     input  wire        clk_pixel_i,   // 25 MHz pixel clock (HDMI read port)
@@ -41,40 +45,28 @@ module fb_dmem #(
     wire is_fb   = (addr_i >= 28'h0000_2000 && addr_i <= 28'h0000_4FFF);
     wire is_uart = (addr_i == 28'h0000_8000);
 
-    // ---- 32 KB code/data SRAM: 4096 x 64-bit -------------------------------
+    // ---- 32 KB code/data SRAM: 4096 x 64-bit, standard rising-edge BRAM -----
     (* ram_style = "block" *) reg [63:0] mem [0:4095];
     initial begin
         if (IFILE_IN != "") $readmemh(IFILE_IN, mem);
     end
 
-    // register inputs on posedge (like sram.v)
-    reg        csb_r, we_r, is_sram_r;
-    reg [11:0] saddr_r;
-    reg [63:0] wdata_r;
-    reg [7:0]  wmask_r;
-    always @(posedge clk_i) begin
-        csb_r     <= csb_i;
-        we_r      <= we_i;
-        is_sram_r <= is_sram;
-        saddr_r   <= addr_i[11:0];
-        wdata_r   <= wdata_i;
-        wmask_r   <= wmask_i;
-    end
+    wire [11:0] sidx = addr_i[11:0];
+    wire        sram_we = (!csb_i) && (!we_i) && is_sram;   // write this cycle
+    reg [63:0]  sram_rdata;
 
-    reg [63:0] sram_rdata;
-    always @(negedge clk_i) begin
-        if (!csb_r && !we_r && is_sram_r) begin   // write
-            if (wmask_r[0]) mem[saddr_r][7:0]   <= wdata_r[7:0];
-            if (wmask_r[1]) mem[saddr_r][15:8]  <= wdata_r[15:8];
-            if (wmask_r[2]) mem[saddr_r][23:16] <= wdata_r[23:16];
-            if (wmask_r[3]) mem[saddr_r][31:24] <= wdata_r[31:24];
-            if (wmask_r[4]) mem[saddr_r][39:32] <= wdata_r[39:32];
-            if (wmask_r[5]) mem[saddr_r][47:40] <= wdata_r[47:40];
-            if (wmask_r[6]) mem[saddr_r][55:48] <= wdata_r[55:48];
-            if (wmask_r[7]) mem[saddr_r][63:56] <= wdata_r[63:56];
-        end else if (!csb_r && we_r && is_sram_r) begin  // read
-            sram_rdata <= mem[saddr_r];
+    always @(posedge clk_i) begin
+        if (sram_we) begin                          // byte-masked write
+            if (wmask_i[0]) mem[sidx][7:0]   <= wdata_i[7:0];
+            if (wmask_i[1]) mem[sidx][15:8]  <= wdata_i[15:8];
+            if (wmask_i[2]) mem[sidx][23:16] <= wdata_i[23:16];
+            if (wmask_i[3]) mem[sidx][31:24] <= wdata_i[31:24];
+            if (wmask_i[4]) mem[sidx][39:32] <= wdata_i[39:32];
+            if (wmask_i[5]) mem[sidx][47:40] <= wdata_i[47:40];
+            if (wmask_i[6]) mem[sidx][55:48] <= wdata_i[55:48];
+            if (wmask_i[7]) mem[sidx][63:56] <= wdata_i[63:56];
         end
+        sram_rdata <= mem[sidx];                     // registered read (1-cycle)
     end
 
     // ---- Framebuffer: 4 banks x 16-bit x 12288 (pixel lane p&3) -------------
@@ -88,7 +80,7 @@ module fb_dmem #(
     end
 
     wire        fb_we   = (!csb_i) && (!we_i) && is_fb;
-    wire [13:0] fb_widx = addr_i[13:0] - 14'h2000;   // 0..12287
+    wire [13:0] fb_widx = addr_i[14:0] - 15'h2000;   // 0..12287 (15-bit avoids truncation)
 
     always @(posedge clk_i) begin
         if (fb_we) begin

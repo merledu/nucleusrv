@@ -7,6 +7,11 @@
 set_property -dict { PACKAGE_PIN K17   IOSTANDARD LVCMOS33 } [get_ports { clk }];
 create_clock -add -name sys_clk_pin -period 8.000 -waveform {0 4.000} [get_ports { clk }];
 
+## Core clock = 10 MHz CPU clock divided by 2 (5 MHz), produced by the
+## clk_cpu_div2 toggle FF feeding bufg_core. Give the core 200 ns periods so
+## the multiplier / divide combinational paths have ample margin on silicon.
+create_generated_clock -name clk_core -source [get_pins u_clk_wiz/bufg_out3/O] -divide_by 2 [get_pins bufg_core/O]
+
 ## Reset button (BTN0)
 set_property -dict { PACKAGE_PIN K18   IOSTANDARD LVCMOS33 } [get_ports { btn_rst }];
 

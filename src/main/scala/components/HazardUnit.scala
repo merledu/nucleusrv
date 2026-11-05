@@ -40,22 +40,28 @@ class HazardUnit extends Module {
   io.take_branch := true.B
   io.ifid_flush := false.B
 
-  // Standard Load-Use Hazard Detection
+  // Standard Load-Use Hazard Detection.
+  // A load's result is not available to the instruction immediately behind it
+  // until the (multi-cycle) memory access completes. If that instruction uses
+  // the loaded register the pipeline must stall, otherwise it reads a stale
+  // register value. These blocks detected the hazard but did not assert the
+  // stall, so a tight load-use pair returned a stale value; assert it here.
   val standard_stall = WireDefault(false.B)
   when (
-    (io.id_ex_memRead || io.branch)
+    io.id_ex_memRead
+    && (io.id_ex_rd =/= 0.U)
     && ((io.id_ex_rd === io.id_rs1) || (io.id_ex_rd === io.id_rs2))
-    && (
-      ((io.id_ex_rd =/= 0.U) && (io.id_rs1 =/= 0.U))
-      || ((io.id_ex_rd =/= 0.U) && (io.id_rs2 =/= 0.U))
-    ) && !io.id_ex_branch
+    && !io.id_ex_branch
   ) {
+    standard_stall := true.B
   }
 
   when (
-    (io.ex_mem_memRead || io.branch)
+    io.ex_mem_memRead
+    && (io.ex_mem_rd =/= 0.U)
     && ((io.ex_mem_rd === io.id_rs1) || (io.ex_mem_rd === io.id_rs2))
   ) {
+    standard_stall := true.B
   }
 
   // Branch flush hazard

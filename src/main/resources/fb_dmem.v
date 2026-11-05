@@ -88,7 +88,7 @@ module fb_dmem #(
     end
 
     wire        fb_we   = (!csb_i) && (!we_i) && is_fb;
-    wire [13:0] fb_widx = addr_i[13:0] - 14'h2000;   // 0..12287
+    wire [13:0] fb_widx = addr_i[14:0] - 15'h2000;   // 0..12287 (15-bit avoids truncation)
 
     always @(posedge clk_i) begin
         if (fb_we) begin

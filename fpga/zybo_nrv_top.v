@@ -43,6 +43,18 @@ module zybo_nrv_top (
 
     wire rst = !locked || btn_rst;
 
+    // ------------------------------------------------------------------------
+    // 1b. Divide CPU clock by 2 (10 MHz -> 5 MHz) for the core + its I/O.
+    //     The RV64 core's long combinational paths (the 64-bit multiplier and
+    //     the iterative divide) are marginal at 10 MHz on this -1 part, which
+    //     corrupts results on silicon though they are correct in simulation.
+    //     Halving the core clock gives those paths 2x timing margin.
+    // ------------------------------------------------------------------------
+    (* keep = "true" *) reg clk_cpu_div2 = 1'b0;
+    always @(posedge clk_cpu) clk_cpu_div2 <= ~clk_cpu_div2;
+    wire clk_core;
+    BUFG bufg_core (.I(clk_cpu_div2), .O(clk_core));
+
     // Framebuffer signals
     wire [15:0] fb_read_addr;
     wire [15:0] fb_pixel_data;
@@ -53,7 +65,7 @@ module zybo_nrv_top (
     reg [2:0] btn_up_sync = 3'b0;
     reg [2:0] btn_dn_sync = 3'b0;
 
-    always @(posedge clk_cpu) begin
+    always @(posedge clk_core) begin
         btn_up_sync <= {btn_up_sync[1:0], btn_up};
         btn_dn_sync <= {btn_dn_sync[1:0], btn_dn};
     end
@@ -62,7 +74,7 @@ module zybo_nrv_top (
     reg [7:0]  game_rx_byte = 0;
     reg        game_rx_dv = 0;
 
-    always @(posedge clk_cpu) begin
+    always @(posedge clk_core) begin
         game_rx_dv <= 1'b0;
         if (rst) begin
             repeat_cnt <= 0;
@@ -86,7 +98,7 @@ module zybo_nrv_top (
 
     // RV64 Top: ports are io_-prefixed; rvfi trace outputs left unconnected.
     Top u_nucleusrv (
-        .clock(clk_cpu),
+        .clock(clk_core),
         .reset(rst),
         .io_pin(core_pin),
         .io_clk_pixel(clk25MHz),

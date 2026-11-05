@@ -138,10 +138,16 @@ class Execute(
   val counter   = if (M) Some(RegInit(0.U((log2Ceil(XLEN)+1).W))) else None
   val max_count  = if (M) Some(Mux(io.id_ex_ins(3), (XLEN/2).U, XLEN.U)) else None
   if (M) {
+    // Only an OP (0x33) / OP-32 (0x3b) instruction with func7==1 is a real
+    // mul/div. For anything else (e.g. a JAL whose bits happen to decode to a
+    // div/rem op), feed the MDU op=0 (MUL) so its divide state machine never
+    // spuriously engages and corrupts r_ready for the next multiply.
+    val isMulDivOp = (io.id_ex_ins(6,0) === "b0110011".U ||
+                      io.id_ex_ins(6,0) === "b0111011".U) && (io.func7 === 1.U)
     mdu.get.io.src_a := aluIn1
     mdu.get.io.src_b := aluIn2
-    mdu.get.io.op    := Cat(io.id_ex_ins(3), io.func3)
-    
+    mdu.get.io.op    := Mux(isMulDivOp, Cat(io.id_ex_ins(3), io.func3), 0.U)
+
     when(io.func7 === 1.U && (io.func3 === 0.U || io.func3 === 1.U || io.func3 === 2.U || io.func3 === 3.U)){
       mdu.get.io.valid := true.B
     }.otherwise{

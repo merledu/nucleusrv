@@ -23,11 +23,17 @@ class SRamTop(val programFile:Option[String], val programFile1:Option[String], X
     val rst = Wire(Bool())
     rst := reset.asBool
 
-    val init :: valid :: ready :: Nil = Enum(3)
+    // A 'cool' state is inserted after each access so the next request is not
+    // accepted for one extra cycle. This gives a write one more cycle to become
+    // visible before a following load to the same word is issued, which cures
+    // the marginal store-to-load hazard on real hardware (writes that commit a
+    // cycle late and make a tight read-back return stale data).
+    val init :: valid :: cool :: ready :: Nil = Enum(4)
     val state_reg = dontTouch(RegInit(0.U))
     state_reg := MuxCase(state_reg, Vector(
       ((state_reg === init) && !rst) -> ready,
-      ((state_reg === valid) && io.rsp.fire) -> ready,
+      ((state_reg === valid) && io.rsp.fire) -> cool,
+      (state_reg === cool) -> ready,
       ((state_reg === ready) && io.req.fire) -> valid,
       rst -> init
     ))

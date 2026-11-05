@@ -1146,7 +1146,13 @@ module CSRController(
   assign io_forwardRS1 = csrHazard_DecWb ? 3'h6 : _io_forwardRS1_T_9; // @[Mux.scala 81:58]
 endmodule
 module HazardUnit(
+  input         io_id_ex_memRead,
   input         io_ex_mem_memRead,
+  input         io_id_ex_branch,
+  input  [4:0]  io_id_ex_rd,
+  input  [4:0]  io_ex_mem_rd,
+  input  [4:0]  io_id_rs1,
+  input  [4:0]  io_id_rs2,
   input         io_taken,
   input  [1:0]  io_jump,
   input         io_id_is_amo,
@@ -1163,31 +1169,37 @@ module HazardUnit(
   output        io_operandForwardEX,
   output        io_operandForwardMEM
 );
-  wire  _T_22 = io_mem_is_amo | io_ex_mem_memRead; // @[HazardUnit.scala 91:20]
-  wire  _T_23 = io_addr_id == io_addr_mem; // @[HazardUnit.scala 92:20]
-  wire  _GEN_2 = io_addr_id == io_addr_mem ? 1'h0 : 1'h1; // @[HazardUnit.scala 80:32 92:34 95:19]
-  wire  _GEN_3 = (io_mem_is_amo | io_ex_mem_memRead) & _T_23; // @[HazardUnit.scala 82:32 91:35]
-  wire  _GEN_4 = (io_mem_is_amo | io_ex_mem_memRead) & _GEN_2; // @[HazardUnit.scala 80:32 91:35]
-  wire  _T_24 = io_addr_id == io_addr_ex; // @[HazardUnit.scala 101:20]
-  wire  _GEN_6 = io_ex_is_amo & _T_24; // @[HazardUnit.scala 100:20 81:32]
-  wire  _GEN_11 = _T_24 ? 1'h0 : _T_23; // @[HazardUnit.scala 108:33 110:21]
-  wire  _GEN_12 = _T_24 ? 1'h0 : _GEN_2; // @[HazardUnit.scala 108:33 111:19]
-  wire  _GEN_13 = io_ex_is_amo & _T_22 ? _T_24 : _GEN_6; // @[HazardUnit.scala 107:49]
-  wire  _GEN_14 = io_ex_is_amo & _T_22 ? _GEN_11 : _GEN_3; // @[HazardUnit.scala 107:49]
-  wire  _GEN_15 = io_ex_is_amo & _T_22 ? _GEN_12 : _GEN_4; // @[HazardUnit.scala 107:49]
-  wire  forward_EX = io_id_is_amo & _GEN_13; // @[HazardUnit.scala 88:22 81:32]
-  wire  forward_MEM = io_id_is_amo & _GEN_14; // @[HazardUnit.scala 88:22 82:32]
-  wire  _GEN_16 = ~forward_EX & ~forward_MEM & (io_ex_mem_memRead | io_mem_is_amo | io_ex_is_amo) | _GEN_15; // @[HazardUnit.scala 124:80 125:17]
-  wire  _GEN_17 = io_addr_ex != io_addr_mem ? 1'h0 : _GEN_16; // @[HazardUnit.scala 130:34 131:19]
-  wire  _GEN_18 = io_ex_is_amo & io_mem_is_amo ? _GEN_17 : _GEN_16; // @[HazardUnit.scala 129:33]
-  wire  amo_stall = io_id_is_amo & _GEN_18; // @[HazardUnit.scala 88:22 80:32]
-  assign io_if_reg_write = amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 137:37 138:16 37:14]
-  assign io_pc_write = amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 137:37 138:16 37:14]
-  assign io_ctl_mux = amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 137:37 138:16 37:14]
-  assign io_ifid_flush = io_taken | io_jump != 2'h0; // @[HazardUnit.scala 62:17]
-  assign io_take_branch = amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 137:37 138:16 37:14]
-  assign io_operandForwardEX = io_id_is_amo & _GEN_13; // @[HazardUnit.scala 88:22 81:32]
-  assign io_operandForwardMEM = io_id_is_amo & _GEN_14; // @[HazardUnit.scala 88:22 82:32]
+  wire  _T_1 = io_id_ex_memRead & io_id_ex_rd != 5'h0; // @[HazardUnit.scala 52:5]
+  wire  _T_5 = _T_1 & (io_id_ex_rd == io_id_rs1 | io_id_ex_rd == io_id_rs2); // @[HazardUnit.scala 53:5]
+  wire  _T_7 = _T_5 & ~io_id_ex_branch; // @[HazardUnit.scala 54:5]
+  wire  _T_9 = io_ex_mem_memRead & io_ex_mem_rd != 5'h0; // @[HazardUnit.scala 61:5]
+  wire  _T_13 = _T_9 & (io_ex_mem_rd == io_id_rs1 | io_ex_mem_rd == io_id_rs2); // @[HazardUnit.scala 62:5]
+  wire  standard_stall = _T_13 | _T_7; // @[HazardUnit.scala 63:5 64:20]
+  wire  _T_16 = io_mem_is_amo | io_ex_mem_memRead; // @[HazardUnit.scala 97:20]
+  wire  _T_17 = io_addr_id == io_addr_mem; // @[HazardUnit.scala 98:20]
+  wire  _GEN_4 = io_addr_id == io_addr_mem ? 1'h0 : 1'h1; // @[HazardUnit.scala 101:19 86:32 98:34]
+  wire  _GEN_5 = (io_mem_is_amo | io_ex_mem_memRead) & _T_17; // @[HazardUnit.scala 88:32 97:35]
+  wire  _GEN_6 = (io_mem_is_amo | io_ex_mem_memRead) & _GEN_4; // @[HazardUnit.scala 86:32 97:35]
+  wire  _T_18 = io_addr_id == io_addr_ex; // @[HazardUnit.scala 107:20]
+  wire  _GEN_8 = io_ex_is_amo & _T_18; // @[HazardUnit.scala 106:20 87:32]
+  wire  _GEN_13 = _T_18 ? 1'h0 : _T_17; // @[HazardUnit.scala 114:33 116:21]
+  wire  _GEN_14 = _T_18 ? 1'h0 : _GEN_4; // @[HazardUnit.scala 114:33 117:19]
+  wire  _GEN_15 = io_ex_is_amo & _T_16 ? _T_18 : _GEN_8; // @[HazardUnit.scala 113:49]
+  wire  _GEN_16 = io_ex_is_amo & _T_16 ? _GEN_13 : _GEN_5; // @[HazardUnit.scala 113:49]
+  wire  _GEN_17 = io_ex_is_amo & _T_16 ? _GEN_14 : _GEN_6; // @[HazardUnit.scala 113:49]
+  wire  forward_EX = io_id_is_amo & _GEN_15; // @[HazardUnit.scala 94:22 87:32]
+  wire  forward_MEM = io_id_is_amo & _GEN_16; // @[HazardUnit.scala 94:22 88:32]
+  wire  _GEN_18 = ~forward_EX & ~forward_MEM & (io_ex_mem_memRead | io_mem_is_amo | io_ex_is_amo) | _GEN_17; // @[HazardUnit.scala 130:80 131:17]
+  wire  _GEN_19 = io_addr_ex != io_addr_mem ? 1'h0 : _GEN_18; // @[HazardUnit.scala 136:34 137:19]
+  wire  _GEN_20 = io_ex_is_amo & io_mem_is_amo ? _GEN_19 : _GEN_18; // @[HazardUnit.scala 135:33]
+  wire  amo_stall = io_id_is_amo & _GEN_20; // @[HazardUnit.scala 94:22 86:32]
+  assign io_if_reg_write = standard_stall | amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 143:37 144:16 37:14]
+  assign io_pc_write = standard_stall | amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 143:37 144:16 37:14]
+  assign io_ctl_mux = standard_stall | amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 143:37 144:16 37:14]
+  assign io_ifid_flush = io_taken | io_jump != 2'h0; // @[HazardUnit.scala 68:17]
+  assign io_take_branch = standard_stall | amo_stall ? 1'h0 : 1'h1; // @[HazardUnit.scala 143:37 144:16 37:14]
+  assign io_operandForwardEX = io_id_is_amo & _GEN_15; // @[HazardUnit.scala 94:22 87:32]
+  assign io_operandForwardMEM = io_id_is_amo & _GEN_16; // @[HazardUnit.scala 94:22 88:32]
 endmodule
 module Control(
   input  [31:0] io_in,
@@ -1830,9 +1842,11 @@ module InstructionDecode(
   input  [4:0]  io_writeReg,
   input  [31:0] io_pcAddress,
   input         io_ctl_writeEnable_0,
+  input         io_id_ex_mem_read,
   input         io_ex_mem_mem_read,
   input  [4:0]  io_id_ex_rd,
   input  [4:0]  io_ex_mem_rd,
+  input         io_id_ex_branch,
   input  [31:0] io_ex_mem_ins,
   input  [31:0] io_mem_wb_ins,
   input  [31:0] io_ex_ins,
@@ -1912,7 +1926,13 @@ module InstructionDecode(
   wire [4:0] csrController_io_rs1SelDecode; // @[InstructionDecode.scala 165:45]
   wire  csrController_io_csrInstDecode; // @[InstructionDecode.scala 165:45]
   wire [2:0] csrController_io_forwardRS1; // @[InstructionDecode.scala 165:45]
+  wire  hdu_io_id_ex_memRead; // @[InstructionDecode.scala 182:19]
   wire  hdu_io_ex_mem_memRead; // @[InstructionDecode.scala 182:19]
+  wire  hdu_io_id_ex_branch; // @[InstructionDecode.scala 182:19]
+  wire [4:0] hdu_io_id_ex_rd; // @[InstructionDecode.scala 182:19]
+  wire [4:0] hdu_io_ex_mem_rd; // @[InstructionDecode.scala 182:19]
+  wire [4:0] hdu_io_id_rs1; // @[InstructionDecode.scala 182:19]
+  wire [4:0] hdu_io_id_rs2; // @[InstructionDecode.scala 182:19]
   wire  hdu_io_taken; // @[InstructionDecode.scala 182:19]
   wire [1:0] hdu_io_jump; // @[InstructionDecode.scala 182:19]
   wire  hdu_io_id_is_amo; // @[InstructionDecode.scala 182:19]
@@ -1957,16 +1977,15 @@ module InstructionDecode(
   wire  bu_io_taken; // @[InstructionDecode.scala 346:18]
   wire  _io_ctl_memToReg_T_1 = control_io_memToReg == 2'h2 & io_is_comp; // @[InstructionDecode.scala 206:35]
   wire [4:0] registerRs1 = io_id_instruction[19:15]; // @[InstructionDecode.scala 232:48]
-  wire [4:0] registerRs2 = io_id_instruction[24:20]; // @[InstructionDecode.scala 233:38]
   wire [63:0] writeData = io_csr_Wb ? {{32'd0}, io_csr_Wb_data} : io_writeData; // @[InstructionDecode.scala 237:43]
   wire  _T_2 = io_writeReg == io_id_instruction[19:15]; // @[InstructionDecode.scala 255:18]
   wire  _T_3 = _T_2 & io_ctl_writeEnable_0; // @[InstructionDecode.scala 256:5]
   wire  _T_4 = io_id_instruction[19:15] == 5'h0; // @[InstructionDecode.scala 262:20]
   wire [63:0] _GEN_2 = _T_4 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 264:7 265:17 267:17]
   wire [63:0] readData1 = _T_3 ? _GEN_2 : registers_io_readData_0; // @[InstructionDecode.scala 260:5 270:15]
-  wire  _T_6 = io_writeReg == registerRs2; // @[InstructionDecode.scala 274:18]
+  wire  _T_6 = io_writeReg == io_id_instruction[24:20]; // @[InstructionDecode.scala 274:18]
   wire  _T_7 = _T_6 & io_ctl_writeEnable_0; // @[InstructionDecode.scala 275:5]
-  wire  _T_8 = registerRs2 == 5'h0; // @[InstructionDecode.scala 281:20]
+  wire  _T_8 = io_id_instruction[24:20] == 5'h0; // @[InstructionDecode.scala 281:20]
   wire [63:0] _GEN_4 = _T_8 ? 64'h0 : io_writeData; // @[InstructionDecode.scala 283:7 284:17 286:17]
   wire [63:0] readData2 = _T_7 ? _GEN_4 : registers_io_readData_1; // @[InstructionDecode.scala 279:5 289:15]
   wire [63:0] _GEN_6 = hdu_io_operandForwardMEM ? io_ex_mem_result : readData1; // @[InstructionDecode.scala 272:16 304:40 305:18]
@@ -1975,8 +1994,8 @@ module InstructionDecode(
   wire  _T_14 = io_id_instruction[19:15] == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 324:18]
   wire [63:0] _GEN_10 = _T_14 ? io_mem_wb_result : readData1; // @[InstructionDecode.scala 326:5 327:12 329:12]
   wire [63:0] input1 = _T_11 ? io_ex_mem_result : _GEN_10; // @[InstructionDecode.scala 321:5 322:12]
-  wire  _T_17 = registerRs2 == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 332:18]
-  wire  _T_20 = registerRs2 == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 337:18]
+  wire  _T_17 = io_id_instruction[24:20] == io_ex_mem_ins[11:7]; // @[InstructionDecode.scala 332:18]
+  wire  _T_20 = io_id_instruction[24:20] == io_mem_wb_ins[11:7]; // @[InstructionDecode.scala 337:18]
   wire [63:0] _GEN_12 = _T_20 ? io_mem_wb_result : readData2; // @[InstructionDecode.scala 339:5 340:12 342:12]
   wire  _T_23 = io_id_instruction[19:15] == io_ex_ins[11:7]; // @[InstructionDecode.scala 357:18]
   wire [63:0] _GEN_16 = _T_23 ? io_ex_result : input1; // @[InstructionDecode.scala 359:5 360:14]
@@ -2038,7 +2057,13 @@ module InstructionDecode(
     .io_forwardRS1(csrController_io_forwardRS1)
   );
   HazardUnit hdu ( // @[InstructionDecode.scala 182:19]
+    .io_id_ex_memRead(hdu_io_id_ex_memRead),
     .io_ex_mem_memRead(hdu_io_ex_mem_memRead),
+    .io_id_ex_branch(hdu_io_id_ex_branch),
+    .io_id_ex_rd(hdu_io_id_ex_rd),
+    .io_ex_mem_rd(hdu_io_ex_mem_rd),
+    .io_id_rs1(hdu_io_id_rs1),
+    .io_id_rs2(hdu_io_id_rs2),
     .io_taken(hdu_io_taken),
     .io_jump(hdu_io_jump),
     .io_id_is_amo(hdu_io_id_is_amo),
@@ -2142,7 +2167,13 @@ module InstructionDecode(
   assign csrController_io_csrWrWriteback = io_csr_Wb; // @[InstructionDecode.scala 175:42]
   assign csrController_io_rs1SelDecode = io_id_instruction[19:15]; // @[InstructionDecode.scala 176:62]
   assign csrController_io_csrInstDecode = io_id_instruction[6:0] == 7'h73; // @[InstructionDecode.scala 177:69]
+  assign hdu_io_id_ex_memRead = io_id_ex_mem_read; // @[InstructionDecode.scala 184:24]
   assign hdu_io_ex_mem_memRead = io_ex_mem_mem_read; // @[InstructionDecode.scala 185:25]
+  assign hdu_io_id_ex_branch = io_id_ex_branch; // @[InstructionDecode.scala 187:23]
+  assign hdu_io_id_ex_rd = io_id_ex_rd; // @[InstructionDecode.scala 186:19]
+  assign hdu_io_ex_mem_rd = io_ex_mem_rd; // @[InstructionDecode.scala 188:20]
+  assign hdu_io_id_rs1 = io_id_instruction[19:15]; // @[InstructionDecode.scala 189:37]
+  assign hdu_io_id_rs2 = io_id_instruction[24:20]; // @[InstructionDecode.scala 190:37]
   assign hdu_io_taken = bu_io_taken; // @[InstructionDecode.scala 352:16]
   assign hdu_io_jump = io_ctl_jump; // @[InstructionDecode.scala 191:15]
   assign hdu_io_id_is_amo = io_isAMO; // @[InstructionDecode.scala 428:21]
@@ -2609,21 +2640,27 @@ module Execute(
   reg [5:0] f7_reg; // @[Execute.scala 137:38]
   reg [6:0] counter; // @[Execute.scala 138:38]
   wire [6:0] max_count = io_id_ex_ins[3] ? 7'h20 : 7'h40; // @[Execute.scala 139:35]
+  wire  _isMulDivOp_T_3 = io_id_ex_ins[6:0] == 7'h3b; // @[Execute.scala 146:41]
+  wire  _isMulDivOp_T_4 = io_id_ex_ins[6:0] == 7'h33 | _isMulDivOp_T_3; // @[Execute.scala 145:58]
+  wire  _isMulDivOp_T_5 = io_func7 == 7'h1; // @[Execute.scala 146:72]
+  wire  isMulDivOp = _isMulDivOp_T_4 & io_func7 == 7'h1; // @[Execute.scala 146:59]
   wire [3:0] _mdu_io_op_T_1 = {io_id_ex_ins[3],io_func3}; // @[Cat.scala 33:92]
-  wire  _T_4 = io_func7 == 7'h1; // @[Execute.scala 145:19]
-  wire  _T_12 = io_func7 == 7'h1 & (io_func3 == 3'h0 | io_func3 == 3'h1 | io_func3 == 3'h2 | io_func3 == 3'h3); // @[Execute.scala 145:27]
-  wire  _T_23 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7); // @[Execute.scala 151:42]
-  wire  _GEN_1 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | _T_12; // @[Execute.scala 151:124 152:24]
-  wire  _GEN_2 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) | div_en; // @[Execute.scala 151:124 153:18 136:38]
-  wire [6:0] _GEN_6 = _T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7) ?
-    io_func7 : {{1'd0}, f7_reg}; // @[Execute.scala 151:124 157:18 137:38]
-  wire  _T_24 = counter < max_count; // @[Execute.scala 162:25]
-  wire [6:0] _counter_T_1 = counter + 7'h1; // @[Execute.scala 166:36]
-  wire  _GEN_11 = counter < max_count & _GEN_1; // @[Execute.scala 162:41 168:26]
-  wire  _GEN_12 = counter < max_count & _GEN_2; // @[Execute.scala 162:41 169:26]
-  wire  _io_ALUresult_T_2 = div_en & f7_reg == 6'h1 & mdu_io_ready; // @[Execute.scala 255:41]
-  wire [63:0] _io_ALUresult_T_3 = mdu_io_output_valid ? mdu_io_output_bits : 64'h0; // @[Execute.scala 255:68]
-  wire  _io_ALUresult_T_5 = _T_4 & mdu_io_ready; // @[Execute.scala 256:25]
+  wire [3:0] _mdu_io_op_T_2 = isMulDivOp ? _mdu_io_op_T_1 : 4'h0; // @[Execute.scala 149:28]
+  wire  _T_12 = _isMulDivOp_T_5 & (io_func3 == 3'h0 | io_func3 == 3'h1 | io_func3 == 3'h2 | io_func3 == 3'h3); // @[Execute.scala 151:27]
+  wire  _T_23 = _isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7); // @[Execute.scala 157:42]
+  wire  _GEN_1 = _isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)
+     | _T_12; // @[Execute.scala 157:124 158:24]
+  wire  _GEN_2 = _isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)
+     | div_en; // @[Execute.scala 157:124 159:18 136:38]
+  wire [6:0] _GEN_6 = _isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7
+    ) ? io_func7 : {{1'd0}, f7_reg}; // @[Execute.scala 157:124 163:18 137:38]
+  wire  _T_24 = counter < max_count; // @[Execute.scala 168:25]
+  wire [6:0] _counter_T_1 = counter + 7'h1; // @[Execute.scala 172:36]
+  wire  _GEN_11 = counter < max_count & _GEN_1; // @[Execute.scala 168:41 174:26]
+  wire  _GEN_12 = counter < max_count & _GEN_2; // @[Execute.scala 168:41 175:26]
+  wire  _io_ALUresult_T_2 = div_en & f7_reg == 6'h1 & mdu_io_ready; // @[Execute.scala 261:41]
+  wire [63:0] _io_ALUresult_T_3 = mdu_io_output_valid ? mdu_io_output_bits : 64'h0; // @[Execute.scala 261:68]
+  wire  _io_ALUresult_T_5 = _isMulDivOp_T_5 & mdu_io_ready; // @[Execute.scala 262:25]
   wire [63:0] _io_ALUresult_T_7 = _io_ALUresult_T_5 ? _io_ALUresult_T_3 : alu_io_result; // @[Mux.scala 101:16]
   wire [6:0] _GEN_19 = reset ? 7'h0 : _GEN_6; // @[Execute.scala 137:{38,38}]
   ALU alu ( // @[Execute.scala 57:19]
@@ -2668,7 +2705,7 @@ module Execute(
   );
   assign io_writeData = _inputMux2_T ? io_readData2 : _inputMux2_T_4; // @[Mux.scala 101:16]
   assign io_ALUresult = _io_ALUresult_T_2 ? _io_ALUresult_T_3 : _io_ALUresult_T_7; // @[Mux.scala 101:16]
-  assign io_stall = _T_23 | div_en & _T_24; // @[Execute.scala 268:7]
+  assign io_stall = _T_23 | div_en & _T_24; // @[Execute.scala 274:7]
   assign io_rs1_rdata = _inputMux1_T ? io_readData1 : _inputMux1_T_4; // @[Mux.scala 101:16]
   assign io_amo_result = amoAlu_io_result; // @[Execute.scala 64:17]
   assign alu_io_input1 = _aluIn1_T_1 ? inputMux1 : _aluIn1_T_5; // @[Mux.scala 101:16]
@@ -2689,14 +2726,15 @@ module Execute(
   assign ForwardingUnit_io_mem_regWrite_0 = io_mem_wb_regWrite_0; // @[Execute.scala 71:19]
   assign mdu_clock = clock;
   assign mdu_reset = reset;
-  assign mdu_io_src_a = div_en ? src_a_reg : aluIn1; // @[Execute.scala 161:21 141:22]
-  assign mdu_io_src_b = div_en ? src_b_reg : aluIn2; // @[Execute.scala 161:21 142:22]
-  assign mdu_io_op = div_en ? op_reg : _mdu_io_op_T_1; // @[Execute.scala 161:21 143:22]
-  assign mdu_io_valid = div_en ? _GEN_11 : _GEN_1; // @[Execute.scala 161:21]
+  assign mdu_io_src_a = div_en ? src_a_reg : aluIn1; // @[Execute.scala 167:21 147:22]
+  assign mdu_io_src_b = div_en ? src_b_reg : aluIn2; // @[Execute.scala 167:21 148:22]
+  assign mdu_io_op = div_en ? op_reg : _mdu_io_op_T_2; // @[Execute.scala 167:21 149:22]
+  assign mdu_io_valid = div_en ? _GEN_11 : _GEN_1; // @[Execute.scala 167:21]
   always @(posedge clock) begin
     if (reset) begin // @[Execute.scala 133:38]
       src_a_reg <= 64'h0; // @[Execute.scala 133:38]
-    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
+    end else if (_isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)
+      ) begin // @[Execute.scala 157:124]
       if (_aluIn1_T_1) begin // @[Mux.scala 101:16]
         if (_inputMux1_T) begin // @[Mux.scala 101:16]
           src_a_reg <= io_readData1;
@@ -2711,7 +2749,8 @@ module Execute(
     end
     if (reset) begin // @[Execute.scala 134:38]
       src_b_reg <= 64'h0; // @[Execute.scala 134:38]
-    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
+    end else if (_isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)
+      ) begin // @[Execute.scala 157:124]
       if (_aluIn1_T_1) begin // @[Execute.scala 117:19]
         src_b_reg <= 64'h0;
       end else if (io_ctl_aluSrc) begin // @[Execute.scala 120:8]
@@ -2722,12 +2761,13 @@ module Execute(
     end
     if (reset) begin // @[Execute.scala 135:38]
       op_reg <= 4'h0; // @[Execute.scala 135:38]
-    end else if (_T_4 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)) begin // @[Execute.scala 151:124]
-      op_reg <= _mdu_io_op_T_1; // @[Execute.scala 156:18]
+    end else if (_isMulDivOp_T_5 & ~div_en & (io_func3 == 3'h4 | io_func3 == 3'h5 | io_func3 == 3'h6 | io_func3 == 3'h7)
+      ) begin // @[Execute.scala 157:124]
+      op_reg <= _mdu_io_op_T_1; // @[Execute.scala 162:18]
     end
     if (reset) begin // @[Execute.scala 136:38]
       div_en <= 1'h0; // @[Execute.scala 136:38]
-    end else if (div_en) begin // @[Execute.scala 161:21]
+    end else if (div_en) begin // @[Execute.scala 167:21]
       div_en <= _GEN_12;
     end else begin
       div_en <= _GEN_2;
@@ -2735,11 +2775,11 @@ module Execute(
     f7_reg <= _GEN_19[5:0]; // @[Execute.scala 137:{38,38}]
     if (reset) begin // @[Execute.scala 138:38]
       counter <= 7'h0; // @[Execute.scala 138:38]
-    end else if (div_en) begin // @[Execute.scala 161:21]
-      if (counter < max_count) begin // @[Execute.scala 162:41]
-        counter <= _counter_T_1; // @[Execute.scala 166:21]
+    end else if (div_en) begin // @[Execute.scala 167:21]
+      if (counter < max_count) begin // @[Execute.scala 168:41]
+        counter <= _counter_T_1; // @[Execute.scala 172:21]
       end else begin
-        counter <= 7'h0; // @[Execute.scala 173:21]
+        counter <= 7'h0; // @[Execute.scala 179:21]
       end
     end
   end
@@ -3021,41 +3061,41 @@ module MemoryFetch(
   wire [7:0] wdata_5 = io_writeEnable & io_f3 == 3'h0 & ~io_isAMO & ~io_isSC ? _GEN_62 : _GEN_172; // @[MemoryFetch.scala 121:72]
   wire [7:0] wdata_6 = io_writeEnable & io_f3 == 3'h0 & ~io_isAMO & ~io_isSC ? _GEN_63 : _GEN_173; // @[MemoryFetch.scala 121:72]
   wire [7:0] wdata_7 = io_writeEnable & io_f3 == 3'h0 & ~io_isAMO & ~io_isSC ? _GEN_64 : _GEN_174; // @[MemoryFetch.scala 121:72]
-  wire [63:0] rdata = io_dccmRsp_valid ? io_dccmRsp_bits_dataResponse : 64'h0; // @[MemoryFetch.scala 366:15]
+  wire [63:0] rdata = io_dccmRsp_valid ? io_dccmRsp_bits_dataResponse : 64'h0; // @[MemoryFetch.scala 365:15]
   wire [63:0] _writeDataFinal_T_1 = {wdata_7,wdata_6,wdata_5,wdata_4,wdata_3,wdata_2,wdata_1,wdata_0}; // @[MemoryFetch.scala 346:84]
   wire [63:0] _io_dccmReq_bits_addrRequest_T = io_aluResultIn & 64'h3fffffff; // @[MemoryFetch.scala 352:67]
   wire [29:0] _io_dccmReq_bits_addrRequest_T_2 = {1'h0,_io_dccmReq_bits_addrRequest_T[31:3]}; // @[Cat.scala 33:92]
   wire  amo_transition_stall = io_isAMO & io_readEnable & io_dccmRsp_valid; // @[MemoryFetch.scala 362:56]
-  wire  _T_35 = offset == 3'h0; // @[MemoryFetch.scala 384:21]
+  wire  _T_35 = offset == 3'h0; // @[MemoryFetch.scala 383:21]
   wire [55:0] _io_readData_T_2 = rdata[7] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_4 = {_io_readData_T_2,rdata[7:0]}; // @[Cat.scala 33:92]
-  wire  _T_36 = offset == 3'h1; // @[MemoryFetch.scala 386:28]
+  wire  _T_36 = offset == 3'h1; // @[MemoryFetch.scala 385:28]
   wire [55:0] _io_readData_T_7 = rdata[15] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_9 = {_io_readData_T_7,rdata[15:8]}; // @[Cat.scala 33:92]
-  wire  _T_37 = offset == 3'h2; // @[MemoryFetch.scala 388:28]
+  wire  _T_37 = offset == 3'h2; // @[MemoryFetch.scala 387:28]
   wire [55:0] _io_readData_T_12 = rdata[23] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_14 = {_io_readData_T_12,rdata[23:16]}; // @[Cat.scala 33:92]
-  wire  _T_38 = offset == 3'h3; // @[MemoryFetch.scala 390:28]
+  wire  _T_38 = offset == 3'h3; // @[MemoryFetch.scala 389:28]
   wire [55:0] _io_readData_T_17 = rdata[31] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_19 = {_io_readData_T_17,rdata[31:24]}; // @[Cat.scala 33:92]
-  wire  _T_39 = offset == 3'h4; // @[MemoryFetch.scala 392:28]
+  wire  _T_39 = offset == 3'h4; // @[MemoryFetch.scala 391:28]
   wire [55:0] _io_readData_T_22 = rdata[39] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_24 = {_io_readData_T_22,rdata[39:32]}; // @[Cat.scala 33:92]
-  wire  _T_40 = offset == 3'h5; // @[MemoryFetch.scala 394:28]
+  wire  _T_40 = offset == 3'h5; // @[MemoryFetch.scala 393:28]
   wire [55:0] _io_readData_T_27 = rdata[47] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_29 = {_io_readData_T_27,rdata[47:40]}; // @[Cat.scala 33:92]
-  wire  _T_41 = offset == 3'h6; // @[MemoryFetch.scala 396:28]
+  wire  _T_41 = offset == 3'h6; // @[MemoryFetch.scala 395:28]
   wire [55:0] _io_readData_T_32 = rdata[55] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_34 = {_io_readData_T_32,rdata[55:48]}; // @[Cat.scala 33:92]
   wire [55:0] _io_readData_T_37 = rdata[63] ? 56'hffffffffffffff : 56'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_39 = {_io_readData_T_37,rdata[63:56]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_187 = offset == 3'h6 ? _io_readData_T_34 : _io_readData_T_39; // @[MemoryFetch.scala 396:42 397:23]
-  wire [63:0] _GEN_188 = offset == 3'h5 ? _io_readData_T_29 : _GEN_187; // @[MemoryFetch.scala 394:42 395:23]
-  wire [63:0] _GEN_189 = offset == 3'h4 ? _io_readData_T_24 : _GEN_188; // @[MemoryFetch.scala 392:42 393:23]
-  wire [63:0] _GEN_190 = offset == 3'h3 ? _io_readData_T_19 : _GEN_189; // @[MemoryFetch.scala 390:42 391:23]
-  wire [63:0] _GEN_191 = offset == 3'h2 ? _io_readData_T_14 : _GEN_190; // @[MemoryFetch.scala 388:42 389:23]
-  wire [63:0] _GEN_192 = offset == 3'h1 ? _io_readData_T_9 : _GEN_191; // @[MemoryFetch.scala 386:42 387:23]
-  wire [63:0] _GEN_193 = offset == 3'h0 ? _io_readData_T_4 : _GEN_192; // @[MemoryFetch.scala 384:35 385:23]
+  wire [63:0] _GEN_187 = offset == 3'h6 ? _io_readData_T_34 : _io_readData_T_39; // @[MemoryFetch.scala 395:42 396:23]
+  wire [63:0] _GEN_188 = offset == 3'h5 ? _io_readData_T_29 : _GEN_187; // @[MemoryFetch.scala 393:42 394:23]
+  wire [63:0] _GEN_189 = offset == 3'h4 ? _io_readData_T_24 : _GEN_188; // @[MemoryFetch.scala 391:42 392:23]
+  wire [63:0] _GEN_190 = offset == 3'h3 ? _io_readData_T_19 : _GEN_189; // @[MemoryFetch.scala 389:42 390:23]
+  wire [63:0] _GEN_191 = offset == 3'h2 ? _io_readData_T_14 : _GEN_190; // @[MemoryFetch.scala 387:42 388:23]
+  wire [63:0] _GEN_192 = offset == 3'h1 ? _io_readData_T_9 : _GEN_191; // @[MemoryFetch.scala 385:42 386:23]
+  wire [63:0] _GEN_193 = offset == 3'h0 ? _io_readData_T_4 : _GEN_192; // @[MemoryFetch.scala 383:35 384:23]
   wire [63:0] _io_readData_T_42 = {56'h0,rdata[7:0]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_45 = {56'h0,rdata[15:8]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_48 = {56'h0,rdata[23:16]}; // @[Cat.scala 33:92]
@@ -3064,13 +3104,13 @@ module MemoryFetch(
   wire [63:0] _io_readData_T_57 = {56'h0,rdata[47:40]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_60 = {56'h0,rdata[55:48]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_63 = {56'h0,rdata[63:56]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_195 = _T_41 ? _io_readData_T_60 : _io_readData_T_63; // @[MemoryFetch.scala 431:41 432:23]
-  wire [63:0] _GEN_196 = _T_40 ? _io_readData_T_57 : _GEN_195; // @[MemoryFetch.scala 429:41 430:23]
-  wire [63:0] _GEN_197 = _T_39 ? _io_readData_T_54 : _GEN_196; // @[MemoryFetch.scala 427:41 428:23]
-  wire [63:0] _GEN_198 = _T_38 ? _io_readData_T_51 : _GEN_197; // @[MemoryFetch.scala 425:41 426:23]
-  wire [63:0] _GEN_199 = _T_37 ? _io_readData_T_48 : _GEN_198; // @[MemoryFetch.scala 423:41 424:23]
-  wire [63:0] _GEN_200 = _T_36 ? _io_readData_T_45 : _GEN_199; // @[MemoryFetch.scala 421:41 422:23]
-  wire [63:0] _GEN_201 = _T_35 ? _io_readData_T_42 : _GEN_200; // @[MemoryFetch.scala 419:35 420:23]
+  wire [63:0] _GEN_195 = _T_41 ? _io_readData_T_60 : _io_readData_T_63; // @[MemoryFetch.scala 430:41 431:23]
+  wire [63:0] _GEN_196 = _T_40 ? _io_readData_T_57 : _GEN_195; // @[MemoryFetch.scala 428:41 429:23]
+  wire [63:0] _GEN_197 = _T_39 ? _io_readData_T_54 : _GEN_196; // @[MemoryFetch.scala 426:41 427:23]
+  wire [63:0] _GEN_198 = _T_38 ? _io_readData_T_51 : _GEN_197; // @[MemoryFetch.scala 424:41 425:23]
+  wire [63:0] _GEN_199 = _T_37 ? _io_readData_T_48 : _GEN_198; // @[MemoryFetch.scala 422:41 423:23]
+  wire [63:0] _GEN_200 = _T_36 ? _io_readData_T_45 : _GEN_199; // @[MemoryFetch.scala 420:41 421:23]
+  wire [63:0] _GEN_201 = _T_35 ? _io_readData_T_42 : _GEN_200; // @[MemoryFetch.scala 418:35 419:23]
   wire [47:0] _io_readData_T_66 = rdata[15] ? 48'hffffffffffff : 48'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_68 = {_io_readData_T_66,rdata[15:0]}; // @[Cat.scala 33:92]
   wire [47:0] _io_readData_T_71 = rdata[23] ? 48'hffffffffffff : 48'h0; // @[Bitwise.scala 77:12]
@@ -3085,12 +3125,12 @@ module MemoryFetch(
   wire [63:0] _io_readData_T_93 = {_io_readData_T_91,rdata[55:40]}; // @[Cat.scala 33:92]
   wire [47:0] _io_readData_T_96 = rdata[63] ? 48'hffffffffffff : 48'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_98 = {_io_readData_T_96,rdata[63:48]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_203 = _T_40 ? _io_readData_T_93 : _io_readData_T_98; // @[MemoryFetch.scala 463:42 464:23]
-  wire [63:0] _GEN_204 = _T_39 ? _io_readData_T_88 : _GEN_203; // @[MemoryFetch.scala 461:42 462:23]
-  wire [63:0] _GEN_205 = _T_38 ? _io_readData_T_83 : _GEN_204; // @[MemoryFetch.scala 459:42 460:23]
-  wire [63:0] _GEN_206 = _T_37 ? _io_readData_T_78 : _GEN_205; // @[MemoryFetch.scala 457:42 458:23]
-  wire [63:0] _GEN_207 = _T_36 ? _io_readData_T_73 : _GEN_206; // @[MemoryFetch.scala 455:42 456:23]
-  wire [63:0] _GEN_208 = _T_35 ? _io_readData_T_68 : _GEN_207; // @[MemoryFetch.scala 453:35 454:23]
+  wire [63:0] _GEN_203 = _T_40 ? _io_readData_T_93 : _io_readData_T_98; // @[MemoryFetch.scala 462:42 463:23]
+  wire [63:0] _GEN_204 = _T_39 ? _io_readData_T_88 : _GEN_203; // @[MemoryFetch.scala 460:42 461:23]
+  wire [63:0] _GEN_205 = _T_38 ? _io_readData_T_83 : _GEN_204; // @[MemoryFetch.scala 458:42 459:23]
+  wire [63:0] _GEN_206 = _T_37 ? _io_readData_T_78 : _GEN_205; // @[MemoryFetch.scala 456:42 457:23]
+  wire [63:0] _GEN_207 = _T_36 ? _io_readData_T_73 : _GEN_206; // @[MemoryFetch.scala 454:42 455:23]
+  wire [63:0] _GEN_208 = _T_35 ? _io_readData_T_68 : _GEN_207; // @[MemoryFetch.scala 452:35 453:23]
   wire [63:0] _io_readData_T_101 = {48'h0,rdata[15:0]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_104 = {48'h0,rdata[23:8]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_107 = {48'h0,rdata[31:16]}; // @[Cat.scala 33:92]
@@ -3098,12 +3138,12 @@ module MemoryFetch(
   wire [63:0] _io_readData_T_113 = {48'h0,rdata[47:32]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_116 = {48'h0,rdata[55:40]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_119 = {48'h0,rdata[63:48]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_210 = _T_40 ? _io_readData_T_116 : _io_readData_T_119; // @[MemoryFetch.scala 495:42 496:23]
-  wire [63:0] _GEN_211 = _T_39 ? _io_readData_T_113 : _GEN_210; // @[MemoryFetch.scala 493:42 494:23]
-  wire [63:0] _GEN_212 = _T_38 ? _io_readData_T_110 : _GEN_211; // @[MemoryFetch.scala 491:42 492:23]
-  wire [63:0] _GEN_213 = _T_37 ? _io_readData_T_107 : _GEN_212; // @[MemoryFetch.scala 489:42 490:23]
-  wire [63:0] _GEN_214 = _T_36 ? _io_readData_T_104 : _GEN_213; // @[MemoryFetch.scala 487:42 488:23]
-  wire [63:0] _GEN_215 = _T_35 ? _io_readData_T_101 : _GEN_214; // @[MemoryFetch.scala 485:35 486:23]
+  wire [63:0] _GEN_210 = _T_40 ? _io_readData_T_116 : _io_readData_T_119; // @[MemoryFetch.scala 494:42 495:23]
+  wire [63:0] _GEN_211 = _T_39 ? _io_readData_T_113 : _GEN_210; // @[MemoryFetch.scala 492:42 493:23]
+  wire [63:0] _GEN_212 = _T_38 ? _io_readData_T_110 : _GEN_211; // @[MemoryFetch.scala 490:42 491:23]
+  wire [63:0] _GEN_213 = _T_37 ? _io_readData_T_107 : _GEN_212; // @[MemoryFetch.scala 488:42 489:23]
+  wire [63:0] _GEN_214 = _T_36 ? _io_readData_T_104 : _GEN_213; // @[MemoryFetch.scala 486:42 487:23]
+  wire [63:0] _GEN_215 = _T_35 ? _io_readData_T_101 : _GEN_214; // @[MemoryFetch.scala 484:35 485:23]
   wire [31:0] _io_readData_T_122 = rdata[31] ? 32'hffffffff : 32'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_124 = {_io_readData_T_122,rdata[31:0]}; // @[Cat.scala 33:92]
   wire [31:0] _io_readData_T_127 = rdata[39] ? 32'hffffffff : 32'h0; // @[Bitwise.scala 77:12]
@@ -3114,26 +3154,26 @@ module MemoryFetch(
   wire [63:0] _io_readData_T_139 = {_io_readData_T_137,rdata[55:24]}; // @[Cat.scala 33:92]
   wire [31:0] _io_readData_T_142 = rdata[63] ? 32'hffffffff : 32'h0; // @[Bitwise.scala 77:12]
   wire [63:0] _io_readData_T_144 = {_io_readData_T_142,rdata[63:32]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_217 = _T_38 ? _io_readData_T_139 : _io_readData_T_144; // @[MemoryFetch.scala 515:42 516:23]
-  wire [63:0] _GEN_218 = _T_37 ? _io_readData_T_134 : _GEN_217; // @[MemoryFetch.scala 513:42 514:23]
-  wire [63:0] _GEN_219 = _T_36 ? _io_readData_T_129 : _GEN_218; // @[MemoryFetch.scala 511:42 512:23]
-  wire [63:0] _GEN_220 = _T_35 ? _io_readData_T_124 : _GEN_219; // @[MemoryFetch.scala 509:35 510:23]
+  wire [63:0] _GEN_217 = _T_38 ? _io_readData_T_139 : _io_readData_T_144; // @[MemoryFetch.scala 514:42 515:23]
+  wire [63:0] _GEN_218 = _T_37 ? _io_readData_T_134 : _GEN_217; // @[MemoryFetch.scala 512:42 513:23]
+  wire [63:0] _GEN_219 = _T_36 ? _io_readData_T_129 : _GEN_218; // @[MemoryFetch.scala 510:42 511:23]
+  wire [63:0] _GEN_220 = _T_35 ? _io_readData_T_124 : _GEN_219; // @[MemoryFetch.scala 508:35 509:23]
   wire [63:0] _io_readData_T_147 = {32'h0,rdata[31:0]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_150 = {32'h0,rdata[39:8]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_153 = {32'h0,rdata[47:16]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_156 = {32'h0,rdata[55:24]}; // @[Cat.scala 33:92]
   wire [63:0] _io_readData_T_159 = {32'h0,rdata[63:32]}; // @[Cat.scala 33:92]
-  wire [63:0] _GEN_222 = _T_38 ? _io_readData_T_156 : _io_readData_T_159; // @[MemoryFetch.scala 535:42 536:23]
-  wire [63:0] _GEN_223 = _T_37 ? _io_readData_T_153 : _GEN_222; // @[MemoryFetch.scala 533:42 534:23]
-  wire [63:0] _GEN_224 = _T_36 ? _io_readData_T_150 : _GEN_223; // @[MemoryFetch.scala 531:42 532:23]
-  wire [63:0] _GEN_225 = _T_35 ? _io_readData_T_147 : _GEN_224; // @[MemoryFetch.scala 529:35 530:23]
-  wire [63:0] _GEN_227 = funct3 == 3'h6 ? _GEN_225 : rdata; // @[MemoryFetch.scala 524:36]
-  wire [63:0] _GEN_228 = funct3 == 3'h2 | io_isAMO | io_isLR ? _GEN_220 : _GEN_227; // @[MemoryFetch.scala 504:59]
-  wire [63:0] _GEN_229 = funct3 == 3'h5 ? _GEN_215 : _GEN_228; // @[MemoryFetch.scala 472:36]
-  wire [63:0] _GEN_230 = funct3 == 3'h1 ? _GEN_208 : _GEN_229; // @[MemoryFetch.scala 440:36]
-  wire [63:0] _GEN_231 = funct3 == 3'h4 ? _GEN_201 : _GEN_230; // @[MemoryFetch.scala 404:37]
-  assign io_readData = funct3 == 3'h0 ? _GEN_193 : _GEN_231; // @[MemoryFetch.scala 369:31]
-  assign io_stall = io_writeEnable & ~io_dccmReq_ready | io_readEnable & _T | amo_transition_stall; // @[MemoryFetch.scala 364:95]
+  wire [63:0] _GEN_222 = _T_38 ? _io_readData_T_156 : _io_readData_T_159; // @[MemoryFetch.scala 534:42 535:23]
+  wire [63:0] _GEN_223 = _T_37 ? _io_readData_T_153 : _GEN_222; // @[MemoryFetch.scala 532:42 533:23]
+  wire [63:0] _GEN_224 = _T_36 ? _io_readData_T_150 : _GEN_223; // @[MemoryFetch.scala 530:42 531:23]
+  wire [63:0] _GEN_225 = _T_35 ? _io_readData_T_147 : _GEN_224; // @[MemoryFetch.scala 528:35 529:23]
+  wire [63:0] _GEN_227 = funct3 == 3'h6 ? _GEN_225 : rdata; // @[MemoryFetch.scala 523:36]
+  wire [63:0] _GEN_228 = funct3 == 3'h2 | io_isAMO | io_isLR ? _GEN_220 : _GEN_227; // @[MemoryFetch.scala 503:59]
+  wire [63:0] _GEN_229 = funct3 == 3'h5 ? _GEN_215 : _GEN_228; // @[MemoryFetch.scala 471:36]
+  wire [63:0] _GEN_230 = funct3 == 3'h1 ? _GEN_208 : _GEN_229; // @[MemoryFetch.scala 439:36]
+  wire [63:0] _GEN_231 = funct3 == 3'h4 ? _GEN_201 : _GEN_230; // @[MemoryFetch.scala 403:37]
+  assign io_readData = funct3 == 3'h0 ? _GEN_193 : _GEN_231; // @[MemoryFetch.scala 368:31]
+  assign io_stall = io_writeEnable & ~io_dccmReq_ready | io_readEnable & _T | amo_transition_stall; // @[MemoryFetch.scala 363:95]
   assign io_dccmReq_valid = io_writeEnable | io_readEnable; // @[MemoryFetch.scala 354:42]
   assign io_dccmReq_bits_addrRequest = {{2'd0}, _io_dccmReq_bits_addrRequest_T_2}; // @[MemoryFetch.scala 352:34]
   assign io_dccmReq_bits_dataRequest = io_isAMO & io_writeEnable ? io_amo_alu_result_in : _writeDataFinal_T_1; // @[MemoryFetch.scala 346:27]
@@ -3722,9 +3762,11 @@ module Core(
   wire [4:0] InstructionDecode_io_writeReg; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_pcAddress; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ctl_writeEnable_0; // @[Core.scala 126:18]
+  wire  InstructionDecode_io_id_ex_mem_read; // @[Core.scala 126:18]
   wire  InstructionDecode_io_ex_mem_mem_read; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_id_ex_rd; // @[Core.scala 126:18]
   wire [4:0] InstructionDecode_io_ex_mem_rd; // @[Core.scala 126:18]
+  wire  InstructionDecode_io_id_ex_branch; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_ex_mem_ins; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_mem_wb_ins; // @[Core.scala 126:18]
   wire [31:0] InstructionDecode_io_ex_ins; // @[Core.scala 126:18]
@@ -3983,9 +4025,11 @@ module Core(
     .io_writeReg(InstructionDecode_io_writeReg),
     .io_pcAddress(InstructionDecode_io_pcAddress),
     .io_ctl_writeEnable_0(InstructionDecode_io_ctl_writeEnable_0),
+    .io_id_ex_mem_read(InstructionDecode_io_id_ex_mem_read),
     .io_ex_mem_mem_read(InstructionDecode_io_ex_mem_mem_read),
     .io_id_ex_rd(InstructionDecode_io_id_ex_rd),
     .io_ex_mem_rd(InstructionDecode_io_ex_mem_rd),
+    .io_id_ex_branch(InstructionDecode_io_id_ex_branch),
     .io_ex_mem_ins(InstructionDecode_io_ex_mem_ins),
     .io_mem_wb_ins(InstructionDecode_io_mem_wb_ins),
     .io_ex_ins(InstructionDecode_io_ex_ins),
@@ -4168,9 +4212,11 @@ module Core(
   assign InstructionDecode_io_writeReg = mem_reg_wra; // @[Core.scala 486:38 488:13]
   assign InstructionDecode_io_pcAddress = if_reg_pc; // @[Core.scala 251:16]
   assign InstructionDecode_io_ctl_writeEnable_0 = mem_reg_ctl_regWrite_0; // @[Core.scala 506:22]
+  assign InstructionDecode_io_id_ex_mem_read = id_reg_ctl_memRead; // @[Core.scala 328:21]
   assign InstructionDecode_io_ex_mem_mem_read = ex_reg_ctl_memRead; // @[Core.scala 329:22]
   assign InstructionDecode_io_id_ex_rd = id_reg_ins[11:7]; // @[Core.scala 333:28]
   assign InstructionDecode_io_ex_mem_rd = ex_reg_ins[11:7]; // @[Core.scala 335:29]
+  assign InstructionDecode_io_id_ex_branch = id_reg_ins[6:0] == 7'h63; // @[Core.scala 334:42]
   assign InstructionDecode_io_ex_mem_ins = ex_reg_ins; // @[Core.scala 254:17]
   assign InstructionDecode_io_mem_wb_ins = mem_reg_ins; // @[Core.scala 255:17]
   assign InstructionDecode_io_ex_ins = id_reg_ins; // @[Core.scala 253:13]
@@ -4757,28 +4803,30 @@ module SRamTop(
 `ifdef RANDOMIZE_REG_INIT
   reg [31:0] _RAND_0;
 `endif // RANDOMIZE_REG_INIT
-  wire  mem_clk_i; // @[SRamTop.scala 39:25]
-  wire  mem_clk_pixel_i; // @[SRamTop.scala 39:25]
-  wire  mem_rst_i; // @[SRamTop.scala 39:25]
-  wire  mem_csb_i; // @[SRamTop.scala 39:25]
-  wire [27:0] mem_addr_i; // @[SRamTop.scala 39:25]
-  wire [63:0] mem_wdata_i; // @[SRamTop.scala 39:25]
-  wire [7:0] mem_wmask_i; // @[SRamTop.scala 39:25]
-  wire  mem_we_i; // @[SRamTop.scala 39:25]
-  wire [63:0] mem_rdata_o; // @[SRamTop.scala 39:25]
-  wire [15:0] mem_fb_read_addr; // @[SRamTop.scala 39:25]
-  wire [15:0] mem_fb_pixel_data; // @[SRamTop.scala 39:25]
-  wire [7:0] mem_uart_rx_byte; // @[SRamTop.scala 39:25]
-  wire  mem_uart_rx_dv; // @[SRamTop.scala 39:25]
-  wire [7:0] mem_uart_tx_byte; // @[SRamTop.scala 39:25]
-  wire  mem_uart_tx_dv; // @[SRamTop.scala 39:25]
-  reg [1:0] state_reg; // @[SRamTop.scala 27:38]
-  wire  _state_reg_T_2 = state_reg == 2'h0 & ~reset; // @[SRamTop.scala 29:29]
-  wire  _state_reg_T_5 = state_reg == 2'h1 & io_rsp_valid; // @[SRamTop.scala 30:30]
-  wire  _state_reg_T_7 = io_req_ready & io_req_valid; // @[Decoupled.scala 51:35]
-  wire  _state_reg_T_8 = state_reg == 2'h2 & _state_reg_T_7; // @[SRamTop.scala 31:30]
-  wire [1:0] _state_reg_T_9 = reset ? 2'h0 : state_reg; // @[Mux.scala 101:16]
-  fb_dmem #(.IFILE_IN("pong_dmem.hex")) mem ( // @[SRamTop.scala 39:25]
+  wire  mem_clk_i; // @[SRamTop.scala 45:25]
+  wire  mem_clk_pixel_i; // @[SRamTop.scala 45:25]
+  wire  mem_rst_i; // @[SRamTop.scala 45:25]
+  wire  mem_csb_i; // @[SRamTop.scala 45:25]
+  wire [27:0] mem_addr_i; // @[SRamTop.scala 45:25]
+  wire [63:0] mem_wdata_i; // @[SRamTop.scala 45:25]
+  wire [7:0] mem_wmask_i; // @[SRamTop.scala 45:25]
+  wire  mem_we_i; // @[SRamTop.scala 45:25]
+  wire [63:0] mem_rdata_o; // @[SRamTop.scala 45:25]
+  wire [15:0] mem_fb_read_addr; // @[SRamTop.scala 45:25]
+  wire [15:0] mem_fb_pixel_data; // @[SRamTop.scala 45:25]
+  wire [7:0] mem_uart_rx_byte; // @[SRamTop.scala 45:25]
+  wire  mem_uart_rx_dv; // @[SRamTop.scala 45:25]
+  wire [7:0] mem_uart_tx_byte; // @[SRamTop.scala 45:25]
+  wire  mem_uart_tx_dv; // @[SRamTop.scala 45:25]
+  reg [1:0] state_reg; // @[SRamTop.scala 32:38]
+  wire  _state_reg_T_2 = state_reg == 2'h0 & ~reset; // @[SRamTop.scala 34:29]
+  wire  _state_reg_T_5 = state_reg == 2'h1 & io_rsp_valid; // @[SRamTop.scala 35:30]
+  wire  _state_reg_T_6 = state_reg == 2'h2; // @[SRamTop.scala 36:18]
+  wire  _state_reg_T_8 = io_req_ready & io_req_valid; // @[Decoupled.scala 51:35]
+  wire  _state_reg_T_9 = state_reg == 2'h3 & _state_reg_T_8; // @[SRamTop.scala 37:30]
+  wire [1:0] _state_reg_T_10 = reset ? 2'h0 : state_reg; // @[Mux.scala 101:16]
+  wire [1:0] _state_reg_T_11 = _state_reg_T_9 ? 2'h1 : _state_reg_T_10; // @[Mux.scala 101:16]
+  fb_dmem #(.IFILE_IN("pong_dmem.hex")) mem ( // @[SRamTop.scala 45:25]
     .clk_i(mem_clk_i),
     .clk_pixel_i(mem_clk_pixel_i),
     .rst_i(mem_rst_i),
@@ -4795,34 +4843,34 @@ module SRamTop(
     .uart_tx_byte(mem_uart_tx_byte),
     .uart_tx_dv(mem_uart_tx_dv)
   );
-  assign io_req_ready = state_reg == 2'h2; // @[SRamTop.scala 35:31]
-  assign io_rsp_valid = state_reg == 2'h1; // @[SRamTop.scala 34:31]
-  assign io_rsp_bits_dataResponse = mem_rdata_o; // @[SRamTop.scala 48:34]
-  assign io_fb_pixel_data = mem_fb_pixel_data; // @[SRamTop.scala 51:30]
-  assign io_uart_tx_byte = mem_uart_tx_byte; // @[SRamTop.scala 54:29]
-  assign io_uart_tx_dv = mem_uart_tx_dv; // @[SRamTop.scala 55:29]
-  assign mem_clk_i = clock; // @[SRamTop.scala 40:28]
-  assign mem_clk_pixel_i = io_clk_pixel; // @[SRamTop.scala 41:28]
+  assign io_req_ready = state_reg == 2'h3; // @[SRamTop.scala 41:31]
+  assign io_rsp_valid = state_reg == 2'h1; // @[SRamTop.scala 40:31]
+  assign io_rsp_bits_dataResponse = mem_rdata_o; // @[SRamTop.scala 54:34]
+  assign io_fb_pixel_data = mem_fb_pixel_data; // @[SRamTop.scala 57:30]
+  assign io_uart_tx_byte = mem_uart_tx_byte; // @[SRamTop.scala 60:29]
+  assign io_uart_tx_dv = mem_uart_tx_dv; // @[SRamTop.scala 61:29]
+  assign mem_clk_i = clock; // @[SRamTop.scala 46:28]
+  assign mem_clk_pixel_i = io_clk_pixel; // @[SRamTop.scala 47:28]
   assign mem_rst_i = reset; // @[SRamTop.scala 24:18]
-  assign mem_csb_i = ~io_req_valid; // @[SRamTop.scala 43:31]
-  assign mem_addr_i = io_req_bits_addrRequest[27:0]; // @[SRamTop.scala 46:28]
-  assign mem_wdata_i = io_req_bits_dataRequest; // @[SRamTop.scala 47:28]
-  assign mem_wmask_i = io_req_bits_activeByteLane; // @[SRamTop.scala 45:28]
-  assign mem_we_i = ~io_req_bits_isWrite; // @[SRamTop.scala 44:31]
-  assign mem_fb_read_addr = io_fb_read_addr; // @[SRamTop.scala 50:29]
-  assign mem_uart_rx_byte = io_uart_rx_byte; // @[SRamTop.scala 52:29]
-  assign mem_uart_rx_dv = io_uart_rx_dv; // @[SRamTop.scala 53:29]
+  assign mem_csb_i = ~io_req_valid; // @[SRamTop.scala 49:31]
+  assign mem_addr_i = io_req_bits_addrRequest[27:0]; // @[SRamTop.scala 52:28]
+  assign mem_wdata_i = io_req_bits_dataRequest; // @[SRamTop.scala 53:28]
+  assign mem_wmask_i = io_req_bits_activeByteLane; // @[SRamTop.scala 51:28]
+  assign mem_we_i = ~io_req_bits_isWrite; // @[SRamTop.scala 50:31]
+  assign mem_fb_read_addr = io_fb_read_addr; // @[SRamTop.scala 56:29]
+  assign mem_uart_rx_byte = io_uart_rx_byte; // @[SRamTop.scala 58:29]
+  assign mem_uart_rx_dv = io_uart_rx_dv; // @[SRamTop.scala 59:29]
   always @(posedge clock) begin
-    if (reset) begin // @[SRamTop.scala 27:38]
-      state_reg <= 2'h0; // @[SRamTop.scala 27:38]
+    if (reset) begin // @[SRamTop.scala 32:38]
+      state_reg <= 2'h0; // @[SRamTop.scala 32:38]
     end else if (_state_reg_T_2) begin // @[Mux.scala 101:16]
-      state_reg <= 2'h2;
+      state_reg <= 2'h3;
     end else if (_state_reg_T_5) begin // @[Mux.scala 101:16]
       state_reg <= 2'h2;
-    end else if (_state_reg_T_8) begin // @[Mux.scala 101:16]
-      state_reg <= 2'h1;
+    end else if (_state_reg_T_6) begin // @[Mux.scala 101:16]
+      state_reg <= 2'h3;
     end else begin
-      state_reg <= _state_reg_T_9;
+      state_reg <= _state_reg_T_11;
     end
   end
 // Register and memory initialization
@@ -4884,22 +4932,24 @@ module SRamTop_1(
 `ifdef RANDOMIZE_REG_INIT
   reg [31:0] _RAND_0;
 `endif // RANDOMIZE_REG_INIT
-  wire  sram_0_clk_i; // @[SRamTop.scala 58:28]
-  wire  sram_0_rst_i; // @[SRamTop.scala 58:28]
-  wire  sram_0_csb_i; // @[SRamTop.scala 58:28]
-  wire  sram_0_we_i; // @[SRamTop.scala 58:28]
-  wire [3:0] sram_0_wmask_i; // @[SRamTop.scala 58:28]
-  wire [27:0] sram_0_addr_i; // @[SRamTop.scala 58:28]
-  wire [31:0] sram_0_wdata_i; // @[SRamTop.scala 58:28]
-  wire [31:0] sram_0_rdata_o; // @[SRamTop.scala 58:28]
-  reg [1:0] state_reg; // @[SRamTop.scala 27:38]
-  wire  _state_reg_T_2 = state_reg == 2'h0 & ~reset; // @[SRamTop.scala 29:29]
+  wire  sram_0_clk_i; // @[SRamTop.scala 64:28]
+  wire  sram_0_rst_i; // @[SRamTop.scala 64:28]
+  wire  sram_0_csb_i; // @[SRamTop.scala 64:28]
+  wire  sram_0_we_i; // @[SRamTop.scala 64:28]
+  wire [3:0] sram_0_wmask_i; // @[SRamTop.scala 64:28]
+  wire [27:0] sram_0_addr_i; // @[SRamTop.scala 64:28]
+  wire [31:0] sram_0_wdata_i; // @[SRamTop.scala 64:28]
+  wire [31:0] sram_0_rdata_o; // @[SRamTop.scala 64:28]
+  reg [1:0] state_reg; // @[SRamTop.scala 32:38]
+  wire  _state_reg_T_2 = state_reg == 2'h0 & ~reset; // @[SRamTop.scala 34:29]
   wire  _state_reg_T_4 = io_rsp_ready & io_rsp_valid; // @[Decoupled.scala 51:35]
-  wire  _state_reg_T_5 = state_reg == 2'h1 & _state_reg_T_4; // @[SRamTop.scala 30:30]
-  wire  _state_reg_T_7 = io_req_ready & io_req_valid; // @[Decoupled.scala 51:35]
-  wire  _state_reg_T_8 = state_reg == 2'h2 & _state_reg_T_7; // @[SRamTop.scala 31:30]
-  wire [1:0] _state_reg_T_9 = reset ? 2'h0 : state_reg; // @[Mux.scala 101:16]
-  sram_top #(.IFILE_IN("pong_imem.hex")) sram_0 ( // @[SRamTop.scala 58:28]
+  wire  _state_reg_T_5 = state_reg == 2'h1 & _state_reg_T_4; // @[SRamTop.scala 35:30]
+  wire  _state_reg_T_6 = state_reg == 2'h2; // @[SRamTop.scala 36:18]
+  wire  _state_reg_T_8 = io_req_ready & io_req_valid; // @[Decoupled.scala 51:35]
+  wire  _state_reg_T_9 = state_reg == 2'h3 & _state_reg_T_8; // @[SRamTop.scala 37:30]
+  wire [1:0] _state_reg_T_10 = reset ? 2'h0 : state_reg; // @[Mux.scala 101:16]
+  wire [1:0] _state_reg_T_11 = _state_reg_T_9 ? 2'h1 : _state_reg_T_10; // @[Mux.scala 101:16]
+  sram_top #(.IFILE_IN("pong_imem.hex")) sram_0 ( // @[SRamTop.scala 64:28]
     .clk_i(sram_0_clk_i),
     .rst_i(sram_0_rst_i),
     .csb_i(sram_0_csb_i),
@@ -4909,27 +4959,27 @@ module SRamTop_1(
     .wdata_i(sram_0_wdata_i),
     .rdata_o(sram_0_rdata_o)
   );
-  assign io_req_ready = state_reg == 2'h2; // @[SRamTop.scala 35:31]
-  assign io_rsp_valid = state_reg == 2'h1; // @[SRamTop.scala 34:31]
-  assign io_rsp_bits_dataResponse = sram_0_rdata_o; // @[SRamTop.scala 71:52 74:21]
-  assign sram_0_clk_i = clock; // @[SRamTop.scala 59:34]
+  assign io_req_ready = state_reg == 2'h3; // @[SRamTop.scala 41:31]
+  assign io_rsp_valid = state_reg == 2'h1; // @[SRamTop.scala 40:31]
+  assign io_rsp_bits_dataResponse = sram_0_rdata_o; // @[SRamTop.scala 77:52 80:21]
+  assign sram_0_clk_i = clock; // @[SRamTop.scala 65:34]
   assign sram_0_rst_i = reset; // @[SRamTop.scala 24:18]
-  assign sram_0_csb_i = ~io_req_valid; // @[SRamTop.scala 63:28]
-  assign sram_0_we_i = io_req_valid; // @[SRamTop.scala 71:27]
-  assign sram_0_wmask_i = 4'hf; // @[SRamTop.scala 77:60]
+  assign sram_0_csb_i = ~io_req_valid; // @[SRamTop.scala 69:28]
+  assign sram_0_we_i = io_req_valid; // @[SRamTop.scala 77:27]
+  assign sram_0_wmask_i = 4'hf; // @[SRamTop.scala 83:60]
   assign sram_0_addr_i = io_req_bits_addrRequest[27:0];
-  assign sram_0_wdata_i = 32'h0; // @[SRamTop.scala 79:57]
+  assign sram_0_wdata_i = 32'h0; // @[SRamTop.scala 85:57]
   always @(posedge clock) begin
-    if (reset) begin // @[SRamTop.scala 27:38]
-      state_reg <= 2'h0; // @[SRamTop.scala 27:38]
+    if (reset) begin // @[SRamTop.scala 32:38]
+      state_reg <= 2'h0; // @[SRamTop.scala 32:38]
     end else if (_state_reg_T_2) begin // @[Mux.scala 101:16]
-      state_reg <= 2'h2;
+      state_reg <= 2'h3;
     end else if (_state_reg_T_5) begin // @[Mux.scala 101:16]
       state_reg <= 2'h2;
-    end else if (_state_reg_T_8) begin // @[Mux.scala 101:16]
-      state_reg <= 2'h1;
+    end else if (_state_reg_T_6) begin // @[Mux.scala 101:16]
+      state_reg <= 2'h3;
     end else begin
-      state_reg <= _state_reg_T_9;
+      state_reg <= _state_reg_T_11;
     end
   end
 // Register and memory initialization
