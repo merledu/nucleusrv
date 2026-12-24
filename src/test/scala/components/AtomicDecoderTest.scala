@@ -12,9 +12,9 @@ class AtomicDecoderTest extends AnyFlatSpec with ChiselScalatestTester {
     test(new AtomicDecoder).withAnnotations(Seq(WriteVcdAnnotation)) { dut =>
 
         def makeInstr(funct5: String, funct3: String = "010", opcode: String = "0101111"): BigInt = {
-          // funct5(31–27) + rs2(26–20)=0000000 + rs1(19–15)=00000 + funct3(14–12)
-          // + rd(11–7)=00000 + opcode(6–0)
-          val bin = funct5 + "0000000" + "00000" + funct3 + "00000" + opcode
+          // funct5(31–27) + aq(26)=0 + rl(25)=0 + rs2(24–20)=00000 + rs1(19–15)=00000
+          // + funct3(14–12) + rd(11–7)=00000 + opcode(6–0)
+          val bin = funct5 + "00" + "00000" + "00000" + funct3 + "00000" + opcode
           BigInt(bin, 2)
         }
 
@@ -33,23 +33,27 @@ class AtomicDecoderTest extends AnyFlatSpec with ChiselScalatestTester {
       dut.io.out.isSC.expect(true.B)
       dut.io.out.isAMO.expect(false.B)
 
-      // AMOADD.W (funct5=00000)
-      dut.io.instr.poke(makeInstr("00000").U)
-      dut.clock.step()
-      dut.io.out.isAMO.expect(true.B)
-      dut.io.out.amoOp.expect(1.U)
-
-      // AMOAND.W (funct5=01100)
-      dut.io.instr.poke(makeInstr("01100").U)
-      dut.clock.step()
-      dut.io.out.isAMO.expect(true.B)
-      dut.io.out.amoOp.expect(4.U)
-
-      // AMOMAXU.W (funct5=11100)
-      dut.io.instr.poke(makeInstr("11100").U)
-      dut.clock.step()
-      dut.io.out.isAMO.expect(true.B)
-      dut.io.out.amoOp.expect(9.U)
+      // The decoder passes funct5 through as amoOp, and AMOALU decodes those same
+      // encodings, so each operation's amoOp is its own funct5.
+      val amoFunct5 = Seq(
+        "00000", // AMOADD.W
+        "00001", // AMOSWAP.W
+        "00100", // AMOXOR.W
+        "01000", // AMOOR.W
+        "01100", // AMOAND.W
+        "10000", // AMOMIN.W
+        "10100", // AMOMAX.W
+        "11000", // AMOMINU.W
+        "11100"  // AMOMAXU.W
+      )
+      for (funct5 <- amoFunct5) {
+        dut.io.instr.poke(makeInstr(funct5).U)
+        dut.clock.step()
+        dut.io.out.isLR.expect(false.B)
+        dut.io.out.isSC.expect(false.B)
+        dut.io.out.isAMO.expect(true.B)
+        dut.io.out.amoOp.expect(BigInt(funct5, 2).U)
+      }
 
       // Invalid opcode
       dut.io.instr.poke("b00000000000000000000000000000000".U)
