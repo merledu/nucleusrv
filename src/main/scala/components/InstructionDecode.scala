@@ -140,7 +140,11 @@ class InstructionDecode(
     csr.get.io.i_imm                := io.id_instruction(19,15)
     csr.get.io.i_opr                := io.id_instruction(14,12)
     csr.get.io.i_addr               := io.id_instruction(31,20)
-    csr.get.io.i_w_en               := io.is_csr.get && (io.id_instruction(19, 15) =/= 0.U)
+    // CSRRW/CSRRWI always write; CSRRS/CSRRC skip the write when rs1/uimm is 0
+    csr.get.io.i_w_en               := io.is_csr.get && (
+                                         (io.id_instruction(13, 12) === 1.U) ||
+                                         (io.id_instruction(19, 15) =/= 0.U)
+                                       )
     csr.get.io.i_instr_retired      := io.csr_i_instr_retired.get
     csr.get.io.f_except             <> io.f_except.get(2)
 
