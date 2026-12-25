@@ -28,10 +28,11 @@ class TopTest extends AnyFreeSpec with ChiselScalatestTester {
 
     
     test(new Top(programFile, dataFile)).withAnnotations(Seq(
-      VerilatorBackendAnnotation,
-      VerilatorFlags(Seq("--timing")),
-      WriteVcdAnnotation 
-    )) { c =>
+  VerilatorBackendAnnotation,
+  VerilatorFlags(Seq("--timing", "--no-pch")),
+  WriteVcdAnnotation
+)) { c =>
+
       c.clock.setTimeout(0)
       c.clock.step(10000)
     }
