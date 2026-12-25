@@ -346,6 +346,7 @@ class Core(implicit val config:Configs) extends Module{
     ID.csr_Ex_data.get := id_reg_csr_data.get
   }
   ID.ex_stall := EX.stall
+  ID.mem_stall := MEM.io.stall
 
   when(EX.stall || MEM.io.stall){
     id_reg_wra := id_reg_wra

@@ -41,6 +41,7 @@ class InstructionDecode(
     val dmem_data = Input(UInt(32.W))
 
     val ex_stall = Input(Bool())
+    val mem_stall = Input(Bool())
 
     //Outputs
     val immediate = Output(UInt(32.W))
@@ -140,8 +141,9 @@ class InstructionDecode(
     csr.get.io.i_imm                := io.id_instruction(19,15)
     csr.get.io.i_opr                := io.id_instruction(14,12)
     csr.get.io.i_addr               := io.id_instruction(31,20)
+    // Wait for a MEM stall to end, so rd gets the old value before the write
     // CSRRW/CSRRWI always write; CSRRS/CSRRC skip the write when rs1/uimm is 0
-    csr.get.io.i_w_en               := io.is_csr.get && (
+    csr.get.io.i_w_en               := io.is_csr.get && !io.mem_stall && (
                                          (io.id_instruction(13, 12) === 1.U) ||
                                          (io.id_instruction(19, 15) =/= 0.U)
                                        )
