@@ -42,13 +42,19 @@ Add the toolchain to your ``PATH``:
 Install Java, sbt, and Scala
 ----------------------------
 
-NucleusRV is written in Chisel (Scala):
+NucleusRV is written in Chisel (Scala). Install OpenJDK and ``sbt`` using the
+signed keyring method (``apt-key`` is removed on modern Ubuntu releases such as
+24.04/26.04 and WSL2):
 
 .. code-block:: bash
 
-   sudo apt-get install -y default-jdk
-   # Install sbt via official repositories
-   # ... (follow sbt installation instructions for your distro)
+   sudo apt update && sudo apt install -y openjdk-17-jdk curl gnupg
+   sudo mkdir -p /etc/apt/keyrings
+   curl -sL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x2EE0EA64E40A89B84B2DF73499E82A75642AC823" \
+     | gpg --dearmor | sudo tee /etc/apt/keyrings/sbt.gpg > /dev/null
+   echo "deb [signed-by=/etc/apt/keyrings/sbt.gpg] https://repo.scala-sbt.org/scalasbt/debian all main" \
+     | sudo tee /etc/apt/sources.list.d/sbt.list
+   sudo apt update && sudo apt install -y sbt
 
 Verify Your Setup
 -----------------
