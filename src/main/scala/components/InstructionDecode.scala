@@ -28,6 +28,8 @@ class InstructionDecode(
     val ex_ins = Input(UInt(32.W))
     val ex_result = Input(UInt(32.W))
     val ex_mem_result = Input(UInt(32.W))
+    val ex_mem_rd_data = Input(UInt(32.W))
+    val mem_stall = Input(Bool())
     val mem_wb_result = Input(UInt(32.W))
 
     val id_ex_regWr = Input(Bool())
@@ -308,11 +310,13 @@ class InstructionDecode(
 
   when (
     (registerRs1 === io.ex_mem_ins(11, 7))
+    && (registerRs1 =/= 0.U) && io.ex_mem_regWr
     && (if (F) !io.f_read_reg.get(1)(0) else 1.B)
   ) {
-    input1 := io.ex_mem_result
+    input1 := io.ex_mem_rd_data
   }.elsewhen (
     (registerRs1 === io.mem_wb_ins(11, 7))
+    && (registerRs1 =/= 0.U) && io.ctl_writeEnable(0)
     && (if (F) !io.f_read_reg.get(2)(0) else 1.B)
   ) {
     input1 := io.mem_wb_result
@@ -321,11 +325,13 @@ class InstructionDecode(
   }
   when (
     (registerRs2 === io.ex_mem_ins(11, 7))
+    && (registerRs2 =/= 0.U) && io.ex_mem_regWr
     && (if (F) !io.f_read_reg.get(1)(1) else 1.B)
   ) {
-    input2 := io.ex_mem_result
+    input2 := io.ex_mem_rd_data
   }.elsewhen (
     (registerRs2 === io.mem_wb_ins(11, 7))
+    && (registerRs2 =/= 0.U) && io.ctl_writeEnable(0)
     && (if (F) !io.f_read_reg.get(2)(1) else 1.B)
   ) {
     input2 := io.mem_wb_result
@@ -339,7 +345,8 @@ class InstructionDecode(
   bu.io.funct3 := io.id_instruction(14, 12)
   bu.io.rd1 := input1
   bu.io.rd2 := input2
-  bu.io.take_branch := hdu.io.take_branch
+  // Wait for a MEM stall to end, so the forwarded data is valid
+  bu.io.take_branch := hdu.io.take_branch && !io.mem_stall
   hdu.io.taken := bu.io.taken  
 
   //Forwarding for Jump
