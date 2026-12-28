@@ -448,6 +448,14 @@ class Core(implicit val config:Configs) extends Module{
   // sc_success is true if we have a match currently OR if we already matched
   val sc_success_latched = (ex_reg_isSC && reservationFile.matchAddr) || sc_matched
   val sc_result = Mux(sc_success_latched, 0.U, 1.U)
+
+  // Value the instruction in MEM writes to rd, used by branches in decode
+  ID.mem_stall := MEM.io.stall
+  ID.ex_mem_rd_data := MuxCase(ex_reg_result, Vector(
+    ex_reg_isAMO -> amo_old_value,
+    ex_reg_isSC -> sc_result,
+    (ex_reg_ctl_memToReg === 1.U) -> MEM.io.readData
+  ))
   
   when(!MEM.io.stall) {
     mem_reg_rd := Mux(ex_reg_isAMO, amo_old_value, MEM.io.readData)
