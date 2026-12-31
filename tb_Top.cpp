@@ -45,5 +45,5 @@ int main(int argc, char **argv, char **env) {
 	}
 	top->final();
 	tfp->close();
-	return 0;
+	return sim_time >= MAX_SIM_TIME ? 1 : 0;
 }
